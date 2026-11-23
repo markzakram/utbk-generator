@@ -1,0 +1,514 @@
+# Laporan QC M0–M5 · diperbarui 16 November 2026
+
+| Tahap | Isi | QC | Hasil |
+|---|---|---|---|
+| **M0 Fondasi** | Next.js 16 + TS, skema data, parser mapping | `verify:mapping`, typecheck, build | 676 cek lulus. 160 soal/195 menit per TO; profil 1.950 dan 960 soal tepat |
+| **M1 Impor bank** | 39 dari 39 dokumen diunduh (.docx/teks Drive; 5 berupa dokumen asli guru pengganti salinan yang tidak dibagikan), OMML → LaTeX, parser soal | `verify:impor` | 8.424 cek lulus (4 Nov 2026). 1.070 soal, 182 stimulus, 0 duplikat; 1 soal tanpa tingkat kesulitan dan 11 soal tanpa materi di dokumen sumber PK Dhiyah; rumus terbawa ≥97% per dokumen (persamaan kosong tidak dihitung) |
+| **M2 Perakit + web + ekspor** | perakit per subbab (kelompok stimulus utuh), ganti nomor, sunting, 7 layar gaya B, ekspor | `verify:rakit`, `verify:ekspor`, uji browser | 103 cek perakit lulus. Uji browser: matriks, ganti nomor, sunting, ZIP, ponsel 375 px, 0 error konsol |
+| **M3 Variasi lokal** | 85 famili PK/PM/PU/PPU + pemeriksa independen (5 Nov 2026: + 14 famili bernalar dan bervisual; 16 Nov 2026: + 9 famili dari QC 2, + 1 dari QC 4) | `verify:famili` (80 seed/famili) | 26.504 cek lulus (16 Nov 2026, setelah QC 4); kunci yang sengaja dirusak terdeteksi 100%. Kapasitas menutup seluruh kebutuhan (tanpa bank) PK, PM, PU non-induktif, PU-006, dan PPU-047 |
+| **M4 Pengisi AI** | rencana, prompt, skema JSON, QC otomatis, CLI, jalur manual, layar Telaah | `verify:ai` (model tiruan), uji browser | 485 cek lulus (16 Nov 2026), termasuk uji dari stok kosong sampai paket penuh. QC menolak opsi tertebak, salinan bank, B/S seragam, penjawab buta salah, subbab asing, dan pelanggaran standar akademik |
+| **M5 Produksi** | batch akhir + ekspor | audit + `verify:ekspor` | Belum ACC; lihat bagian QC tim akademik. Sebelum standar diterapkan, 4 Nov 2026, tanpa soal bank. 10 TO + 5 Latsol: **1.950/1.950** (1.167 AI + 783 variasi), audit lulus dengan 1 peringatan (Latsol 1: kunci A 20 dari 61 soal pg, sedikit di atas batas 32%), 4.225 cek ekspor (`output/batch-20261104061605-UTBK-2027`). 6 TO: **960/960** (581 AI + 379 variasi), audit lulus tanpa peringatan, 2.056 cek ekspor (`output/batch-20261104061615-UTBK-2027-6TO`) |
+
+## QC tim akademik · 5 November 2026 (status: belum ACC)
+
+Tim memeriksa TO 1 ketujuh subtes (dokumen di Drive, folder "QC Generator"). Aturan yang diminta sama dengan pola dokumen guru di bank ACC, tetapi belum diperiksa oleh `auditBatch`, sehingga audit "lulus" di bagian bawah laporan ini belum berarti layak ACC.
+
+Kolom "TO sesuai pola" dan "HOTS per TO" diukur pada 10 TO batch `batch-20261104061605-UTBK-2027`. Kolom "TO utuh dari stok" adalah jumlah TO yang bisa disusun dari bacaan utuh, hasil pencarian terbatas, jadi batas bawah.
+
+| Subtes | Pola stimulus | TO sesuai pola | TO utuh dari stok | HOTS per TO: target | HOTS per TO: batch |
+|---|---|---|---|---|---|
+| PU | soal tunggal, stimulus berupa kalimat | — | — | 12 dari 30 | 1–4 |
+| PPU | 5 bacaan × 4 soal, maks. 10 kalimat atau 2 paragraf | 0/10 | 1 | 8 dari 20 | 2–7 |
+| PBM | 5 bacaan × 4 soal, maks. 10 kalimat atau 2 paragraf | 7/10 | 7 | 8 dari 20 | 4–9 |
+| PK | soal tunggal | — | — | 8 dari 20 | 1 |
+| LBI | 6 bacaan × 5 soal | 1/10 | 5 | 12 dari 30 | 8–14 |
+| LBE | 5 bacaan × 4 soal | 4/10 | 5 | 8 dari 20 | 3–10 |
+| PM | 5 stimulus × 4 soal | 0/10 | 0 (semua soal tunggal) | 8 dari 20 | 1 |
+
+Panjang bacaan stok: PPU median 16 kalimat dan PBM 19 kalimat; tidak ada yang ≤10 kalimat. Bank: PPU 11 dan PBM 8.
+
+Cacat yang terkonfirmasi di kode dan stok:
+- Opsi `19.8.799999999999955` dari famili `pk-kpk-lampu` (PK-071).
+- Narasi "pengunjung pada dua tempat" tetap dipakai walau label tabelnya Kelas X/XI (`lib/variasi/pk.ts:549`).
+- Soal menyebut diagram batang, tetapi yang tampil tabel (`lib/variasi/pm.ts:190`). Generator belum bisa membuat gambar.
+- Alasan pengecoh keliru soal satuan (`lib/variasi/pm.ts:49`, `lib/variasi/pm.ts:150`).
+- Beberapa soal dari famili yang sama dalam satu paket (kelebihan PU 59, PM 16, PK 9 dalam satu batch).
+- Posisi kunci timpang di soal variasi, misalnya PU TO 5: 3/1/12/8/1.
+
+Temuan "thousands of time" tidak ditemukan di stok; teks bacaannya "thousands of times".
+
+Permintaan lain: soal PK, PM, dan PU lebih bernalar dan beragam, pembahasan matematika lebih banyak hitungan, visual untuk data dan geometri, serta sumber atau penanda fiktif untuk bacaan.
+
+### Perbaikan kode · 5 November 2026
+
+Kode sudah mengikuti standar di atas; soal baru belum ditulis. Dengan stok sekarang dan tanpa bank, paket terisi **1.197/1.950** (PU dan PK penuh, LBI dan LBE 5 dari 10 TO, PPU, PBM, dan TO PM belum). Dengan bank sebagai cadangan terisi 1.585/1.950. Audit lulus dengan 39 peringatan, dan perakitan butuh ±1,6 detik.
+
+| Temuan tim | Perbaikan |
+|---|---|
+| Bacaan terpakai sebagian, pola tidak 5×4 / 6×5 | Perakit hanya menerima bacaan utuh pada TO; rencana AI menulis bacaan dengan komposisi subbab yang menutup kekurangan TO |
+| HOTS kurang atau semu | Kuota HOTS per TO di perakit; subbab yang bukan HOTS di dokumen guru tidak boleh berlabel HOTS; 14 famili baru; kriteria HOTS di panduan penulis |
+| PPU/PBM terlalu panjang | Batas 10 kalimat atau 2 paragraf di prompt, QC, dan perakit |
+| PM belum berstimulus bersama | PM masuk jalur AI per stimulus × 4 soal; famili PM hanya untuk latsol |
+| Tidak ada visual | Generator diagram dan bangun; kolom `visual` untuk penulis AI; ekspor Word menjadi PNG |
+| Kunci timpang | Pemerataan otomatis soal variasi: selisih posisi kunci PK per TO kini ≤3 |
+| PU premis singkat, soal terlalu mudah | Stimulus kalimat dalam konteks; operasi yang didefinisikan; stimulus kuantitatif lebih panjang; diagram selain tabel |
+| Cacat per soal | Artefak angka, narasi tabel PK, alasan pengecoh PM, dan pembahasan pencacahan diperbaiki. Ditemukan juga: huruf di pembahasan opsi `pu-pq` dan `pu-kecukupan` tidak cocok dengan opsinya |
+| Sumber bacaan | Lembaga nyata ditolak QC; ekspor pembahasan dan CSV memberi keterangan teks ilustratif |
+
+**Pembuktian.** `verify:ai` memulai dari stok AI kosong, mengikuti rencana, menulis dengan model tiruan, lalu merakit. Hasilnya 1.950/1.950 dalam satu putaran (1.376 soal), audit lulus, kelima subtes berbacaan sesuai pola 10/10, dan HOTS tepat di semua TO. Uji ini membuktikan struktur, bukan mutu isi soal.
+
+**Asumsi yang masih perlu dikonfirmasi tim:** HOTS tepat 8 dan 12; latsol tanpa pola baku; semua bacaan AI diberi label ilustratif; jumlah Table dan Short Answer mengikuti dokumen QC. Bentuk soal PU dan PK belum selalu tepat (terbaca di panel kesesuaian), dan sebagian PU masih memakai famili yang sama dua kali pada subbab berkuota 2.
+
+### Pilot 1 TO · 5 November 2026 (menunggu QC tim)
+
+Satu TO ditulis mengikuti rencana, untuk diperiksa ulang tim sebelum produksi massal: `output/batch-20261105090116-PILOT-7` (seed `PILOT-7`, tanpa soal bank). Dibuat ulang dengan `npm run generate -- --to 1 --latsol 0 --seed PILOT-7`.
+
+| Subtes | Pola stimulus | HOTS | Option New / Table / Short Answer | Posisi kunci A–E | Sumber |
+|---|---|---|---|---|---|
+| PU | soal tunggal | 12 | 27 / 1 / 2 | 5/5/5/6/6 | 22 variasi, 8 AI |
+| PPU | 5 × 4 | 8 | 18 / 1 / 1 | 4/3/3/4/4 | 20 AI baru |
+| PBM | 5 × 4 | 8 | 16 / 2 / 2 | 3/3/3/3/4 | 20 AI baru |
+| PK | soal tunggal | 8 | 14 / 2 / 4 | 3/3/3/2/3 | 20 variasi |
+| LBI | 6 × 5 | 12 | 24 / 4 / 2 | 3/5/6/7/3 | 1 bacaan baru, 5 stok lama |
+| LBE | 5 × 4 | 8 | 18 / 1 / 1 | 3/4/4/3/4 | 1 bacaan baru, 4 stok lama |
+| PM | 5 × 4 | 8 | 17 / 1 / 2 | 3/4/3/4/3 | 20 AI baru |
+
+- **Ditulis:** 73 soal (PPU 20, PBM 20, PM 20, LBI 5, LBE 8). Semua lolos `cek-sesi`, QC lokal, dan penjawab buta tanpa satu pun yang ragu. Empat keraguan penulis PPU diselesaikan dengan menulis ulang soalnya sebelum QC.
+- **Pemeriksaan:** audit lulus dengan 1 peringatan (dua pasang soal PU dari famili yang sama), 351 cek ekspor, dan seluruh `verify` lulus. Bacaan PPU dan PBM 8–10 kalimat, 2 paragraf. Tiga kelompok dibaca langsung oleh Claude, dan kunci PM domba dihitung ulang.
+- **Cacat yang ditemukan saat pilot, sudah diperbaiki:** `cek-sesi` salah membaca "3–8 kata" dari instruksi topik sebagai batas bacaan; famili Table PU tidak dibuat bila soal AI sudah menutup kuota subbab; rencana belum menangani bentuk soal yang berlebih.
+- **Yang belum terjamin:** penjawab buta adalah model yang sama dengan penulis. Fakta umum di beberapa bacaan (mis. pembuatan tahu, adenosin, fatamorgana) ditulis tanpa dicek ke sumber, padahal teksnya berlabel ilustratif. Bacaan LBI dan LBE stok lama hanya lolos aturan, belum ditulis ulang. Belum dicoba di SiAdu.
+- **Pemakaian token:** catatan subagen ±1,3 juta token untuk 73 soal, jauh di atas perkiraan awal per soal. Perkiraan produksi massal direvisi menjadi ±10–15 juta token.
+
+**Sisa rencana penuh 10 TO + 5 Latsol:** 863 soal (`npm run ai -- status`). Paket tanpa bank kini terisi 1.270/1.950.
+
+## QC 2 tim akademik atas pilot · 16 November 2026
+
+Dokumen "Hasil QC 2 Generator" (folder Drive "QC Generator") memeriksa ketujuh `TO-1-*-siadu.docx` pilot. **PBM ACC.** PM tidak punya revisi isi wajib. Lima subtes lain perlu revisi sebelum ACC final. Jumlah Table dan Short Answer per subtes sama dengan `STANDAR`; tim menulis HOTS "tepat 8" untuk PM dan "minimal 8/12" untuk subtes lain, jadi jumlah tepat yang dipakai kode memenuhi keduanya.
+
+| Subtes | Temuan dan permintaan | Asal di pilot | Perbaikan kode |
+|---|---|---|---|
+| PU | Kunci nomor 7 dan 12 paling panjang sendiri | 7 AI, 12 `pu-silogisme` | `kunciTerpanjang` menolak opsi kunci yang >15% lebih panjang dari semua pengecoh, di famili dan QC AI; pengecoh silogisme dipilih yang sepanjang kunci |
+| PU | Tanpa penunjuk bernomor kecuali bahasa buatan (nomor 7, 8) | 7 AI, 8 `pu-posisi` | Petunjuk posisi dan syarat PU-006 ditulis dalam kalimat, data calon dalam tabel; penunjuk bernomor pada PU jadi galat format dan soal AI lama yang memakainya tidak dipakai |
+| PU | HOTS 15, 23, 24, 27 terlalu langsung | `pu-rantai-fakta`, `pu-dua-skema`, `pu-kerja-bersama`, `pu-grafik-naik` | Simpulan majemuk dari dua turunan; tiga skema bersyarat (diskon bertingkat, cashback berbatas, beli 3 gratis 1); dua rencana kerja dibandingkan; periode yang memenuhi dua syarat sekaligus |
+| PU | Stimulus 11–16 singkat; kecukupan data tanpa konteks; "=" bersusun di 21–30 | famili logika, `pu-kecukupan`, kuantitatif | Syarat tambahan q → r di stimulus logika; kecukupan data berkonteks (tiket, pompa, persegi, nilai kelas, umur) dengan pemeriksa aljabar; `rantai` dan *Diketahui/Ditanyakan* di famili kuantitatif; P/Q format 2026 |
+| PPU | HOTS 6 dan 12 terlalu langsung | AI | Kriteria HOTS diperketat di panduan penulis (ide pokok langsung dan penempatan kalimat bersebelahan bukan HOTS) |
+| PK | 2 FPB saja; 5 menanyakan harga yang sudah diketahui; 9 `-2^n`; 11 LaTeX tanpa `$`; 13 sudut istimewa berlabel HOTS; 4 "Pak Sinta" | famili PK | FPB dan KPK sekaligus dalam P/Q format 2026; SPLDV menanyakan kombinasi yang tidak sebanding dengan pembelian yang diketahui; `pangkat` berkurung; pecahan juring di dalam `$`; trigonometri pernyataan jadi sedang dan famili trigonometri kontekstual (dua sudut elevasi) jadi HOTS; sapaan Pak/Bu sesuai nama |
+| PK | *Diketahui/Ditanyakan* dan hitungan lengkap; visual kotak untuk soal @; bangun selain lingkaran dan segitiga; variasi eksponen dan peluang | semua famili PK | 22 famili lama diberi *Diketahui/Ditanyakan* dan hitungan bersusun; `kotakSilang`; 8 famili baru (`pk-baru.ts`): SPLDV berparameter, SPLTV, sisa pembagian perpangkatan, persamaan eksponen, langkah pembuktian, trapesium/jajargenjang/persegi dalam persegi, peluang bersyarat (4 pernyataan), peluang P/Q; kuadrat-akar dan komposisi turun ke sulit |
+| LBI | Sumber atau keterangan ilustratif di stimulus; HOTS 12; minimal 1 bacaan saintek bervisual dan 1 puisi | stok AI | Keterangan sumber di dokumen SiAdu dan naskah; ragam `saintek` dan `puisi` wajib per TO (`RAGAM_TO`) |
+| LBE | Sumber; Purpose of the Text berupa utas forum (soal 1–4) | stok AI | Ragam `forum` (tabel User/Date/Post) wajib per TO; keterangan sumber berbahasa Inggris |
+| PM | Stimulus 9–12 seperti JPO (bangun + tabel + diagram); equation terbaca di SiAdu | AI | Ragam `gabungan` wajib per TO; visual `trapesium` (dengan diagonal), `jajargenjang`, dan `alur` untuk penulis AI |
+
+Aturan ragam: perakit menempatkan satu bacaan per ragam ke setiap TO lebih dulu, dengan susunan subbab apa pun yang muat. Bila stoknya belum ada, slot blok bawaannya disisihkan sebagai kekurangan, lalu rencana AI menulis bacaan berragam untuk slot itu. Bank cadangan tetap boleh menutupnya.
+
+**Pemeriksaan.** `verify:famili` 26.185 cek (84 famili), `verify:rakit` 103, `verify:ai` 485 (termasuk satu bacaan per ragam di setiap TO, dari stok kosong sampai 1.950/1.950), `verify:impor` 8.424, `verify:baca` 17, `verify:mapping` 676; semuanya lulus.
+
+Cacat lain yang ditemukan saat mengerjakan revisi, sudah diperbaiki: penutup huruf miring di akhir paragraf tercetak sebagai `*` (mis. keterangan sumber); ranah bergilir bisa memberi bacaan sains ranah "pendidikan", kini dipilih dari ranah yang cocok tanpa memutus giliran.
+
+### Revisi pilot · 16 November 2026 (menunggu QC 3)
+
+`output/batch-20261116053404-PILOT-7` (versi 2 dari `batch-20261105090116-PILOT-7`). Batch tidak dirakit ulang, supaya bagian yang diterima tetap sama: PBM 20/20 tidak berubah, dan nomor yang diminta dipertahankan juga tidak berubah. Soal variasi dibuat ulang dengan benih yang sama, jadi angkanya tetap dan yang berubah format serta pembahasannya; contohnya PK 18 tetap berkunci 320 dan PU 21 tetap 68 dengan langkah "=" persis contoh tim.
+
+| Subtes | Nomor yang diganti | Isi pengganti | HOTS | Option New / Table / Short Answer | Kunci A–E |
+|---|---|---|---|---|---|
+| PU | 7, 8, 12, 15, 21–30 | 7 dari AI bernomor ke `pu-kriteria` (kalimat + tabel); sisanya famili yang sudah diperbaiki | 12 | 27 / 1 / 2 | 5/6/5/6/5 |
+| PPU | 6, 12 | Ditulis ulang menjadi HOTS yang menghubungkan beberapa bagian bacaan; bacaan tetap | 8 | 18 / 1 / 1 | 4/3/3/4/4 |
+| PBM | — | — | 8 | 16 / 2 / 2 | 3/3/3/3/4 |
+| PK | 1–20 (format) | 5 SPLDV berparameter, 6 sisa pembagian perpangkatan, 13 trigonometri dua sudut elevasi, 17 peluang bersyarat; nomor lain benih sama | 8 | 14 / 2 / 4 | 3/3/3/2/3 |
+| LBI | 11–15, 26–30 | Bacaan sains "Limbah Tak Kasatmata di Akuarium Baru" dengan grafik nitrit; puisi "Garis Tipis di Buku Latihan" 6 bait | 12 | 24 / 4 / 2 | 3/5/6/6/4 |
+| LBE | 1–4 | Utas forum "Back in My Childhood Bedroom" dengan 5 komentar bertanggal | 8 | 18 / 1 / 1 | 2/4/5/3/4 |
+| PM | 9–12 | Jembatan rangka Tirtaraga: trapesium berdiagonal, tabel truk, diagram batang | 8 | 17 / 1 / 2 | 3/4/4/3/3 |
+
+- **Pilihan bacaan yang diganti.** Bacaan pilot LBI tidak mengikuti blok baku, jadi bacaan sains menggantikan 11–15 (bacaan yang memuat nomor 12 yang dikritik, dengan subbab Memahami Informasi dan teks saintek). Puisi menggantikan 26–30, yang subbabnya refleksi (pesan, interpretasi keseluruhan, implikasi). Bagian ini berlawanan dengan catatan "dipertahankan" untuk 26–30, karena permintaan puisi tidak bisa dipenuhi tanpa mengganti satu bacaan.
+- **QC.** 20 soal AI baru (18 dari empat bacaan dan 2 PPU) lolos `cek-sesi`, QC lokal, dan penjawab buta. Penjawab buta adalah subagen terpisah yang hanya membaca soal tanpa kunci, dan semua jawabannya cocok serta yakin. Angka stimulus PM dihitung ulang manual. Soal PPU lama dipindah ke draf berstatus ditolak dengan alasan dari tim.
+- **Pemeriksaan batch.** Audit lulus dengan 1 peringatan (dua pasang soal PU dari famili yang sama pada subbab berkuota 2), seluruh standar 1/1, dan 351 cek ekspor. Keterangan sumber ilustratif tampil di bawah setiap bacaan AI di dokumen SiAdu (30 di LBI, 20 di LBE, 20 di PM, dan seterusnya), dan larik puisi terbaca per baris.
+- **Pemakaian token.** Revisi ini memakai ±0,96 juta token subagen untuk 20 soal, sekitar dua kali perkiraan awal. Panduan dan contoh per subtes (±45 ribu dan ±100 ribu karakter) dibaca ulang oleh setiap penulis untuk tugas yang kecil; pada produksi massal biaya itu terbagi ke lebih banyak soal per penulis.
+- **Belum dicoba di SiAdu.**
+
+**Sisa rencana penuh:** 973 soal (PBM 229, PPU 224, LBI 195, PM 184, LBE 120, PU 21). Tambahan dari 863 berasal dari bacaan berragam. Dengan ±18 ribu token per soal pada pilot, produksi massal ±17–18 juta token.
+
+## QC 3 tim akademik · 16 November 2026
+
+Dokumen "Hasil QC 3 Generator" menilai pilot revisi (`batch-20261116053404-PILOT-7`). **PPU aman** dan **PM ACC**; catatan lain kecil, tentang kalibrasi HOTS, penulisan equation, dan satu penghapusan.
+
+| Temuan tim | Perbaikan |
+|---|---|
+| `$$...$$` terlihat literal di dokumen SiAdu (PK 11, konsistensi equation) | Dokumen guru siap input memakai equation Word (4.628 rumus OMML, tanpa teks `$$`), jadi dokumen SiAdu kini juga OMML. `verify:ekspor` menolak teks `$$` dan memeriksa equation di PK/PM. |
+| PK 9 pangkat rasio negatif tampil "(-2{)}^{n-5}" | Sebabnya, pangkat menempel ke ")" saja; juga `10^{2}` berpangkat pada "0". Pengurai LaTeX kini membaca isi kurung dan bilangan berdigit banyak (termasuk desimal `{,}`) sebagai satu dasar pangkat. |
+| PK 5 sistem dua persamaan tanpa kurung kurawal | `\begin{cases}` didukung pengurai (OMML `m:d` + `m:eqArr`) dan dipakai famili SPLDV berparameter. |
+| Keterangan "teks ilustratif" di bawah stimulus dihapus kecuali sumber resmi dunia nyata (PPU, PBM, LBI, PM) | Keterangan dihapus dari dokumen SiAdu dan naskah; aturan penulis tidak lagi menyebutnya. |
+| PU 11–14, 16, 19–20: stimulus langsung berupa premis dan pendek | Stimulus logika dan silogisme bercerita: dua kalimat latar, premis dengan kata pengantar ("Menurut catatan tersebut, jika…", "Laporan terbaru menunjukkan bahwa…"), 5–7 kalimat. Pemeriksa melepas kata pengantar sebelum menguji. |
+| HOTS PU 15, 23, 24, 27 masih langsung | 15: syarat "atau" (silogisme disjungtif) sebelum rantai implikasi. 23: boleh membeli lebih banyak barang dan Skema I bersyarat minimal pembelian. 24: tenggat dan upah; rencana termurah sengaja melewati tenggat. 27: periode yang lolos dua syarat dipakai memproyeksikan 2026. |
+| Distraktor negatif (PU 26: −21, −20) | Soal kuantitatif PU tidak memakai pengecoh negatif bila kuncinya tidak negatif. |
+| Cara cepat di pembahasan PU | Semua famili PU memuat Cara Cepat. |
+| PBM 9 dan 20, LBE 13, 15, 16: HOTS relatif langsung | Ditulis ulang (bacaan tetap, kunci sama). PBM 9 kini kalimat sisipan tanpa kata rujukan; PBM 20 menimbang empat syarat dari bagian bacaan berbeda; LBE 13/15/16 menuntut rantai lintas teks, evaluasi bukti, dan penerapan modalitas pada label museum. Lolos QC lokal dan penjawab buta terpisah (5/5 cocok, yakin). |
+| PK 13 pembahasan melompat; PK 15 HOTS lemah; PK 16 pembahasan ringkas | 13: menyamakan dua bentuk h, eliminasi x, rasionalisasi penyebut, substitusi. 15: soal kebalikan (rata-rata naik d poin, cari rata-rata siswa baru). 16: hitungan setiap pernyataan. |
+
+Dua permintaan di dokumen QC 3 tampaknya salinan dari QC 2 dan sudah terpenuhi: stimulus saintek LBI (bacaan siklus nitrogen dipuji di bagian yang sama) dan variasi PK 6 (sudah sisa pembagian perpangkatan). Perubahan PU 29 (konteks kecukupan data) disengaja sejak QC 2.
+
+**Pilot revisi QC 3:** `output/batch-20261116090452-PILOT-7` (versi 3). Soal variasi PU dibuat ulang dengan benih sama; soal yang opsinya tidak berubah dikembalikan ke urutan opsi lama, jadi huruf kunci yang dicatat tim tetap (PU 30 B, PK 1 E, PK 2 D, PK 5 E, PK 16 S–B–S–S, PK 18 B). Yang soalnya berubah: PU 11–16, 19, 20, 23, 24, 26, 27; PK 5, 13, 15; PBM 9, 20; LBE 13, 15, 16. Audit lulus dengan 1 peringatan yang sama (dua pasang soal PU dari famili yang sama), standar 1/1 di semua subtes, 353 cek ekspor. Seluruh `verify` lulus (`verify:famili` 26.201 cek). Penulisan ulang 5 soal AI memakai ±0,4 juta token subagen.
+
+**Sisa rencana penuh:** 946 soal (PBM 229, PPU 224, LBI 180, PM 180, LBE 112, PU 21); empat bacaan berragam pilot sudah masuk stok.
+
+### Uji rumus Word · 16 November 2026
+
+PK 9 dan PK 11 ditandai dua kali (QC 2 lalu QC 3) karena tampilan rumus. Sejak 16 November, `npm run verify:rumus` menguji pengubah LaTeX → equation Word dengan dua cara. Pertama, kasus regresi dari temuan QC 3. Kedua, semua rumus di stok: 4.137 rumus unik dari 84 famili (4.161 dari 85 famili sejak QC 4) × 20 sampel dan 1.539 soal AI (10.115 dengan 80 sampel). Uji ini dicoba pada pengurai lama: kasus regresinya gagal (308 cek gagal).
+
+Uji pertama langsung menemukan cacat yang belum tercatat tim: `\oplus` dan `\otimes` pada famili operasi PU tidak dikenal pengubah, sehingga **pilot v3 PU 21 menampilkan "(10oplus3)otimes3"** di Word SiAdu, naskah soal, dan naskah pembahasan. Tampilan web tidak terdampak karena memakai KaTeX. Simbol ditambahkan (⊕ ⊗ dan simbol KaTeX umum lainnya), lalu ekspor pilot v3 ditulis ulang di folder yang sama; `batch.json` tidak berubah dan 362 cek ekspor lulus. Berkas yang berubah: `siadu/TO-1/TO-1-PU-siadu.docx`, `naskah-soal.docx`, `naskah-pembahasan.docx`. Bank ACC (1.070 soal) bersih.
+
+Pencegahan: `masalahLatex` (kurawal tak berpasangan, perintah atau lingkungan tak dikenal) menjadi masalah format berat, jadi soal AI baru dengan rumus seperti itu ditolak QC. `verify:ekspor` juga menolak nama perintah LaTeX di dalam equation Word jadi. Kurawal tutup tanpa pasangan tidak lagi menghentikan penguraian, sehingga sisa rumus tidak hilang.
+
+## QC 4 tim akademik · 16 November 2026
+
+Dokumen "Hasil QC 4 Generator" adalah salinan QC 3 yang diperbarui. **PPU, PBM, LBI, LBE, dan PM aman.** PU 23, 24, 27 serta PK 9, 11, 13, 16 keluar dari daftar perbaikan, jadi dianggap selesai. Tautan berkas di dokumen QC 4 masih menunjuk berkas pilot v2 (folder lama, isi sama persis dengan v2), tetapi kutipan konsep PU 15 sama dengan v3, jadi tim menilai v3.
+
+| Temuan tim | Perbaikan |
+|---|---|
+| PU 15: konsep menulis "kontraposisi atau modus ponens", seharusnya modus tollens; tiap soal menyebut modus yang benar-benar dipakai | Konsep dan langkah famili rantai-fakta kini mengikuti arah penalaran soal. Arah mundur: silogisme hipotetis, modus tollens, silogisme disjungtif. Arah maju: silogisme disjungtif lalu modus ponens dua kali. Soal, opsi, dan kunci PU 15 tidak berubah. |
+| PK 5: kurung kurawal seharusnya seperti contoh gambar ("atau karena di gdocs?") | Dirender di Word: bentuk lama (`m:eqArr`) menengahkan baris kedua sehingga tampak menjorok. Kini sistem persamaan berupa kurawal kiri berisi matriks satu kolom rata kiri, sama dengan contoh tim. Tampilan Google Docs atas equation Word bisa berbeda; acuan akhirnya Word dan SiAdu. |
+| PK 15: masih prosedur rata-rata langsung; perlu analisis beberapa kondisi atau keputusan | Famili baru `pk-remedial` (HOTS): target rata-rata kelas dicapai lewat remedial yang naik g poin tetapi paling tinggi KKM; peserta menentukan banyak peserta remedial paling sedikit. Kekurangan dibagi g sengaja salah karena siswa dekat KKM naik lebih sedikit. Pemeriksa independen mencoba semua himpunan peserta. `pk-rata-ubah` kini berlabel sulit. |
+| PU "perlu diperbaiki" 11–14, 16, 19–20 (premis langsung, kurang panjang), PU 15 HOTS, distraktor negatif | Teksnya sama persis dengan QC 3 dan sudah terpenuhi di v3: stimulus bercerita 6–8 kalimat, PU 15 memakai silogisme disjungtif, tidak ada opsi negatif di PU. Perlu dikonfirmasi ke tim bahwa butir ini terbawa dari QC 3. |
+
+Temuan tambahan saat memeriksa v3: PU 13 dan PU 15 memakai cerita dan premis yang sama (bimbingan belajar, fakta berbeda). Sebabnya, famili logika hanya punya 6 topik untuk ±6 soal logika per TO. Kini ada 12 topik, perakit menukar soal yang bercerita sama dalam satu TO, dan audit memberi peringatan. Uji 10 TO: tabrakan cerita 3 → 0.
+
+**Pilot revisi QC 4:** `output/batch-20261116134100-PILOT-7` (versi 4), dibuat tanpa merakit ulang. Yang berubah: PU 13 (cerita desa wisata), PU 15 (pembahasan saja), PK 15 (soal baru), PK 5 (tampilan kurawal saja). Huruf kunci nomor yang berubah sama dengan v3: PU 13 E, PU 15 C, PK 15 D. Sebaran kunci tetap (PU 5/5/6/6/5, PK 3/3/2/3/3). Audit lulus dengan 1 peringatan yang sama (famili ganda PU), standar 1/1 dan HOTS 12/8/8/8/12/8/8, 362 cek ekspor. Seluruh `verify` lulus (`verify:famili` 26.504, `verify:rumus` 54.119 cek).
+
+## Catatan kurawal tim akademik · 17 November 2026
+
+Disampaikan lewat pengguna, tanpa dokumen QC baru: kurung kurawal atas-bawah (sistem persamaan PK 5) diminta berformat LaTeX agar rapi, seperti fungsi piecewise.
+
+Contoh gambar tim di QC 4 adalah hasil render LaTeX `\begin{cases}`. Di Word, bentuk v4 (matriks rata kiri) sudah serupa, tetapi tim membaca berkas di Google Docs ("atau karena di gdocs?" di QC 4), sedangkan Google Docs tidak mengenal matriks pada equation. Dokumen guru tidak punya contoh kurawal; sistem persamaan ditulis per baris tanpa kurawal.
+
+| Temuan tim | Perbaikan |
+|---|---|
+| Kurawal sistem persamaan berformat LaTeX, seperti fungsi piecewise | Setiap rumus `\begin{cases}` (sistem persamaan, fungsi piecewise) diekspor sebagai gambar bergaya LaTeX (`lib/ekspor/rumus-gambar.ts`). Glif dan metrik diambil dari font KaTeX (Computer Modern), tata letak mengikuti cases KaTeX: kurawal Size4 untuk dua baris, kurawal bertumpuk untuk tiga baris atau lebih, kolom syarat sejajar dengan jarak \quad. Sumber LaTeX tersimpan di teks alternatif gambar. Di Word, gambar diturunkan setinggi kedalaman rumus agar teks sebaris (mis. "- " pada *Diketahui*) sejajar dengan tengah kurawal. |
+
+Rumus lain tetap equation Word. Rumus cases di luar cakupan penggambar (mis. berisi pecahan) tetap matriks equation Word, dan `verify:ekspor` menandainya. Di stok hanya famili `pk-spldv-parameter` yang memakai cases (20 rumus unik pada 20 sampel), dan semuanya tergambar. Penggambar tidak menambah dependensi: glif diambil sekali oleh `python -I scripts/glif-katex.py` ke `lib/ekspor/glif-katex.ts`.
+
+Pemeriksaan: `verify:rumus` bagian 3 menguji PK 5 (21 glif, tinggi kurawal 3 em, baris rata kiri), fungsi piecewise (kolom sejajar, pangkat 0,7), tiga baris (kurawal bertumpuk), dan rumus di luar cakupan (kembali ke equation Word). Semua rumus cases di stok juga diubah sharp menjadi PNG. `verify:ekspor` memastikan banyak cases di teks alternatif gambar sama dengan di soal, dan tidak ada kurawal matriks tersisa. Hasil dicek dengan render Word ke PDF. Tampilan Google Docs belum diperiksa langsung; gambar biasa tampil sama di sana, tetapi penurunan gambar (`w:position`) mungkin diabaikan, sehingga "- " di *Diketahui* bisa duduk di bawah kurawal.
+
+**Pilot v4 diekspor ulang di folder yang sama** (`batch.json` tidak berubah). Berkas yang berubah: `siadu/TO-1/TO-1-PK-siadu.docx`, `naskah-soal.docx`, dan `naskah-pembahasan.docx` (PK 5: soal dan *Diketahui*). Pemeriksaan: 371 cek ekspor, `verify:rumus` 54.174 cek.
+
+## Produksi TO 2 · 20 November 2026 (menunggu QC tim)
+
+Uji kecil sebelum produksi massal. 87 soal AI ditulis di sesi Claude Code mengikuti rencana `npm run ai -- status --to 2 --latsol 0 --seed-paket PILOT-7`: PPU 20, PBM 20, PM 20, LBI 15, LBE 12, dalam 21 bacaan atau stimulus. Hasilnya `output/batch-20261120073016-PILOT-7`, yang memuat TO 1 v4 apa adanya dan TO 2 baru.
+
+| Subtes | Isi TO 2 | Bacaan atau stimulus baru |
+|---|---|---|
+| PU | 22 variasi, 8 AI stok | — |
+| PPU | 20 AI baru | bahasa siulan; mikrotidur pengemudi; narasumber anonim; kamera pengenal wajah di sekolah; inflasi gaya hidup |
+| PBM | 20 AI baru | penggelembungan tubuh gunung api; loker paket di stasiun; kaca jendela menjadi cermin; bulan merah saat gerhana; tradisi pohon kelahiran |
+| PK | 20 variasi | — |
+| LBI | 15 AI baru, 15 AI stok | tabir surya SPF (saintek, diagram batang); puisi "Sayap dalam Ambar"; jam bandul di dataran tinggi |
+| LBE | 12 AI baru, 8 AI stok | lapisan seasoning wajan besi; gembok cinta di jembatan (dua teks); utas forum tentang nyeri perut samping saat berlari (*side stitch*) |
+| PM | 20 AI baru | turnamen catur; rehabilitasi bakau; tanggul tanah (gabungan trapesium, tabel, dan diagram garis); arca ekskavasi; selai buah |
+
+**Cara kerja.**
+- Satu penulis per subtes (5 subagen). Setiap penulis membaca panduan sekali untuk semua tugasnya, dan hanya membaca bagian contoh ACC untuk subbab yang ia tulis.
+- Dua penjawab buta mengerjakan ke-21 kelompok tanpa melihat kunci.
+
+**Hasil pemeriksaan.**
+- Ke-21 berkas lolos `cek-sesi`.
+- QC lokal dan penjawab buta: 87 dari 87 lolos, semua jawaban yakin. Ke-87 soal disetujui otomatis.
+
+**Temuan yang diperbaiki sebelum disetujui.**
+- *Topik ganda dalam satu TO.* PPU 488 dan PBM 497 sama-sama tentang bahasa siulan petani. Bacaan PBM 497 ditulis ulang dengan topik tradisi pohon kelahiran.
+- *PM arca, soal 4 (susunan vitrin).* Penjawab buta menunjukkan bahwa arca P10 dari skenario soal 3 bisa dikira ikut dihitung, sehingga opsi D (5.400) ikut terbela. Kalimat soal diperjelas menjadi "di antara P1–P9". Jawaban penjawab buta dipakai ulang untuk teks yang diperjelas karena maknanya sama. D tetap pengecoh yang sah, sebab 5.400 juga hasil bila arca setinggi 20 cm ikut dihitung.
+
+**Keraguan penulis yang ditinjau dan dipertahankan.**
+- LBI puisi, pernyataan B/S 4.
+- PBM 495, letak kalimat sisipan: kuncinya setelah (8) karena urutannya sebab, pembalikan, lalu "Akibatnya".
+- PBM 494, koma sebelum "dan" pada perincian (EYD V).
+- PBM 496, huruf kapital Bulan, Bumi, dan Matahari dalam konteks astronomi.
+- PM 508, pengecoh 48.000 yang daya tariknya lemah.
+
+Penjawab buta mencatat bahwa puisi di berkas penjawab tampil tanpa baris kosong antarbait. Di stok dan di dokumen ekspor, setiap bait adalah paragraf sendiri, sama dengan puisi pilot.
+
+**Perakitan.**
+- `--to 2` tanpa lanjutan merakit ulang TO 1. Hasilnya, hanya 3 dari 30 soal PU dan 1 dari 20 soal PK yang sama dengan v4, dan soal baru tersebar ke kedua TO.
+- Karena TO 1 sudah melewati empat kali QC, ditambahkan `generate --lanjut` (`lanjutkan` di `lib/rakit.ts`, `Pengaturan.kecualikan`).
+- Hasil dengan `--lanjut`:
+  - TO 1 identik dengan v4, baik urutan maupun isi soalnya.
+  - Tidak ada soal, variasi, atau bacaan yang terulang di TO 2.
+  - Ke-87 soal baru semuanya masuk TO 2.
+  - Audit lulus dan standar 2/2 di semua subtes. Peringatan yang tersisa hanya sepasang soal PU dari famili yang sama di tiap TO, sama dengan TO 1 v4.
+- Pemeriksaan:
+  - `verify:rakit` 109 cek, termasuk 6 cek lanjutan: TO lama tidak berubah, tidak ada isi yang terulang, dan penomoran benar.
+  - `verify:rumus` 58.113 cek.
+  - `verify:ekspor` 728 cek.
+  - Seluruh `verify` dan `tsc` lulus.
+  - Dokumen SiAdu PM TO 2 dirender ke PDF lewat Word. Stimulus gabungan tanggul (trapesium berukuran, tabel) tampil benar, dan hitungan soal 10 dicek ulang (lereng 13 m, Rp762 juta lawan Rp780 juta).
+
+**Pemakaian token.**
+- Penulis memakai 1,37 juta token: PPU 304 ribu, PBM 307 ribu (termasuk tulis ulang 497), PM 305 ribu, LBI 229 ribu, LBE 229 ribu.
+- Penjawab buta memakai 0,19 juta token.
+- Totalnya ±1,57 juta token subagen untuk 87 soal (±18 ribu per soal), sesuai perkiraan 1,6 juta. Token sesi utama untuk orkestrasi tidak termasuk.
+
+**Yang belum terjamin.**
+- Penjawab buta adalah model yang sama dengan penulis.
+- Fakta sains (SPF, ambar, bandul dan gravitasi, warna bulan saat gerhana) ditulis dari pengetahuan model. Angka SPF 15/30/50 = 93,3/96,7/98% dan takaran uji 2 mg/cm² sudah dicek.
+
+**Berikutnya.** TO 3–10 sebagai lanjutan batch ini memerlukan 760 soal, sekitar 14 juta token dengan laju ini. Kebutuhan latsol dihitung terpisah.
+
+### Uji 10 TO sekaligus · 20 November 2026
+
+Pengguna memutuskan TO berikutnya tidak di-QC tim lagi; TO 1 menjadi patokan. Uji rakit TO 3–10 sebagai lanjutan TO 1–2 dilakukan dengan seed PILOT-7, ekspor JSON saja, dan hasilnya disimpan di luar `output/`.
+
+- **Ketepatan.** Dua kali rakit dengan seed sama menghasilkan paket identik. TO 1 sama dengan v4 dan TO 2 sama dengan batch TO 2. Tidak ada id yang dipakai dua kali dan tidak ada bacaan yang terpakai di dua TO.
+- **Cacat yang ditemukan.**
+  - 19 soal variasi PU dan PK (cerita logika PU, segitiga PQR, panitia 4 pria 6 wanita) muncul dua sampai tiga kali di TO berbeda. Teks, angka, dan opsinya sama; hanya urutan opsi yang berbeda.
+  - Penyebabnya, sidik variasi ikut menghitung urutan opsi, sehingga audit dan pengecualian `--lanjut` menganggap soal itu berbeda.
+  - Sidik kini dihitung dari isi tanpa urutan opsi (`sidikIsi`). Audit memeriksa sidik tersimpan dan sidik isi, dan `isiBatch` memasukkan sidik isi soal lama.
+  - Setelah perbaikan: 909 soal terisi, 0 kembar isi.
+- **Akibat ke kapasitas famili.** Soal yang hanya berbeda urutan opsi tidak lagi terhitung unik. Kapasitas sebenarnya:
+  - PU-010, PU-011, PU-014, PU-015 (famili logika, 12 topik cerita): 12 soal unik untuk kebutuhan 11–12.
+  - PM-155 (dadu): 14 soal unik untuk kebutuhan 11.
+  - `verify:famili` kini gagal hanya bila soal unik kurang dari kebutuhan; cadangan yang tipis dicetak sebagai peringatan.
+- **Kekurangan stok TO 3–10:** 691 slot. PPU, PBM, dan PM kosong seluruhnya di TO 3–10. Dari stok lama, hanya 41 soal PPU dan 41 soal PBM yang lolos batas bacaan (10 bacaan utuh, sudah terpakai di TO 1–2), dan PM hanya punya 11 stimulus. LBI dan LBE terisi sebagian. PU kekurangan HOTS di TO 6–10 (7, standar 12). PK kekurangan Short Answer di TO 9–10.
+- **Rencana AI:** 760 soal. Kekurangan Short Answer PK di TO 9–10 belum tertangkap: rencana menulis 0 soal PK. Penyebabnya belum dicek.
+- **Pemeriksaan:** `verify:rakit` 111 cek (tambah uji soal kembar beropsi teracak dan 10 TO tanpa kembar isi), `verify:famili` 26.504 cek, dan seluruh `verify` serta `tsc` lulus.
+
+## Produksi TO 3–10 · 22–23 November 2026 (tanpa QC tim; TO 1 menjadi patokan)
+
+Hasilnya `output/batch-20261122195319-PILOT-7` dengan seed PILOT-7:
+- 10 TO, 1.600 soal: AI 1.179, variasi 421, bank 0.
+- Dirakit dengan `generate --lanjut output/batch-20261120073016-PILOT-7 --to 8`. TO 1–2 identik dengan batch TO 2.
+- Tidak ada id yang terulang, tidak ada isi kembar, dan tidak ada bacaan yang terpakai di dua TO.
+- Audit lulus dengan 13 peringatan.
+
+| Subtes | Pola | HOTS | Table / Short Answer |
+|---|---|---|---|
+| PU, PK | soal tunggal | 10/10 | 10/10 |
+| PPU, PBM, LBE, PM | 10/10 | 10/10 | 10/10 |
+| LBI | 10/10 | 10/10 | 7/10 (TO 3: Table 5 dan Short Answer 3; TO 4: Table 3; TO 9: Table 5) |
+
+Peringatan lainnya: PU memuat 2–4 soal dari famili yang sama per TO, karena jumlah famili per subbab terbatas.
+
+**Soal yang ditulis.** Totalnya 844 soal, ditulis subagen di sesi ini. Stok AI disetujui kini 2.470 soal.
+- TO 3–4: 179 soal.
+- TO 5–10: 591 soal.
+- Penutup bentuk dan HOTS: 74 soal.
+
+Setiap soal lolos `cek-sesi`, QC lokal, dan penjawab buta, lalu disetujui otomatis.
+
+**Cara kerja.**
+- *Penulis.* Mulai dari 9 penulis paralel, lalu 20 sekaligus (batas subagen bersamaan di aplikasi). Semuanya memakai satu berkas arahan bersama.
+- *Batas pemakaian.* Batas 5 jam tercapai di tengah TO 5–10. Delapan belas penulis yang terhenti dilanjutkan setelah batas pulih, dan berkas yang sudah tertulis tetap terpakai.
+- *Penjawab buta.* Empat subagen mengerjakan TO 3–4 (43 kelompok), dan 13 subagen mengerjakan TO 5–10 (159 kelompok). Soal yang diperbaiki diuji ulang.
+
+**Temuan dan perbaikan sebelum disetujui.**
+- *Topik kembar antar-penulis paralel.* Tujuh belas bacaan atau konteks ditulis ulang setelah dicek dengan skrip daftar topik. Contohnya silika gel, pemutihan karang, membaca lateral, angin darat dan angin laut, kepiting cangkang lunak, dokumentasi bahasa daerah, tandon air, dan rating ulasan.
+- *Kunci ganda* yang ditemukan penjawab buta atau penulis:
+  - PPU "penimbangan–timbangan": "timbangan" juga berarti hasil menimbang.
+  - PBM "banyak para orang tua": dua kata bisa dihapus untuk isian satu kata.
+  - PBM diksi "memerintahkan": "meminta", "menyarankan", dan "mengimbau" sama-sama terbela.
+  - PBM kalimat inti: opsi C dan D sama-sama terbela.
+  - PBM pernyataan B/S tentang kepaduan: dirumuskan ulang dua kali.
+- *Nama titik potong diagonal.* Tiga gambar trapesium PM bernama P, padahal teks soalnya memakai O atau T. Penggambar kini menerima nama titik potong sebagai label kelima.
+- *Lainnya.* Salah ketik "adiknya" di pernyataan puisi, dan istilah "gabungan kata" untuk "antar-" diganti "unsur terikat".
+
+**Perbaikan perakit dan perencana.**
+- *Short Answer variasi.* Pembuat stok variasi kini juga membuat soal Short Answer ekstra untuk PU dan PK (`kumpulanCalon`). Sebelumnya TO 9–10 PK hanya punya 2–3 Short Answer.
+- *Penukaran soal tunggal.* `isiTunggal` menukar soal tunggal agar jumlah Table dan Short Answer tiap TO sesuai standar. Sumbernya stok yang belum terpakai atau TO lain yang bentuk itu berlebih.
+- *Penukaran bacaan.* `perbaikiBacaan` menukar bacaan bersusunan subbab dan ragam sama antar-TO atau dengan stok. Hasilnya, LBE naik dari 8/10 menjadi 10/10 dan LBI dari 5/10 menjadi 7–9/10, bergantung pada stok.
+- *Rencana AI.* Rencana kini juga menulis soal tunggal untuk Table dan Short Answer yang kurang.
+
+**Pemeriksaan.**
+- Seluruh `verify` lulus: `verify:rakit` 118 cek (termasuk bentuk soal 10 TO), `verify:rumus` 84.451 cek, `verify:famili` 26.504 cek, dan `verify:ai` 485 cek.
+- `verify:ekspor` 3.584 cek untuk batch ini: 1.600 soal, 5.687 rumus OMML di naskah pembahasan, dan 89 gambar.
+- `tsc` lulus.
+
+**Pemakaian token.** Sekitar 13,9 juta token subagen untuk 844 soal (±16,5 ribu per soal). Token sesi utama untuk orkestrasi tidak termasuk.
+- Penulis TO 3–4: 2,44 juta.
+- Penulis TO 5–10: 7,99 juta.
+- Putaran penutup bentuk: 1,42 juta.
+- Penjawab buta: 2,06 juta.
+
+**Yang belum terjamin.**
+- Penjawab buta adalah model yang sama dengan penulis.
+- Fakta dunia nyata ditulis dari pengetahuan model.
+- Tidak ada QC tim untuk TO 2–10, sesuai keputusan pengguna.
+- Bentuk soal LBI belum pas di tiga TO. Sudah diperbaiki di versi 2; lihat bagian latsol.
+- 5 latsol belum dirakit ulang dengan stok ini. Sudah dikerjakan; lihat bagian berikut.
+
+## Produksi 5 latsol · 23 November 2026
+
+Hasilnya `output/batch-20261123010925-PILOT-7` dengan seed PILOT-7:
+- 10 TO + 5 latsol, 1.950 soal (AI 1.386, variasi 564, bank 0), tanpa kekurangan.
+- Dirakit dengan `generate --lanjut output/batch-20261122195319-PILOT-7 --to 0 --latsol 5`. TO 1–10 identik dengan batch 10 TO (paket, soal, dan stimulus).
+- Tidak ada id, sidik, atau isi yang terulang di 15 paket, dan tidak ada bacaan yang dipakai di dua paket.
+- Audit lulus dengan 13 peringatan, sama dengan batch 10 TO.
+
+Setiap latsol berisi 70 soal, 10 per subtes. Seluruh latsol memuat 350 soal: AI 207 (93 di antaranya baru) dan variasi 143.
+- PK, PM, dan sebagian besar PU diisi variasi.
+- PPU, PBM, LBI, dan LBE diisi AI. PPU juga memuat satu soal bahasa buatan per latsol.
+- Latsol belum punya pola baku dari tim, jadi standar pola, HOTS, dan bentuk hanya diukur pada TO.
+
+**Kenapa perlu soal baru.** Uji rakit pertama hanya penuh untuk PU, PK, LBI, LBE, dan PM. PPU kurang 44 soal dan PBM kurang 49 soal. Stok AI kedua subtes yang belum terpakai (287 PPU dan 317 PBM) semuanya soal 3–4 November. Bacaannya melebihi batas 10 kalimat atau 2 paragraf dari QC tim, sehingga ditolak `layakStandar`. Pengguna memilih menulis soal baru daripada memakai bank ACC sebagai cadangan.
+
+**Soal yang ditulis.**
+- 93 soal (PPU 44, PBM 49) dalam 29 tugas, ditulis 10 penulis paralel.
+- Topik dicek dengan skrip daftar topik. Dua penulis mengganti topik awal yang bertabrakan (ikan asap).
+- Semua soal lolos `cek-sesi` dan QC lokal. Penjawab buta (3 subagen) menjawab sama dengan kunci di 93 soal, tanpa satu pun yang ditandai ragu.
+- Semuanya disetujui otomatis. Stok AI kini 2.563 soal.
+- Soal yang ditandai penulis sudah diperiksa:
+  - Diksi "acuh" vs "bergeming" (PBM): kuncinya tunggal.
+  - Klaim sejarah pelayaran teripang Makassar ke Marege (PBM): sesuai catatan sejarah.
+  - Setiap kesalahan yang sengaja dipasang di bacaan PBM punya soalnya sendiri.
+
+**Perubahan kode.**
+- `lanjutkan` kini menerima latsol. Latsol baru diberi nomor sesudah latsol terakhir dan diletakkan sesudah semua TO.
+- Di `generate --lanjut` dan `ai status|sesi --lanjut`, latsol bawaannya 0 kecuali `--latsol` ditulis.
+- `verify:rakit` mendapat 4 cek baru untuk lanjutan latsol: urutan paket, TO lama tetap, isi TO tidak terulang, dan audit.
+- `verify:ekspor` sebelumnya menuntut setiap berkas SiAdu PK/PM punya equation Word. PM Latsol 1 dan Latsol 5 berisi soal variasi yang angkanya teks biasa, tanpa LaTeX sama sekali. Cek itu kini hanya menuntut equation bila sumbernya memuat LaTeX. Rumusnya tidak hilang, karena memang tidak ada.
+
+**Pemeriksaan.**
+- `tsc` lulus.
+- `verify` lulus: `verify:rakit` 122 cek, `verify:famili` 26.504 cek, `verify:ai` 485 cek, dan `verify:rumus` 84.451 cek.
+- `verify:ekspor` 4.469 cek untuk batch ini: 1.950 soal, 6.180 rumus OMML di naskah pembahasan, dan 106 gambar. Batch 10 TO tetap lolos 3.584 cek.
+
+**Pemakaian token.** Sekitar 2,38 juta token subagen (±25,5 ribu per soal), di atas perkiraan awal 1,5 juta. Penyebabnya, tugas latsol kecil (1–4 soal), tetapi setiap penulis tetap membaca panduan penuh.
+- Penulis: 2,12 juta.
+- Penjawab buta: 0,26 juta.
+
+### Bentuk LBI TO 3, 4, dan 9 · 23 November 2026 (versi 2)
+
+Hasilnya `output/batch-20261123012624-PILOT-7` (versi 2 dari batch latsol). Hanya 4 nomor yang berubah; bacaan, paket lain, dan latsol tetap sama.
+
+Sebelumnya TO 3 punya 5 Table dan 3 Short Answer, TO 4 punya 3 Table, dan TO 9 punya 5 Table. Standar LBI adalah 4 Table dan 2 Short Answer per TO. Penukaran bacaan tidak bisa menutup selisih ini: satu-satunya bacaan yang bisa ditukar (puisi TO 3 dan TO 4, bersusunan subbab sama) justru menggeser HOTS dan Short Answer. Karena itu bentuk 4 soal non-HOTS ditulis ulang di bacaan yang sama, dengan subbab dan tingkat tetap:
+
+| TO | Nomor LBI | Subbab | Bentuk lama → baru | Kunci baru |
+|---|---|---|---|---|
+| TO 3 | 23 | LBI-102 kesesuaian informasi | Table → pilihan ganda | A |
+| TO 3 | 30 | LBI-106 keterkaitan dengan fenomena | Short Answer → pilihan ganda | C |
+| TO 4 | 24 | LBI-102 kesesuaian informasi | pilihan ganda → Table | S/TS per pernyataan |
+| TO 9 | 14 | LBI-097 kebenaran pernyataan (puisi) | Table → pilihan ganda | D |
+
+- Huruf kunci baru dipilih agar sebaran kunci A–E per TO tetap rata (TO 3: 5/5/4/5/5; TO 9: 4/5/6/5/4).
+- Keempat soal lolos QC lokal dan cek format. Penjawab buta menjawab sama dengan kunci di keempatnya, tanpa ragu.
+- Soal lama di stok disetujui diganti soal baru (`asal.revisiDari` mencatat id lama), sehingga stok tetap 2.563 soal.
+- Hasilnya, bentuk LBI sesuai di 10/10 TO. Audit lulus dengan 10 peringatan; tiga peringatan bentuk LBI hilang.
+- Seluruh `verify` lulus (`verify:rakit` 122, `verify:rumus` 84.464, `verify:ai` 485), dan `verify:ekspor` lolos 4.469 cek untuk versi 2.
+- Pemakaian token: penulis 0,12 juta dan penjawab buta 0,07 juta.
+
+## Stok AI dan paket akhir · 4 November 2026 (sebelum standar)
+
+Bank ACC menjadi acuan saja sejak 3 November, dan soal AI ditulis di sesi Claude Code (tanpa tagihan API). Sesuai keputusan pengguna, tidak ada telaah manusia; soal lolos QC disetujui otomatis.
+
+Stok AI naik bertahap 331 → 774 → 1.347 selama tiga gelombang sesi. Dari 1.448 soal akhir, 108 berasal dari pilot API (±US$9) dan 1.340 ditulis di sesi.
+
+| Tahap | Stok AI disetujui | Paket terisi (tanpa bank) |
+|---|---|---|
+| Setelah gelombang 3 | 1.347 | 1.870 |
+| Perakit mencoba 60 urutan | 1.347 | 1.891 |
+| Gelombang penutup (103 soal, 101 disetujui) | 1.448 | 1.922 |
+| Perakit memakai langkah perbaikan | 1.448 | **1.950** |
+
+**Gerbang mutu tiap soal sesi.**
+- Pemeriksaan berkas sebelum ditempel (`cek-sesi`).
+- QC lokal: opsi tertebak, kemiripan dengan bank, struktur.
+- Penjawab buta: subagen yang tidak melihat kunci.
+- Keraguan dari penulis atau penjawab buta atas kunci menyebabkan soal ditolak dan dibuat ulang.
+
+Saat ini 74 draf berstatus ditolak. Penjawab buta adalah model yang sama dengan penulis, jadi kecocokan yang tinggi bukan bukti setara uji pakar. Fakta dunia nyata di sebagian bacaan ditulis dari ingatan model, belum dicek ke sumber.
+
+**Temuan perakitan.** Sebelum langkah perbaikan, 28 soal kurang padahal stok 1.448 lebih besar dari kebutuhan 1.166, karena 292 soal literasi terbuang sebagai sisa bacaan yang terpakai sebagian. Langkah perbaikan menutup semuanya tanpa soal baru, pada 10 dari 10 seed yang diuji. Mode cadangan kini memakai 0 soal bank.
+
+**Beban baca latsol.** Dulu subbab latsol dibagi bergiliran, sedangkan satu bacaan memuat subbab berdampingan, sehingga bacaan jarang muat utuh. Sekarang subbab berkuota minimal 5 masuk setiap latsol dan sisanya dibagi per blok berdampingan; total per subbab tetap mengikuti kolom S Mapping. Perakit juga mengurangi bacaan bersoal satu atau dua setelah paket penuh.
+
+| Seed UTBK-2027 | Bacaan latsol | Utuh | Hanya 1 soal | Bacaan TO | Utuh | Hanya 1 soal |
+|---|---|---|---|---|---|---|
+| Sebelum | 97 | 10 | 32 | 231 | 175 | 1 |
+| Sesudah | 61 | 31 | 1 | 230 | 172 | 0 |
+
+Rata-rata bacaan per latsol: PPU 3, PBM 3,2, LBI 2,8, LBE 3,2 (PBM sebelumnya 6). Sebaran ini diukur pada 10 seed: semua penuh 1.950, latsol 59–62 bacaan dengan 1–3 bacaan 1 soal, dan TO 0–2 bacaan 1 soal. Waktu perakitan ±1,6 detik. Dampak yang perlu dicatat: dua latsol berurutan bisa terasa berbeda fokus subbabnya, karena subbab berkuota kecil kini berkelompok, bukan menyebar.
+
+**Cacat yang ditemukan saat uji aplikasi.** Bila stok per subbab cukup tetapi perakitan masih kurang, tombol *Buat 15 paket* melempar galat tanpa pesan, sehingga terlihat tidak bereaksi. Sekarang batch selalu dibuat dan kekurangannya tampil di Hasil paket.
+
+## Cacat yang ditemukan QC dan sudah diperbaiki
+
+- Tabel Benar/Salah dari ekspor teks Drive memakai baris kepala kosong. Ada pula 15 variasi label kategori (Sesuai/Tidak Sesuai, Supported/Not Supported, Text 1 only/…). Parser sekarang menangani semuanya.
+- 3 Materi dipetakan keliru oleh pencocok otomatis (mis. "Persamaan Linier"); dikoreksi di `data/peta-materi.json`.
+- Opsi soal ejaan yang hanya berbeda spasi atau tanda hubung sempat dianggap kembar. Pemeriksa dibetulkan, data sumber tidak diubah.
+- Perakit semula hanya memakai 84% stok. Setelah TO ke-k mengutamakan paket asal ke-k, angkanya naik ke 97%.
+- Ekspor SiAdu punya dua cacat: baris "Jawaban:" di dalam pembahasan, dan "$$a$$$$b$$" dari rumus bersebelahan. Keduanya dinetralkan.
+- Variasi: soal rata-rata ambigu (x tak tentu), pengecoh modus ponens/tollens yang ikut sah, kunci desimal yang dibulatkan, dan pemeriksa bahasa buatan yang keliru.
+
+## Catatan lama: kekurangan jalur AI per 3 November, saat bank masih masuk paket (sudah tertutup)
+
+| Subtes | Kurang | Target dengan cadangan 30% |
+|---|---|---|
+| PU (induktif + evaluasi argumen) | 79 | 104 |
+| PPU | 138 | 185 |
+| PBM | 110 | 152 |
+| LBI | 230 | 310 |
+| LBE | 130 | 180 |
+| **Total** | **687** | **931** |
+
+Perkiraan biaya `claude-opus-5-5`, dikoreksi dengan pemakaian nyata dua panggilan uji PPU pada 3 November 2026 (4 soal per panggilan: US$0,31 pada effort high, US$0,20 pada medium; pemikiran ±8.900 dan ±5.400 token):
+
+| Effort | Pilot 106 soal | Jalan penuh 923 soal |
+|---|---|---|
+| high | ±US$7,9 | ±US$67 |
+| medium | ±US$6,0 | ±US$51 |
+
+Kedua panggilan uji menghasilkan 8 draf PPU. Kedelapannya lolos QC otomatis (US$0,04). Bila dokumen revisi LBI/LBE selesai dan disertakan, kekurangan LBI turun ±90 dan LBE ±20.
+
+## Pilot AI · 3 November 2026 (effort high)
+
+| Tahap | Hasil | Biaya |
+|---|---|---|
+| 2 panggilan uji PPU (high dan medium) | 8/8 soal diterima | US$0,51 |
+| Pilot 27 panggilan | 106/106 soal diterima: PU 21, PPU 20, PBM 20, LBI 25, LBE 20 | US$6,80 |
+| QC otomatis (penjawab buta + pemeriksaan lokal) | 114 draf: **110 lolos** (13 di antaranya dengan peringatan untuk penelaah), **4 ditolak** | US$0,54 |
+| **Total** | | **US$7,85** |
+
+Penjawab buta memilih kunci yang sama untuk semua 114 soal. Keempat soal yang ditolak (PU-005, PU-006, PU-013, LBI-098) kuncinya dapat ditebak dari dua kata soal yang hanya muncul di opsi kunci.
+
+Temuan pilot yang sudah diperbaiki:
+- **Bias posisi kunci.** 21 soal PU pilot tidak pernah berkunci A atau E. Mulai panggilan berikutnya, huruf kunci pg ditetapkan perakit permintaan secara seimbang per subtes dan dicantumkan di prompt. `verify:ai` memeriksa keseimbangannya, dan penyimpangan dari huruf yang diminta dicatat di log. Soal pilot tidak diacak ulang karena pembahasannya merujuk huruf opsi.
+- **Penolakan palsu QC permukaan.** Semula 7 soal ditolak, 3 di antaranya karena kata fungsi ("dengan", "tersebut") atau karena opsi berupa kata bernomor yang wajar berbeda panjang. Sekarang kata fungsi diabaikan dan aturan panjang hanya berlaku untuk opsi berupa kalimat. Satu kata khas menjadi peringatan di layar Telaah, sedangkan dua kata khas atau lebih tetap ditolak.
+
+Contoh yang diperiksa manual (kunci benar semua): bahasa buatan PPU, gagasan utama, makna frasa, kalimat inti PBM (isian), tabel Benar/Salah LBI, dan inferensi LBE. Soal bahasa buatan ditempatkan di dalam kelompok bacaan, sama seperti format bank ACC.
+
+### Pra-telaah pilot (Claude, 3 November 2026)
+
+Seluruh 110 soal lolos QC dibaca satu per satu, dan kuncinya dicocokkan dengan teks, data, atau kaidah. Saran dan catatan per soal tampil di layar Telaah AI (kotak "Pra-telaah", dengan saringan saran). Keputusan akhir tetap di tangan penelaah.
+
+| Subtes | Setujui | Revisi | Tolak | Alasan utama revisi/tolak |
+|---|---|---|---|---|
+| PU | 15 | 1 | 2 | 2 skenario kembar (antrean puskesmas, analogi sekering); 1 opsi kunci menggemakan kata "penguji" |
+| PPU | 20 | 0 | 8 | 2 kelompok bacaan kembar tema (bank benih; pengering surya) |
+| PBM | 18 | 1 | 1 | 1 salah subbab (kalimat inti ≠ kalimat utama paragraf); 1 isian berkunci ganda ("padahal"/"sehingga") |
+| LBI | 24 | 0 | 0 | — |
+| LBE | 16 | 0 | 4 | 1 kelompok bacaan kembar tema (repair café) |
+| **Total** | **93** | **2** | **15** | |
+
+Tidak ditemukan kunci yang salah. Masalah terbesar adalah **keragaman topik**. Dalam satu pilot, bacaan tentang pengering tenaga surya muncul 4 kali, panen air hujan 3 kali, dan bank benih 2 kali. Nama yang sama juga dipakai berulang (Sukamaju, Wanasari, Osei).
+
+**Perbaikan keragaman (sudah dipasang untuk jalan penuh):**
+- **Ranah bergilir.** Setiap bacaan, atau setiap soal tunggal PU, mendapat satu dari 36 ranah topik secara bergilir. Pada jalan penuh, 200 panggilan terbagi rata 7–8 per ranah.
+- **Daftar hindari.** Prompt memuat topik dan nama yang sudah terpakai, dan daftarnya diperbarui sebelum setiap panggilan.
+- **Kolom `topik`.** Model mengisi kolom ini untuk setiap soal, lalu disimpan di `asal.tema`.
+- **Peringatan tema mirip di QC.** Kemiripan diukur dengan Jaccard kata isi, batas 0,14 untuk bacaan dan 0,20 untuk soal tunggal. Batas ini dikalibrasi pada pilot: semua pasangan kembar tertangkap (bacaan 0,144–0,228; PU 0,206–0,431), sedangkan bacaan berbeda tema tetap di bawah batas (≤ 0,136).
+- **Pemeriksaan.** `verify:ai` kini memuat 47 cek, 9 di antaranya untuk keragaman. Seluruh `npm run verify` lulus.
+
+**Uji 4 panggilan (3 November 2026, effort high, US$1,21 termasuk QC).** Satu panggilan masing-masing untuk PU, PPU, PBM, dan LBE menghasilkan 15/15 soal, semuanya lolos QC.
+
+| Subtes | Ranah yang diminta | Topik yang dipilih model | Kemiripan tertinggi dengan pilot |
+|---|---|---|---|
+| PU | hukum dan kebijakan publik / dunia kerja / astronomi | kamera tilang, pembimbing kantor akuntan, polusi cahaya dan hujan meteor | 0,152 / 0,129 / 0,053 |
+| PPU | rekayasa dan material | beton swapulih berbasis bakteri | 0,081 |
+| PBM | media dan jurnalisme | verifikasi foto viral di redaksi daring | 0,062 |
+| LBE | hukum dan kebijakan publik | desain ulang surat panggilan sidang | 0,054 |
+
+Ranah dipatuhi, tidak ada satu pun dari ±100 nama terlarang yang dipakai, semua kunci jatuh di huruf sasaran, dan 15 kunci diperiksa manual (benar semua).
+
+Satu cacat ditemukan: bacaan PBM menulis nomor kalimat "1Setiap kali …" alih-alih "(1) Setiap kali …". Pola ini ditiru dari 5 bacaan PBM Paket 1 di bank, yang nomor superskripnya hilang saat diekspor dari Drive. Perbaikannya:
+- Nomor menempel yang berurutan ditulis ulang menjadi "(n) ", baik saat impor bank (`impor.py`) maupun pada keluaran AI (`nomorKalimat`).
+- `verify:impor` dan `verify:ai` kini memeriksanya.
+- Kedua batch dibuat ulang: `output/batch-20261103023830-UTBK-2027-6TO` (926/960, 1.988 cek ekspor) dan `output/batch-20261103023814-UTBK-2027` (1.263/1.950, 2.740 cek ekspor). Batch tanggal 2 November masih memuat nomor yang menempel.
+
+## Belum dikerjakan (butuh keputusan atau tindakan di luar kode)
+
+1. **Materi PK Dhiyah Paket 5 soal 2–12** kosong di dokumen asli. Subbabnya diisi dari isi soal di `data/peta-soal.json` dan kuncinya sudah dicek ulang; tim akademik perlu mengonfirmasi, juga tingkat kesulitan soal 10 yang kosong. Untuk PU Paket 4–6, PK Paket 5–6, dan PM Paket 3–7 diputuskan memakai dokumen asli guru, bukan salinan siap-input (3 Nov 2026).
+2. **Uji impor ke SiAdu** untuk satu paket, dan importir untuk Short Answer/Table.

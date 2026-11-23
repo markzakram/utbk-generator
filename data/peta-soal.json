@@ -1,0 +1,16 @@
+{
+ "catatan": "Subbab per soal untuk soal bank yang Materi-nya kosong di dokumen sumber. Diisi Claude dari isi soal (kunci juga dicek ulang) pada 3 Nov 2026; perlu dicek tim akademik.",
+ "soal": {
+  "PK-P5-02": {"barisId": "PK-071", "alasan": "KPK 12, 18, dan 30 menit (alarm berbunyi bersamaan)"},
+  "PK-P5-03": {"barisId": "PK-073", "alasan": "diskon bertingkat 20% lalu 10%"},
+  "PK-P5-04": {"barisId": "PK-072", "alasan": "banyak mesin berbalik nilai dengan waktu kerja"},
+  "PK-P5-05": {"barisId": "PK-074", "alasan": "dua paket harga membentuk sistem persamaan linear dua variabel"},
+  "PK-P5-06": {"barisId": "PK-075", "alasan": "persamaan eksponen 2^(x+1) = 16"},
+  "PK-P5-07": {"barisId": "PK-076", "alasan": "nilai fungsi f(4) + f(2)"},
+  "PK-P5-08": {"barisId": "PK-077", "alasan": "komposisi f(g(a)) lalu fungsi invers"},
+  "PK-P5-09": {"barisId": "PK-078", "alasan": "barisan 2, 6, 12, 20, 30 (n(n+1))"},
+  "PK-P5-10": {"barisId": "PK-080", "alasan": "keliling dan luas persegi panjang"},
+  "PK-P5-11": {"barisId": "PK-080", "alasan": "luas persegi panjang dikurangi jalur tepi"},
+  "PK-P5-12": {"barisId": "PK-081", "alasan": "sudut sehadap pada dua garis sejajar"}
+ }
+}

@@ -1,0 +1,2968 @@
+{
+ "sumber": {
+  "file": "Mapping UTBK 2027 (1).xlsx",
+  "sha256": "c8d3f6c831af3187807c5ffd4c1150de019e770d8057d2f8903ac111bdd6bc31"
+ },
+ "subtes": [
+  {
+   "kode": "PU",
+   "nama": "Penalaran Umum",
+   "lesson": "Penalaran Umum (PU)",
+   "tes": "TPS",
+   "soalTO": 30,
+   "durasiTO": 30.0,
+   "soalLatsol": 10,
+   "durasiLatsol": 10.0
+  },
+  {
+   "kode": "PPU",
+   "nama": "Pengetahuan dan Pemahaman Umum",
+   "lesson": "Pengetahuan dan Pemahaman Umum (PPU)",
+   "tes": "TPS",
+   "soalTO": 20,
+   "durasiTO": 15.0,
+   "soalLatsol": 10,
+   "durasiLatsol": 10.0
+  },
+  {
+   "kode": "PBM",
+   "nama": "Pemahaman Bacaan dan Menulis",
+   "lesson": "Pemahaman Bacaan dan Menulis (PBM)",
+   "tes": "TPS",
+   "soalTO": 20,
+   "durasiTO": 25.0,
+   "soalLatsol": 10,
+   "durasiLatsol": 10.0
+  },
+  {
+   "kode": "PK",
+   "nama": "Pengetahuan Kuantitatif",
+   "lesson": "Pengetahuan Kuantitatif (PK)",
+   "tes": "TPS",
+   "soalTO": 20,
+   "durasiTO": 20.0,
+   "soalLatsol": 10,
+   "durasiLatsol": 10.0
+  },
+  {
+   "kode": "LBI",
+   "nama": "Literasi Bahasa Indonesia",
+   "lesson": "Literasi Bahasa Indonesia (LBI)",
+   "tes": "Literasi",
+   "soalTO": 30,
+   "durasiTO": 42.5,
+   "soalLatsol": 10,
+   "durasiLatsol": 10.0
+  },
+  {
+   "kode": "LBE",
+   "nama": "Literasi Bahasa Inggris",
+   "lesson": "Literasi Bahasa Inggris (LBE)",
+   "tes": "Literasi",
+   "soalTO": 20,
+   "durasiTO": 20.0,
+   "soalLatsol": 10,
+   "durasiLatsol": 10.0
+  },
+  {
+   "kode": "PM",
+   "nama": "Penalaran Matematika",
+   "lesson": "Penalaran Matematika (PM)",
+   "tes": "Literasi",
+   "soalTO": 20,
+   "durasiTO": 42.5,
+   "soalLatsol": 10,
+   "durasiLatsol": 10.0
+  }
+ ],
+ "baris": [
+  {
+   "id": "PU-003",
+   "row": 3,
+   "subtes": "PU",
+   "bab": "Penalaran Induktif",
+   "subbab": "Generalisasi",
+   "label": "Penalaran Induktif – Generalisasi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PU-004",
+   "row": 4,
+   "subtes": "PU",
+   "bab": "Penalaran Induktif",
+   "subbab": "Analogi",
+   "label": "Penalaran Induktif – Analogi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-005",
+   "row": 5,
+   "subtes": "PU",
+   "bab": "Penalaran Induktif",
+   "subbab": "Hubungan Kausalitas",
+   "label": "Penalaran Induktif – Hubungan Kausalitas",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PU-006",
+   "row": 6,
+   "subtes": "PU",
+   "bab": "Penalaran Induktif",
+   "subbab": "Kesesuaian Pernyataan",
+   "label": "Penalaran Induktif – Kesesuaian Pernyataan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PU-007",
+   "row": 7,
+   "subtes": "PU",
+   "bab": "Penalaran Induktif",
+   "subbab": "Analitik – Urutan dan Posisi",
+   "label": "Penalaran Induktif – Analitik – Urutan dan Posisi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-008",
+   "row": 8,
+   "subtes": "PU",
+   "bab": "Penalaran Induktif",
+   "subbab": "Analitik – Bahasa Buatan",
+   "label": "Penalaran Induktif – Analitik – Bahasa Buatan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PU-009",
+   "row": 9,
+   "subtes": "PU",
+   "bab": "Penalaran Deduktif",
+   "subbab": "Silogisme",
+   "label": "Penalaran Deduktif – Silogisme",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-010",
+   "row": 10,
+   "subtes": "PU",
+   "bab": "Penalaran Deduktif",
+   "subbab": "Modus Ponens",
+   "label": "Penalaran Deduktif – Modus Ponens",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-011",
+   "row": 11,
+   "subtes": "PU",
+   "bab": "Penalaran Deduktif",
+   "subbab": "Modus Tollens",
+   "label": "Penalaran Deduktif – Modus Tollens",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PU-012",
+   "row": 12,
+   "subtes": "PU",
+   "bab": "Penalaran Deduktif",
+   "subbab": "Argumen Berantai",
+   "label": "Penalaran Deduktif – Argumen Berantai",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PU-013",
+   "row": 13,
+   "subtes": "PU",
+   "bab": "Penalaran Deduktif",
+   "subbab": "Evaluasi Argumen: Memperkuat dan Memperlemah",
+   "label": "Penalaran Deduktif – Evaluasi Argumen: Memperkuat dan Memperlemah",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PU-014",
+   "row": 14,
+   "subtes": "PU",
+   "bab": "Penalaran Deduktif",
+   "subbab": "Menyangkal Anteseden",
+   "label": "Penalaran Deduktif – Menyangkal Anteseden",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-015",
+   "row": 15,
+   "subtes": "PU",
+   "bab": "Penalaran Deduktif",
+   "subbab": "Mengafirmasi Konsekuensi",
+   "label": "Penalaran Deduktif – Mengafirmasi Konsekuensi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-016",
+   "row": 16,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Operasi Bilangan",
+   "label": "Penalaran Kuantitatif – Operasi Bilangan",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-017",
+   "row": 17,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Perbandingan Kuantitatif",
+   "label": "Penalaran Kuantitatif – Perbandingan Kuantitatif",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PU-018",
+   "row": 18,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Persentase dan Proporsi",
+   "label": "Penalaran Kuantitatif – Persentase dan Proporsi",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-019",
+   "row": 19,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Soal Cerita",
+   "label": "Penalaran Kuantitatif – Soal Cerita",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PU-020",
+   "row": 20,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Statistika Sederhana",
+   "label": "Penalaran Kuantitatif – Statistika Sederhana",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PU-021",
+   "row": 21,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Tabel, Grafik, dan Diagram",
+   "label": "Penalaran Kuantitatif – Tabel, Grafik, dan Diagram",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PU-022",
+   "row": 22,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Kecukupan Data",
+   "label": "Penalaran Kuantitatif – Kecukupan Data",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PU-023",
+   "row": 23,
+   "subtes": "PU",
+   "bab": "Penalaran Kuantitatif",
+   "subbab": "Pola Barisan",
+   "label": "Penalaran Kuantitatif – Pola Barisan",
+   "bentuk": [
+    "pg",
+    "isian"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PPU-024",
+   "row": 24,
+   "subtes": "PPU",
+   "bab": "Makna Kata dan Frasa",
+   "subbab": "Makna Frasa",
+   "label": "Makna Kata dan Frasa – Makna Frasa",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PPU-025",
+   "row": 25,
+   "subtes": "PPU",
+   "bab": "Makna Kata dan Frasa",
+   "subbab": "Makna Asosiasi",
+   "label": "Makna Kata dan Frasa – Makna Asosiasi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-026",
+   "row": 26,
+   "subtes": "PPU",
+   "bab": "Makna Kata dan Frasa",
+   "subbab": "Makna Bertingkat",
+   "label": "Makna Kata dan Frasa – Makna Bertingkat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-027",
+   "row": 27,
+   "subtes": "PPU",
+   "bab": "Makna Kata dan Frasa",
+   "subbab": "Makna Imbuhan",
+   "label": "Makna Kata dan Frasa – Makna Imbuhan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-028",
+   "row": 28,
+   "subtes": "PPU",
+   "bab": "Semantik",
+   "subbab": "Sinonim",
+   "label": "Semantik – Sinonim",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PPU-029",
+   "row": 29,
+   "subtes": "PPU",
+   "bab": "Semantik",
+   "subbab": "Antonim",
+   "label": "Semantik – Antonim",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-030",
+   "row": 30,
+   "subtes": "PPU",
+   "bab": "Semantik",
+   "subbab": "Konotatif dan Denotatif",
+   "label": "Semantik – Konotatif dan Denotatif",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-031",
+   "row": 31,
+   "subtes": "PPU",
+   "bab": "Morfologi",
+   "subbab": "Bentuk Kata",
+   "label": "Morfologi – Bentuk Kata",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 4
+  },
+  {
+   "id": "PPU-032",
+   "row": 32,
+   "subtes": "PPU",
+   "bab": "Morfologi",
+   "subbab": "Imbuhan",
+   "label": "Morfologi – Imbuhan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-033",
+   "row": 33,
+   "subtes": "PPU",
+   "bab": "Morfologi",
+   "subbab": "Kata Rumpang",
+   "label": "Morfologi – Kata Rumpang",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PPU-034",
+   "row": 34,
+   "subtes": "PPU",
+   "bab": "Hubungan Kata dan Frasa",
+   "subbab": "Hubungan Kata",
+   "label": "Hubungan Kata dan Frasa – Hubungan Kata",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PPU-035",
+   "row": 35,
+   "subtes": "PPU",
+   "bab": "Hubungan Kata dan Frasa",
+   "subbab": "Analogi Kata/Frasa",
+   "label": "Hubungan Kata dan Frasa – Analogi Kata/Frasa",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-036",
+   "row": 36,
+   "subtes": "PPU",
+   "bab": "Hubungan Kata dan Frasa",
+   "subbab": "Kelompok Kata Berpasangan Tetap",
+   "label": "Hubungan Kata dan Frasa – Kelompok Kata Berpasangan Tetap",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PPU-037",
+   "row": 37,
+   "subtes": "PPU",
+   "bab": "Pemahaman Wacana",
+   "subbab": "Ide Pokok",
+   "label": "Pemahaman Wacana – Ide Pokok",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PPU-038",
+   "row": 38,
+   "subtes": "PPU",
+   "bab": "Pemahaman Wacana",
+   "subbab": "Makna dalam Konteks Wacana",
+   "label": "Pemahaman Wacana – Makna dalam Konteks Wacana",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PPU-039",
+   "row": 39,
+   "subtes": "PPU",
+   "bab": "Kewacanaan",
+   "subbab": "Hubungan Antarparagraf",
+   "label": "Kewacanaan – Hubungan Antarparagraf",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PPU-040",
+   "row": 40,
+   "subtes": "PPU",
+   "bab": "Kewacanaan",
+   "subbab": "Hubungan dan Kelogisan Antarkalimat",
+   "label": "Kewacanaan – Hubungan dan Kelogisan Antarkalimat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PPU-041",
+   "row": 41,
+   "subtes": "PPU",
+   "bab": "Sintaksis Kontekstual",
+   "subbab": "Kalimat Baku",
+   "label": "Sintaksis Kontekstual – Kalimat Baku",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PPU-042",
+   "row": 42,
+   "subtes": "PPU",
+   "bab": "Sintaksis Kontekstual",
+   "subbab": "Pola/Struktur Kalimat",
+   "label": "Sintaksis Kontekstual – Pola/Struktur Kalimat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PPU-043",
+   "row": 43,
+   "subtes": "PPU",
+   "bab": "Teks Eksplanatif dan Argumentatif",
+   "subbab": "Sikap/Pandangan Penulis",
+   "label": "Teks Eksplanatif dan Argumentatif – Sikap/Pandangan Penulis",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PPU-044",
+   "row": 44,
+   "subtes": "PPU",
+   "bab": "Teks Eksplanatif dan Argumentatif",
+   "subbab": "Tujuan Penulis",
+   "label": "Teks Eksplanatif dan Argumentatif – Tujuan Penulis",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PPU-045",
+   "row": 45,
+   "subtes": "PPU",
+   "bab": "Teks Eksplanatif dan Argumentatif",
+   "subbab": "Fungsi Unsur Bahasa dalam Teks",
+   "label": "Teks Eksplanatif dan Argumentatif – Fungsi Unsur Bahasa dalam Teks",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PPU-046",
+   "row": 46,
+   "subtes": "PPU",
+   "bab": "Bahasa Figuratif",
+   "subbab": "Majas/Perumpamaan",
+   "label": "Bahasa Figuratif – Majas/Perumpamaan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PPU-047",
+   "row": 47,
+   "subtes": "PPU",
+   "bab": "Bahasa Buatan",
+   "subbab": "Bahasa Panda dan Pola Bahasa Buatan",
+   "label": "Bahasa Buatan – Bahasa Panda dan Pola Bahasa Buatan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PBM-048",
+   "row": 48,
+   "subtes": "PBM",
+   "bab": "Pemilihan Gagasan",
+   "subbab": "Penentuan Judul Bacaan",
+   "label": "Pemilihan Gagasan – Penentuan Judul Bacaan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-049",
+   "row": 49,
+   "subtes": "PBM",
+   "bab": "Pemilihan Gagasan",
+   "subbab": "Penentuan Diksi yang Tepat",
+   "label": "Pemilihan Gagasan – Penentuan Diksi yang Tepat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-050",
+   "row": 50,
+   "subtes": "PBM",
+   "bab": "Pemilihan Gagasan",
+   "subbab": "Penentuan Gagasan Pelengkap Kalimat",
+   "label": "Pemilihan Gagasan – Penentuan Gagasan Pelengkap Kalimat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PBM-051",
+   "row": 51,
+   "subtes": "PBM",
+   "bab": "Pemilihan Gagasan",
+   "subbab": "Pelengkapan Gagasan Paragraf",
+   "label": "Pemilihan Gagasan – Pelengkapan Gagasan Paragraf",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PBM-052",
+   "row": 52,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Penentuan Kalimat Inti",
+   "label": "Penataan Gagasan – Penentuan Kalimat Inti",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 3,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PBM-053",
+   "row": 53,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Penggabungan Kalimat",
+   "label": "Penataan Gagasan – Penggabungan Kalimat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-054",
+   "row": 54,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Penentuan Gagasan Bertanda Baca Tepat",
+   "label": "Penataan Gagasan – Penentuan Gagasan Bertanda Baca Tepat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-055",
+   "row": 55,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Pengurutan Kalimat dalam Paragraf",
+   "label": "Penataan Gagasan – Pengurutan Kalimat dalam Paragraf",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-056",
+   "row": 56,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Penempatan Kalimat pada Posisi yang Tepat",
+   "label": "Penataan Gagasan – Penempatan Kalimat pada Posisi yang Tepat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PBM-057",
+   "row": 57,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Pemvariasian Kalimat",
+   "label": "Penataan Gagasan – Pemvariasian Kalimat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PBM-058",
+   "row": 58,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Kohesi dan Koherensi",
+   "label": "Penataan Gagasan – Kohesi dan Koherensi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PBM-059",
+   "row": 59,
+   "subtes": "PBM",
+   "bab": "Penataan Gagasan",
+   "subbab": "Kata Ganti dan Kata Rujukan",
+   "label": "Penataan Gagasan – Kata Ganti dan Kata Rujukan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-060",
+   "row": 60,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Perbaikan Penulisan Kata Serapan",
+   "label": "Perbaikan Gagasan – Perbaikan Penulisan Kata Serapan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 5,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PBM-061",
+   "row": 61,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Penulisan Huruf",
+   "label": "Perbaikan Gagasan – Penulisan Huruf",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PBM-062",
+   "row": 62,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Penulisan Kata Gabung",
+   "label": "Perbaikan Gagasan – Penulisan Kata Gabung",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-063",
+   "row": 63,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Perbaikan Kata",
+   "label": "Perbaikan Gagasan – Perbaikan Kata",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PBM-064",
+   "row": 64,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Perbaikan Kata Sambung/Konjungsi",
+   "label": "Perbaikan Gagasan – Perbaikan Kata Sambung/Konjungsi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PBM-065",
+   "row": 65,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Penentuan Cara Memperbaiki Kalimat",
+   "label": "Perbaikan Gagasan – Penentuan Cara Memperbaiki Kalimat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PBM-066",
+   "row": 66,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Penentuan Kata Mubazir",
+   "label": "Perbaikan Gagasan – Penentuan Kata Mubazir",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 8
+  },
+  {
+   "id": "PBM-067",
+   "row": 67,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Penentuan Kalimat Ringkas",
+   "label": "Perbaikan Gagasan – Penentuan Kalimat Ringkas",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PBM-068",
+   "row": 68,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Perbaikan Kalimat",
+   "label": "Perbaikan Gagasan – Perbaikan Kalimat",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PBM-069",
+   "row": 69,
+   "subtes": "PBM",
+   "bab": "Perbaikan Gagasan",
+   "subbab": "Perbaikan Diksi",
+   "label": "Perbaikan Gagasan – Perbaikan Diksi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PK-070",
+   "row": 70,
+   "subtes": "PK",
+   "bab": "Bilangan",
+   "subbab": "Bilangan dan Operasi Bilangan",
+   "label": "Bilangan – Bilangan dan Operasi Bilangan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 3,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PK-071",
+   "row": 71,
+   "subtes": "PK",
+   "bab": "Bilangan",
+   "subbab": "FPB dan KPK",
+   "label": "Bilangan – FPB dan KPK",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PK-072",
+   "row": 72,
+   "subtes": "PK",
+   "bab": "Bilangan",
+   "subbab": "Perbandingan Senilai dan Tak Senilai",
+   "label": "Bilangan – Perbandingan Senilai dan Tak Senilai",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PK-073",
+   "row": 73,
+   "subtes": "PK",
+   "bab": "Bilangan",
+   "subbab": "Aritmatika Sosial",
+   "label": "Bilangan – Aritmatika Sosial",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PK-074",
+   "row": 74,
+   "subtes": "PK",
+   "bab": "Aljabar",
+   "subbab": "Sistem Persamaan dan Pertidaksamaan Linear",
+   "label": "Aljabar – Sistem Persamaan dan Pertidaksamaan Linear",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 3,
+   "latsolTotal": 4
+  },
+  {
+   "id": "PK-075",
+   "row": 75,
+   "subtes": "PK",
+   "bab": "Aljabar",
+   "subbab": "Eksponen dan Logaritma",
+   "label": "Aljabar – Eksponen dan Logaritma",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PK-076",
+   "row": 76,
+   "subtes": "PK",
+   "bab": "Aljabar",
+   "subbab": "Relasi dan Fungsi",
+   "label": "Aljabar – Relasi dan Fungsi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PK-077",
+   "row": 77,
+   "subtes": "PK",
+   "bab": "Aljabar",
+   "subbab": "Fungsi dan Invers",
+   "label": "Aljabar – Fungsi dan Invers",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PK-078",
+   "row": 78,
+   "subtes": "PK",
+   "bab": "Aljabar",
+   "subbab": "Pola dan Barisan",
+   "label": "Aljabar – Pola dan Barisan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PK-079",
+   "row": 79,
+   "subtes": "PK",
+   "bab": "Geometri dan Pengukuran",
+   "subbab": "Geometri",
+   "label": "Geometri dan Pengukuran – Geometri",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PK-080",
+   "row": 80,
+   "subtes": "PK",
+   "bab": "Geometri dan Pengukuran",
+   "subbab": "Bangun Datar dan Bangun Ruang",
+   "label": "Geometri dan Pengukuran – Bangun Datar dan Bangun Ruang",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PK-081",
+   "row": 81,
+   "subtes": "PK",
+   "bab": "Geometri dan Pengukuran",
+   "subbab": "Garis dan Sudut",
+   "label": "Geometri dan Pengukuran – Garis dan Sudut",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PK-082",
+   "row": 82,
+   "subtes": "PK",
+   "bab": "Geometri dan Pengukuran",
+   "subbab": "Trigonometri",
+   "label": "Geometri dan Pengukuran – Trigonometri",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PK-083",
+   "row": 83,
+   "subtes": "PK",
+   "bab": "Analisis Data",
+   "subbab": "Statistika",
+   "label": "Analisis Data – Statistika",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PK-084",
+   "row": 84,
+   "subtes": "PK",
+   "bab": "Analisis Data",
+   "subbab": "Interpretasi Data",
+   "label": "Analisis Data – Interpretasi Data",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PK-085",
+   "row": 85,
+   "subtes": "PK",
+   "bab": "Peluang",
+   "subbab": "Peluang",
+   "label": "Peluang – Peluang",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PK-086",
+   "row": 86,
+   "subtes": "PK",
+   "bab": "Peluang",
+   "subbab": "Aturan Pencacahan",
+   "label": "Peluang – Aturan Pencacahan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PK-087",
+   "row": 87,
+   "subtes": "PK",
+   "bab": "Peluang",
+   "subbab": "Permutasi",
+   "label": "Peluang – Permutasi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PK-088",
+   "row": 88,
+   "subtes": "PK",
+   "bab": "Peluang",
+   "subbab": "Kombinasi",
+   "label": "Peluang – Kombinasi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "LBI-089",
+   "row": 89,
+   "subtes": "LBI",
+   "bab": "Menemukan Informasi",
+   "subbab": "Menggali dan Mengungkapkan Informasi Teks Personal Inspiratif",
+   "label": "Menemukan Informasi – Menggali dan Mengungkapkan Informasi Teks Personal Inspiratif",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 5
+  },
+  {
+   "id": "LBI-090",
+   "row": 90,
+   "subtes": "LBI",
+   "bab": "Menemukan Informasi",
+   "subbab": "Pemahaman Informasi Eksplisit",
+   "label": "Menemukan Informasi – Pemahaman Informasi Eksplisit",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 5
+  },
+  {
+   "id": "LBI-091",
+   "row": 91,
+   "subtes": "LBI",
+   "bab": "Memahami Informasi",
+   "subbab": "Hubungan Kata dalam Konteks",
+   "label": "Memahami Informasi – Hubungan Kata dalam Konteks",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 3,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-092",
+   "row": 92,
+   "subtes": "LBI",
+   "bab": "Memahami Informasi",
+   "subbab": "Pemahaman Gagasan Utama dalam Teks",
+   "label": "Memahami Informasi – Pemahaman Gagasan Utama dalam Teks",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBI-093",
+   "row": 93,
+   "subtes": "LBI",
+   "bab": "Memahami Informasi",
+   "subbab": "Memadukan Informasi dan Menafsirkan Makna Teks Umum",
+   "label": "Memahami Informasi – Memadukan Informasi dan Menafsirkan Makna Teks Umum",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-094",
+   "row": 94,
+   "subtes": "LBI",
+   "bab": "Memahami Informasi",
+   "subbab": "Menginterpretasi dan Menganalisis Unsur Eksplanatif Teks Populer Saintek dan Sosial Humaniora",
+   "label": "Memahami Informasi – Menginterpretasi dan Menganalisis Unsur Eksplanatif Teks Populer Saintek dan Sosial Humaniora",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-095",
+   "row": 95,
+   "subtes": "LBI",
+   "bab": "Memahami Informasi",
+   "subbab": "Pemahaman Bacaan",
+   "label": "Memahami Informasi – Pemahaman Bacaan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBI-096",
+   "row": 96,
+   "subtes": "LBI",
+   "bab": "Memahami Informasi",
+   "subbab": "Pemahaman Inferensial",
+   "label": "Memahami Informasi – Pemahaman Inferensial",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBI-097",
+   "row": 97,
+   "subtes": "LBI",
+   "bab": "Menilai Informasi",
+   "subbab": "Menilai Kebenaran Pernyataan Berdasarkan Isi Bacaan",
+   "label": "Menilai Informasi – Menilai Kebenaran Pernyataan Berdasarkan Isi Bacaan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 3,
+   "latsolPerPaket6": 3,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-098",
+   "row": 98,
+   "subtes": "LBI",
+   "bab": "Menilai Informasi",
+   "subbab": "Menilai Relevansi Informasi",
+   "label": "Menilai Informasi – Menilai Relevansi Informasi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBI-099",
+   "row": 99,
+   "subtes": "LBI",
+   "bab": "Menilai Informasi",
+   "subbab": "Menilai Ketepatan Fakta/Data",
+   "label": "Menilai Informasi – Menilai Ketepatan Fakta/Data",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBI-100",
+   "row": 100,
+   "subtes": "LBI",
+   "bab": "Menilai Informasi",
+   "subbab": "Menilai Keakuratan Informasi",
+   "label": "Menilai Informasi – Menilai Keakuratan Informasi",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-101",
+   "row": 101,
+   "subtes": "LBI",
+   "bab": "Menilai Informasi",
+   "subbab": "Menilai Ketepatan Simpulan",
+   "label": "Menilai Informasi – Menilai Ketepatan Simpulan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBI-102",
+   "row": 102,
+   "subtes": "LBI",
+   "bab": "Menilai Informasi",
+   "subbab": "Menilai Kesesuaian Informasi dengan Isi Bacaan",
+   "label": "Menilai Informasi – Menilai Kesesuaian Informasi dengan Isi Bacaan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-103",
+   "row": 103,
+   "subtes": "LBI",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Menentukan Implikasi dari Isi Bacaan",
+   "label": "Merefleksi Informasi – Menentukan Implikasi dari Isi Bacaan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-104",
+   "row": 104,
+   "subtes": "LBI",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Menghubungkan Informasi dengan Konteks Lain",
+   "label": "Merefleksi Informasi – Menghubungkan Informasi dengan Konteks Lain",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-105",
+   "row": 105,
+   "subtes": "LBI",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Merefleksikan Nilai atau Pesan",
+   "label": "Merefleksi Informasi – Merefleksikan Nilai atau Pesan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-106",
+   "row": 106,
+   "subtes": "LBI",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Menilai Keterkaitan Informasi dengan Fenomena Tertentu",
+   "label": "Merefleksi Informasi – Menilai Keterkaitan Informasi dengan Fenomena Tertentu",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBI-107",
+   "row": 107,
+   "subtes": "LBI",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Menentukan Interpretasi Berdasarkan Keseluruhan Bacaan",
+   "label": "Merefleksi Informasi – Menentukan Interpretasi Berdasarkan Keseluruhan Bacaan",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-108",
+   "row": 108,
+   "subtes": "LBE",
+   "bab": "Menemukan Informasi",
+   "subbab": "Specific/Detailed Information",
+   "label": "Menemukan Informasi – Specific/Detailed Information",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-109",
+   "row": 109,
+   "subtes": "LBE",
+   "bab": "Menemukan Informasi",
+   "subbab": "Explicit Information",
+   "label": "Menemukan Informasi – Explicit Information",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-110",
+   "row": 110,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Main Idea and Topic",
+   "label": "Memahami Informasi – Main Idea and Topic",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 5,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-111",
+   "row": 111,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Purpose of the Text",
+   "label": "Memahami Informasi – Purpose of the Text",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-112",
+   "row": 112,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Vocabulary in Context",
+   "label": "Memahami Informasi – Vocabulary in Context",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-113",
+   "row": 113,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Reference",
+   "label": "Memahami Informasi – Reference",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-114",
+   "row": 114,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Paraphrase/Restatement",
+   "label": "Memahami Informasi – Paraphrase/Restatement",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-115",
+   "row": 115,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Inference and Conclusion",
+   "label": "Memahami Informasi – Inference and Conclusion",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 2,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-116",
+   "row": 116,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Cohesion and Coherence",
+   "label": "Memahami Informasi – Cohesion and Coherence",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-117",
+   "row": 117,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Relationship Between Texts",
+   "label": "Memahami Informasi – Relationship Between Texts",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-118",
+   "row": 118,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Comparing Text",
+   "label": "Memahami Informasi – Comparing Text",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-119",
+   "row": 119,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Kebahasaan Kontekstual: Modality",
+   "label": "Memahami Informasi – Kebahasaan Kontekstual: Modality",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-120",
+   "row": 120,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Kebahasaan Kontekstual: Grammar/Tenses",
+   "label": "Memahami Informasi – Kebahasaan Kontekstual: Grammar/Tenses",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "LBE-121",
+   "row": 121,
+   "subtes": "LBE",
+   "bab": "Memahami Informasi",
+   "subbab": "Kebahasaan Kontekstual: Part of Speech",
+   "label": "Memahami Informasi – Kebahasaan Kontekstual: Part of Speech",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "LBE-122",
+   "row": 122,
+   "subtes": "LBE",
+   "bab": "Menilai Informasi",
+   "subbab": "Tone and Attitude",
+   "label": "Menilai Informasi – Tone and Attitude",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-123",
+   "row": 123,
+   "subtes": "LBE",
+   "bab": "Menilai Informasi",
+   "subbab": "Author's Viewpoint",
+   "label": "Menilai Informasi – Author's Viewpoint",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-124",
+   "row": 124,
+   "subtes": "LBE",
+   "bab": "Menilai Informasi",
+   "subbab": "Evaluating Opinion/Argument",
+   "label": "Menilai Informasi – Evaluating Opinion/Argument",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-125",
+   "row": 125,
+   "subtes": "LBE",
+   "bab": "Menilai Informasi",
+   "subbab": "Menilai Persamaan dan Perbedaan Antar Teks",
+   "label": "Menilai Informasi – Menilai Persamaan dan Perbedaan Antar Teks",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "LBE-126",
+   "row": 126,
+   "subtes": "LBE",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Synthesizing Information",
+   "label": "Merefleksi Informasi – Synthesizing Information",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-127",
+   "row": 127,
+   "subtes": "LBE",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Menentukan Implikasi/Prediksi Berdasarkan Teks",
+   "label": "Merefleksi Informasi – Menentukan Implikasi/Prediksi Berdasarkan Teks",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "LBE-128",
+   "row": 128,
+   "subtes": "LBE",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Menentukan Rekomendasi Berdasarkan Teks",
+   "label": "Merefleksi Informasi – Menentukan Rekomendasi Berdasarkan Teks",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 4
+  },
+  {
+   "id": "LBE-129",
+   "row": 129,
+   "subtes": "LBE",
+   "bab": "Merefleksi Informasi",
+   "subbab": "Menghubungkan Informasi dengan Konteks yang Lebih Luas",
+   "label": "Merefleksi Informasi – Menghubungkan Informasi dengan Konteks yang Lebih Luas",
+   "bentuk": [
+    "pg"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-130",
+   "row": 130,
+   "subtes": "PM",
+   "bab": "Bilangan",
+   "subbab": "Operasi Bilangan",
+   "label": "Bilangan – Operasi Bilangan",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 4
+  },
+  {
+   "id": "PM-131",
+   "row": 131,
+   "subtes": "PM",
+   "bab": "Bilangan",
+   "subbab": "Rasio/Perbandingan",
+   "label": "Bilangan – Rasio/Perbandingan",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PM-132",
+   "row": 132,
+   "subtes": "PM",
+   "bab": "Bilangan",
+   "subbab": "Proporsi",
+   "label": "Bilangan – Proporsi",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PM-133",
+   "row": 133,
+   "subtes": "PM",
+   "bab": "Pola dan Barisan",
+   "subbab": "Pola Bilangan",
+   "label": "Pola dan Barisan – Pola Bilangan",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PM-134",
+   "row": 134,
+   "subtes": "PM",
+   "bab": "Pola dan Barisan",
+   "subbab": "Barisan Aritmetika",
+   "label": "Pola dan Barisan – Barisan Aritmetika",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PM-135",
+   "row": 135,
+   "subtes": "PM",
+   "bab": "Pola dan Barisan",
+   "subbab": "Barisan Geometri",
+   "label": "Pola dan Barisan – Barisan Geometri",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-136",
+   "row": 136,
+   "subtes": "PM",
+   "bab": "Pola dan Barisan",
+   "subbab": "Deret",
+   "label": "Pola dan Barisan – Deret",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-137",
+   "row": 137,
+   "subtes": "PM",
+   "bab": "Aljabar dan Fungsi",
+   "subbab": "Persamaan Linear",
+   "label": "Aljabar dan Fungsi – Persamaan Linear",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 4
+  },
+  {
+   "id": "PM-138",
+   "row": 138,
+   "subtes": "PM",
+   "bab": "Aljabar dan Fungsi",
+   "subbab": "Sistem Persamaan",
+   "label": "Aljabar dan Fungsi – Sistem Persamaan",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-139",
+   "row": 139,
+   "subtes": "PM",
+   "bab": "Aljabar dan Fungsi",
+   "subbab": "Pertidaksamaan",
+   "label": "Aljabar dan Fungsi – Pertidaksamaan",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-140",
+   "row": 140,
+   "subtes": "PM",
+   "bab": "Aljabar dan Fungsi",
+   "subbab": "Fungsi",
+   "label": "Aljabar dan Fungsi – Fungsi",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PM-141",
+   "row": 141,
+   "subtes": "PM",
+   "bab": "Aljabar dan Fungsi",
+   "subbab": "Pemodelan Aljabar",
+   "label": "Aljabar dan Fungsi – Pemodelan Aljabar",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 3
+  },
+  {
+   "id": "PM-142",
+   "row": 142,
+   "subtes": "PM",
+   "bab": "Geometri",
+   "subbab": "Bangun Datar",
+   "label": "Geometri – Bangun Datar",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 2,
+   "latsolTotal": 4
+  },
+  {
+   "id": "PM-143",
+   "row": 143,
+   "subtes": "PM",
+   "bab": "Geometri",
+   "subbab": "Bangun Ruang",
+   "label": "Geometri – Bangun Ruang",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-144",
+   "row": 144,
+   "subtes": "PM",
+   "bab": "Geometri",
+   "subbab": "Pengukuran",
+   "label": "Geometri – Pengukuran",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 6
+  },
+  {
+   "id": "PM-145",
+   "row": 145,
+   "subtes": "PM",
+   "bab": "Geometri",
+   "subbab": "Perbandingan Geometri",
+   "label": "Geometri – Perbandingan Geometri",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-146",
+   "row": 146,
+   "subtes": "PM",
+   "bab": "Geometri",
+   "subbab": "Trigonometri Dasar",
+   "label": "Geometri – Trigonometri Dasar",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-147",
+   "row": 147,
+   "subtes": "PM",
+   "bab": "Statistika dan Interpretasi Data",
+   "subbab": "Tabel",
+   "label": "Statistika dan Interpretasi Data – Tabel",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-148",
+   "row": 148,
+   "subtes": "PM",
+   "bab": "Statistika dan Interpretasi Data",
+   "subbab": "Diagram",
+   "label": "Statistika dan Interpretasi Data – Diagram",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-149",
+   "row": 149,
+   "subtes": "PM",
+   "bab": "Statistika dan Interpretasi Data",
+   "subbab": "Persentase",
+   "label": "Statistika dan Interpretasi Data – Persentase",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-150",
+   "row": 150,
+   "subtes": "PM",
+   "bab": "Statistika dan Interpretasi Data",
+   "subbab": "Interpretasi Data",
+   "label": "Statistika dan Interpretasi Data – Interpretasi Data",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-151",
+   "row": 151,
+   "subtes": "PM",
+   "bab": "Statistika dan Interpretasi Data",
+   "subbab": "Ukuran Pemusatan",
+   "label": "Statistika dan Interpretasi Data – Ukuran Pemusatan",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-152",
+   "row": 152,
+   "subtes": "PM",
+   "bab": "Peluang dan Kombinatorika",
+   "subbab": "Aturan Pencacahan",
+   "label": "Peluang dan Kombinatorika – Aturan Pencacahan",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-153",
+   "row": 153,
+   "subtes": "PM",
+   "bab": "Peluang dan Kombinatorika",
+   "subbab": "Permutasi",
+   "label": "Peluang dan Kombinatorika – Permutasi",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-154",
+   "row": 154,
+   "subtes": "PM",
+   "bab": "Peluang dan Kombinatorika",
+   "subbab": "Kombinasi",
+   "label": "Peluang dan Kombinatorika – Kombinasi",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 2
+  },
+  {
+   "id": "PM-155",
+   "row": 155,
+   "subtes": "PM",
+   "bab": "Peluang dan Kombinatorika",
+   "subbab": "Peluang",
+   "label": "Peluang dan Kombinatorika – Peluang",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 1
+  },
+  {
+   "id": "PM-156",
+   "row": 156,
+   "subtes": "PM",
+   "bab": "Aritmatika Sosial",
+   "subbab": "Harga",
+   "label": "Aritmatika Sosial – Harga",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 1,
+   "latsolPerPaket6": 1,
+   "latsolTotal": 5
+  },
+  {
+   "id": "PM-157",
+   "row": 157,
+   "subtes": "PM",
+   "bab": "Aritmatika Sosial",
+   "subbab": "Diskon",
+   "label": "Aritmatika Sosial – Diskon",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-158",
+   "row": 158,
+   "subtes": "PM",
+   "bab": "Aritmatika Sosial",
+   "subbab": "Bunga",
+   "label": "Aritmatika Sosial – Bunga",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-159",
+   "row": 159,
+   "subtes": "PM",
+   "bab": "Aritmatika Sosial",
+   "subbab": "Angsuran",
+   "label": "Aritmatika Sosial – Angsuran",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  },
+  {
+   "id": "PM-160",
+   "row": 160,
+   "subtes": "PM",
+   "bab": "Aritmatika Sosial",
+   "subbab": "Untung/Rugi",
+   "label": "Aritmatika Sosial – Untung/Rugi",
+   "bentuk": [
+    "pg",
+    "isian",
+    "bs"
+   ],
+   "kuotaTO": 0,
+   "latsolPerPaket6": 0,
+   "latsolTotal": 0
+  }
+ ],
+ "profil": [
+  {
+   "id": "10to5latsol",
+   "nama": "10 TO + 5 Latsol",
+   "sheet": "10 TO 5 Latsol",
+   "to": 10,
+   "latsol": 5
+  },
+  {
+   "id": "6to",
+   "nama": "6 TO",
+   "sheet": "6 TO 0 Latsol",
+   "to": 6,
+   "latsol": 0
+  }
+ ],
+ "dokumen": [
+  {
+   "row": 3,
+   "subtes": "PU",
+   "paket": 1,
+   "judul": "Penalaran Umum UTBK (Cerebrum Okt 2026) (ACC).docx",
+   "docId": "156RK_pfCLRFXhgHM0SPzO8B2W3OW9WNS",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Alif Zaky Muhammad",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 4,
+   "subtes": "PU",
+   "paket": 2,
+   "judul": "Penalaran Umum (PU) (ACC)",
+   "docId": "13m3qptS6yhz3EpVFDeELq-HgTCzekrdiyVQh9EKkSio",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Afriska Kusniasari, Sp.Pd., Gr.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 5,
+   "subtes": "PU",
+   "paket": 3,
+   "judul": "REVISI PENALARAN UMUM 2026 (1).docx",
+   "docId": "1oHnE7Xp-GI35d_sRaElvlnpiRXw8cbps",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Anis Mirna Defi, M.Pd.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 6,
+   "subtes": "PU",
+   "paket": 4,
+   "judul": "Copy of Paket Soal Penalaran Umum 30 Soal_Maudy (Ready to input)",
+   "docId": "1npCq8gAQnrCacPBrq5Z7ELHEZHSh3s3LUskZXyDnTGM",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Maudy Septia Nurrahim",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 7,
+   "subtes": "PU",
+   "paket": 5,
+   "judul": "Khoiryah Copy of Paket Soal PU (30 Soal) (Ready to Input)",
+   "docId": "1lAlNRJb_qSrx7l2EGuI1_gS6xJfOER7T4vCtiuf5hBk",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Khoiryah Nabila Putri",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 8,
+   "subtes": "PU",
+   "paket": 6,
+   "judul": "Copy of Project PU - Dhiyah S",
+   "docId": "188ue8yjuQ4kg-0C6B3xWD8eN_DmElU12FlhDr1hH4CU",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Dhiyah Safitriani, S.Sai.",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 9,
+   "subtes": "PU",
+   "paket": 7,
+   "judul": null,
+   "docId": null,
+   "tab": null,
+   "keterangan": null,
+   "guru": null,
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 10,
+   "subtes": "PPU",
+   "paket": 1,
+   "judul": "Pengetahuan dan Pemahaman Umum UTBK (Cerebrum Okt 2026).docx",
+   "docId": "1tltkpnYfmPoVo-NZdI4rWWSCihef7i68",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Alif Zaky Muhammad",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 11,
+   "subtes": "PPU",
+   "paket": 2,
+   "judul": "Faqih_Pengetahuan dan Pemahaman Umum_Paket 1_20 Soal.docx",
+   "docId": "1LuMZg6X2V-9w2vQKsXVsDQL6TZNOlh55",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Faqih Nur Farabi, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 12,
+   "subtes": "PPU",
+   "paket": 3,
+   "judul": "Faqih_Pengetahuan dan Pemahaman Umum_Paket 2_20 Soal",
+   "docId": "1o0FAuyJaByd1q49WawB3SE0jrrvE6H1-",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Faqih Nur Farabi, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 13,
+   "subtes": "PPU",
+   "paket": 4,
+   "judul": "Faqih_Pengetahuan dan Pemahaman Umum_Paket 3_20 Soal.docx",
+   "docId": "17Kry96CxSn76J_iZU8fGvrlx5Xu4qxEg",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Faqih Nur Farabi, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 14,
+   "subtes": "PPU",
+   "paket": 5,
+   "judul": "Afriska_Pengetahuan dan Pemahaman Umum_20 Soal.docx",
+   "docId": "13V4j0t7jc08pX7YS9Fg92MrPgvuDR_Dz",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Afriska Kusniasari, S.Pd., Gr.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 15,
+   "subtes": "PPU",
+   "paket": 6,
+   "judul": "Adinda_PPU_40 Soal.docx",
+   "docId": "1QiV9EAFMpxS3nPOAOg9vb9DU_AZ4h1Bx",
+   "tab": null,
+   "keterangan": "Paket 1 Halaman 1-24",
+   "guru": "Adinda Rianita Putri, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 16,
+   "subtes": "PPU",
+   "paket": 7,
+   "judul": "Adinda_PPU_40 Soal.docx",
+   "docId": "1QiV9EAFMpxS3nPOAOg9vb9DU_AZ4h1Bx",
+   "tab": null,
+   "keterangan": "Paket 2 Halaman 24-47",
+   "guru": "Adinda Rianita Putri, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 17,
+   "subtes": "PBM",
+   "paket": 1,
+   "judul": "Tryout UTBK PBM - 20 Soal",
+   "docId": "1QYeNMe7xb5V9f0u9Uf008JqRUe1ydELMcFWyocXZvOs",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Miftah Firdaus, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 18,
+   "subtes": "PBM",
+   "paket": 2,
+   "judul": "Meytha_PBM_20 Soal.docx",
+   "docId": "1LxJg_mUoPB9EOqTqj0zV2I3ztFQAHWQL",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Meytha Lis Tyaningsih, S.Pd.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 19,
+   "subtes": "PBM",
+   "paket": 3,
+   "judul": "Maudy_PBM_Paket 1_20 Soal.docx",
+   "docId": "1Ozz6DNnPqahfYmelx6Xjca28gkGqvw7x",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Maudy Septia Nurrahim",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 20,
+   "subtes": "PBM",
+   "paket": 4,
+   "judul": "Maudy_PBM_Paket 2_20 Soal.docx",
+   "docId": "1lTLHSj3TzvkKMARgIc0MVQC777hpvSiI",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Maudy Septia Nurrahim",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 21,
+   "subtes": "PBM",
+   "paket": 5,
+   "judul": "Adinda_PBM_20 Soal.docx",
+   "docId": "1TsPzUXFusX1iG8BZnJHMjVaPZDplZ18g",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Adinda Rianita Putri, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 22,
+   "subtes": "PBM",
+   "paket": 6,
+   "judul": "Maudy_PBM_Paket 3_20 Soal.docx",
+   "docId": "1mAZ9veDDNoWNVlgEVhDtuSbp43s1Vi-E",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Maudy Septia Nurrahim",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 23,
+   "subtes": "PBM",
+   "paket": 7,
+   "judul": "Saiyidinal_PBM_20 Soal.docx",
+   "docId": "1y1lp6IZFQSv9V8ErGKEimJo1oOHQjzBo",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Saiyidinal Firdaus, S.S., M.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 24,
+   "subtes": "PK",
+   "paket": 1,
+   "judul": "paket 1 dan 2 TO_UTBK_2027_PK (ACC)",
+   "docId": "1HQTM-1VLokacDsVhfJPgpko0uVtAXcRFmtdA8hPOoSk",
+   "tab": null,
+   "keterangan": "Paket 1 dihalaman 1-34\nPaket 2 halaman 35-73",
+   "guru": "Alif Faturrahman, S.Si.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 25,
+   "subtes": "PK",
+   "paket": 2,
+   "judul": "paket 1 dan 2 TO_UTBK_2027_PK (ACC)",
+   "docId": "1HQTM-1VLokacDsVhfJPgpko0uVtAXcRFmtdA8hPOoSk",
+   "tab": null,
+   "keterangan": "Paket 1 dihalaman 1-34\nPaket 2 halaman 35-73",
+   "guru": "Alif Faturrahman, S.Si.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 26,
+   "subtes": "PK",
+   "paket": 3,
+   "judul": "Pengetahuan Kuantitatif UTBK (Cerebrum Okt 2026) (ACC).docx",
+   "docId": "1NiMHXCEkzvZAnqF8A1qFxykTUdIXiiML",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Alif Zaky Muhammad",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 27,
+   "subtes": "PK",
+   "paket": 4,
+   "judul": "SOAL UTBK PENGETAHUAN KUANTITATIF (ACC)",
+   "docId": "1uaXhDiBVFi471GuXkU1677pUi4OdVPHb3tqz9ei3cxA",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Muhammad Ariq Fauzan, S. Kom.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 28,
+   "subtes": "PK",
+   "paket": 5,
+   "judul": "Copy of Project PK - 1 (Dhiyah S)",
+   "docId": "192TUPkOu0yvkofHFdFknY6ZEnvaGMy31AwaBj9-WOgM",
+   "tab": null,
+   "keterangan": "Paket 1 halaman 1-26\nPaket 2 halaman 27-50",
+   "guru": "Dhiyah Safitriani, S.Sai.",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 29,
+   "subtes": "PK",
+   "paket": 6,
+   "judul": null,
+   "docId": null,
+   "tab": null,
+   "keterangan": "Paket 1 halaman 1-26\nPaket 2 halaman 27-50",
+   "guru": "Dhiyah Safitriani, S.Sai.",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 30,
+   "subtes": "PK",
+   "paket": 7,
+   "judul": null,
+   "docId": null,
+   "tab": null,
+   "keterangan": null,
+   "guru": null,
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 31,
+   "subtes": "LBI",
+   "paket": 1,
+   "judul": "LBI - Miftah.docx",
+   "docId": "1nUONPuRHJEum2W0jx8tLZEEaEAaPO5u8",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Miftah Firdaus, S.Hum",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 32,
+   "subtes": "LBI",
+   "paket": 2,
+   "judul": "LBI - Faqih.docx",
+   "docId": "11vfn_QcP242CtNwrhRVhAcZttk5Y7BxP",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Faqih Nur Farabi, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 33,
+   "subtes": "LBI",
+   "paket": 3,
+   "judul": "LBI - Saiyidinal.docx",
+   "docId": "1-GzimP8_UiqgcvuPWSWjYyj8bRbiLZlT",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Saiyidinal Firdaus, S.S., M.Hum.",
+   "catatan": "Revisi 30 Soal",
+   "inputSiadu": false
+  },
+  {
+   "row": 34,
+   "subtes": "LBI",
+   "paket": 4,
+   "judul": "LBI - Maudy - 1.docx",
+   "docId": "1wkJljLYduukXGaLK6b0ijqMYFXQRj0Wk",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Maudy Septia Nurrahim",
+   "catatan": "Revisi 5 Soal",
+   "inputSiadu": false
+  },
+  {
+   "row": 35,
+   "subtes": "LBI",
+   "paket": 5,
+   "judul": "LBI - Maudy - 2.docx",
+   "docId": "1HLmM0LXDYZ_gUolmypIo6SrrHTcFc4SE",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Maudy Septia Nurrahim",
+   "catatan": "Revisi 5 Soal",
+   "inputSiadu": false
+  },
+  {
+   "row": 36,
+   "subtes": "LBI",
+   "paket": 6,
+   "judul": "LBI - Diana - 1.docx",
+   "docId": "1XxfTlfSR04WYUjuhYJ8MNeJzzd76857o",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Diana Fitria, S.Pd., Gr.",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 37,
+   "subtes": "LBI",
+   "paket": 7,
+   "judul": "LBI - Diana - 2.docx",
+   "docId": "1yuo-IwAxGQwt11xargPyeYq3HRXih1C-",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Diana Fitria, S.Pd., Gr.",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 38,
+   "subtes": "LBE",
+   "paket": 1,
+   "judul": "LBE - Faqih.docx",
+   "docId": "14SB7aswtrIuXsFgeXa2CIPoZ7MybW_85",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Faqih Nur Farabi, S.Hum.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 39,
+   "subtes": "LBE",
+   "paket": 2,
+   "judul": "LBE - Miftah.docx",
+   "docId": "11J8IQ3wi693YLVmpga4tGybWtKKa9j-_",
+   "tab": null,
+   "keterangan": "Kedua paket ada di file yang sama\nPaket 1 : 1 - 21\nPaket 2 : 22 - 42",
+   "guru": "Miftah Firdaus, S.Hum",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 40,
+   "subtes": "LBE",
+   "paket": 3,
+   "judul": "LBE - Miftah.docx",
+   "docId": "11J8IQ3wi693YLVmpga4tGybWtKKa9j-_",
+   "tab": null,
+   "keterangan": "Kedua paket ada di file yang sama\nPaket 1 : 1 - 21\nPaket 2 : 22 - 42",
+   "guru": "Miftah Firdaus, S.Hum",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 41,
+   "subtes": "LBE",
+   "paket": 4,
+   "judul": "LBE - Ariq - 1.docx",
+   "docId": "1xgfadRKPtiTWosKAH9gaRmYDrcvuv5TX",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Muhammad Ariq Fauzan, S. Kom.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 42,
+   "subtes": "LBE",
+   "paket": 5,
+   "judul": "LBE - Ariq - 2.docx",
+   "docId": "1h21ixa50MhqI01UWkRB2ZCYm9Ji8C4QQ",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Muhammad Ariq Fauzan, S. Kom.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 43,
+   "subtes": "LBE",
+   "paket": 6,
+   "judul": "LBE - Ariq - 3.docx",
+   "docId": "1tUTojZxY-y-NZb0JVfTEKDqvj6t9uAYM",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Muhammad Ariq Fauzan, S. Kom.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 44,
+   "subtes": "LBE",
+   "paket": 7,
+   "judul": "LBE - Saiyidinal.docx",
+   "docId": "1zOCgEQB6HBBWPKyanjAabMCrWgt8MpwA",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Saiyidinal Firdaus, S.S., M.Hum.",
+   "catatan": "Revisi 7 Soal",
+   "inputSiadu": false
+  },
+  {
+   "row": 45,
+   "subtes": "PM",
+   "paket": 1,
+   "judul": "TO_PM_UTBK_2027",
+   "docId": "1PKgSBjfPn3n2kYz-gP1ZmMfkPpjPlTxWevcScigUKOs",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Alif Faturrahman, S.Si",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 46,
+   "subtes": "PM",
+   "paket": 2,
+   "judul": "SOAL UTBK PENALARAN MATEMATIKA",
+   "docId": "1AGhOW2v7gc8BUT2NHvyP-_zBLhzXRbjafXzbgYxcC7I",
+   "tab": null,
+   "keterangan": null,
+   "guru": "Muhammad Ariq Fauzan, S. Kom.",
+   "catatan": null,
+   "inputSiadu": true
+  },
+  {
+   "row": 47,
+   "subtes": "PM",
+   "paket": 3,
+   "judul": "Andika - PM Aiza",
+   "docId": "1ib7VYYxBwkJlCoMjK0_Yw-xlhQM7CVlUbXp0ZvRLrZo",
+   "tab": "t.p6m2zdx3ikho",
+   "keterangan": "PM 4",
+   "guru": "Aiza Priwahyuni Candra, M.Pd",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 48,
+   "subtes": "PM",
+   "paket": 4,
+   "judul": "Andika - PM Aiza",
+   "docId": "1ib7VYYxBwkJlCoMjK0_Yw-xlhQM7CVlUbXp0ZvRLrZo",
+   "tab": "t.gnlfrznwwbzj",
+   "keterangan": "PM 2",
+   "guru": "Aiza Priwahyuni Candra, M.Pd",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 49,
+   "subtes": "PM",
+   "paket": 5,
+   "judul": "Andika - PM Aiza",
+   "docId": "1ib7VYYxBwkJlCoMjK0_Yw-xlhQM7CVlUbXp0ZvRLrZo",
+   "tab": null,
+   "keterangan": "PM 1",
+   "guru": "Aiza Priwahyuni Candra, M.Pd",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 50,
+   "subtes": "PM",
+   "paket": 6,
+   "judul": "Andika - PM Aiza",
+   "docId": "1ib7VYYxBwkJlCoMjK0_Yw-xlhQM7CVlUbXp0ZvRLrZo",
+   "tab": "t.uinsscdmnuhe",
+   "keterangan": "PM 3",
+   "guru": "Aiza Priwahyuni Candra, M.Pd",
+   "catatan": null,
+   "inputSiadu": false
+  },
+  {
+   "row": 51,
+   "subtes": "PM",
+   "paket": 7,
+   "judul": "Andika - PM Aiza",
+   "docId": "1ib7VYYxBwkJlCoMjK0_Yw-xlhQM7CVlUbXp0ZvRLrZo",
+   "tab": "t.rujf4b4g6sre",
+   "keterangan": "PM 5",
+   "guru": "Aiza Priwahyuni Candra, M.Pd",
+   "catatan": "Diperbaiki 3 soal",
+   "inputSiadu": false
+  }
+ ]
+}

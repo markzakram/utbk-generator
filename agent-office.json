@@ -1,0 +1,123 @@
+{
+  "_keterangan": "Daftar pekerjaan tanpa token untuk Agent Office (operator UTBK Generator 2027). Meniru npm run dev / generate / impor / verify / ai di package.json, scripts/generate.ts, dan scripts/ai.ts. Sengaja TIDAK ada di sini: npm run ai -- buat dan npm run ai -- qc (memanggil Claude API berbayar; jalankan di terminal setelah biaya disetujui) serta npm run build. Kalau script atau opsi project berubah, sesuaikan file ini.",
+  "nama": "UTBK Generator",
+  "pekerjaan": [
+    {
+      "id": "aplikasi",
+      "judul": "Buka UTBK Generator",
+      "singkat": "Buka UTBK Generator",
+      "jenis": "aplikasi",
+      "prioritas": 2,
+      "kata_kunci": ["utbk generator", "generator utbk", "utbk", "snbt", "aplikasi", "buka", "jalankan", "nyalakan", "dev"],
+      "wajib_salah_satu": ["buka utbk generator", "jalankan utbk generator", "nyalakan utbk generator", "buka generator utbk", "buka aplikasi utbk", "jalankan aplikasi utbk", "buka utbk", "buka snbt"],
+      "perintah": ["npm", "run", "dev"],
+      "gagal": "(Another next dev [^\\r\\n]+)|Error: ([^\\r\\n]+)",
+      "catatan": ["sama dengan npm run dev; alamat biasanya http://localhost:3000", "Dasbor, Buat paket, Hasil paket, Telaah AI, Pustaka soal, Sumber dokumen, dan Ekspor ada di menu samping"]
+    },
+    {
+      "id": "buatpaket",
+      "judul": "Buat paket UTBK (Word SiAdu, naskah, kunci, CSV, JSON)",
+      "singkat": "Buat paket UTBK",
+      "tab": "Buat paket",
+      "tombol": "Buat paket",
+      "kata_kunci": ["buat", "membuat", "buatkan", "bikin", "generate", "susun"],
+      "wajib_salah_satu": ["paket utbk", "paket snbt", "paket tryout", "tryout utbk", "paket latsol", "batch utbk"],
+      "perintah": ["npm", "run", "generate", "--", ["--profil", "{profil}"], ["--seed", "{seed}"], "{revisi?--revisi}", "{ulang_latsol?--ulang-latsol}", "{tanpa_variasi?--tanpa-variasi}"],
+      "parameter": {
+        "profil": {
+          "jenis": "teks", "label": "Profil", "bantuan": "10to5latsol (10 TO + 5 Latsol, 1.950 soal) atau 6to (6 TO, 960 soal).", "contoh": "10to5latsol", "bawaan": "10to5latsol",
+          "pola": "^(10to5latsol|6to)$", "dari_tugas": "\\b(10to5latsol|6to)\\b"
+        },
+        "seed": {
+          "jenis": "teks", "label": "Seed", "bantuan": "Seed yang sama menghasilkan paket yang sama. Bawaan UTBK-2027.", "contoh": "UTBK-2027", "bawaan": "UTBK-2027",
+          "pola": "^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$", "dari_tugas": "\\bseed\\s*[:=]?\\s*([A-Za-z0-9][A-Za-z0-9._-]*)"
+        },
+        "revisi": { "jenis": "tanda", "label": "Sertakan soal dari dokumen berstatus revisi", "bantuan": "Bawaannya tidak disertakan (LBI Paket 3–5, LBE Paket 7).", "jika_disebut": ["dengan revisi", "termasuk revisi", "sertakan revisi"], "jika_tanpa": ["tanpa revisi"] },
+        "ulang_latsol": { "jenis": "tanda", "label": "Izinkan soal tryout dipakai ulang di latsol", "jika_disebut": ["ulang latsol", "boleh ulang"], "jika_tanpa": ["tanpa ulang"] },
+        "tanpa_variasi": { "jenis": "tanda", "label": "Tanpa variasi lokal (bank dan AI disetujui saja)", "jika_disebut": ["tanpa variasi"], "jika_tanpa": ["dengan variasi"] }
+      },
+      "catatan": [
+        "menjalankan npm run generate (scripts/generate.ts); tanpa API key dan tanpa internet",
+        "hasil di output/<batch>-<seed>/: siadu/<paket>/*.docx, naskah-soal.docx, naskah-pembahasan.docx, kunci.docx, soal.csv, batch.json, laporan.txt",
+        "ringkasan menyebut jumlah paket, soal terisi, kurang, dan audit; kekurangan per paket × subtes ada di laporan.txt",
+        "soal AI hanya terpakai setelah disetujui di Telaah AI dan diimpor (npm run ai -- impor)"
+      ],
+      "hasil": "^(?:RINGKASAN|BERKAS) -> (.+)$",
+      "gagal": "GAGAL ([^\\r\\n]+)|Error: ([^\\r\\n]+)",
+      "ringkasan": "Paket selesai dibuat",
+      "batas_menit": 5
+    },
+    {
+      "id": "imporsumber",
+      "judul": "Impor ulang dokumen tryout ACC",
+      "singkat": "Impor dokumen ACC",
+      "prioritas": 1,
+      "kata_kunci": ["impor", "import", "baca ulang", "perbarui"],
+      "wajib_salah_satu": ["impor dokumen", "impor sumber", "impor ulang", "perbarui bank", "baca ulang dokumen"],
+      "perintah": ["npm", "run", "impor"],
+      "catatan": ["membaca references/sumber/*.docx|.md (unduhan Google Docs) menjadi data/bank-acc.json dan data/laporan-impor.json", "unduh dulu dokumen yang berubah ke references/sumber/ dengan nama <docId>.docx"],
+      "hasil": "^(soal: .+)$",
+      "gagal": "Traceback|Error: ([^\\r\\n]+)",
+      "ringkasan": "Impor selesai",
+      "batas_menit": 5
+    },
+    {
+      "id": "verifikasi",
+      "judul": "Periksa mutu generator",
+      "singkat": "Periksa mutu",
+      "prioritas": 1,
+      "kata_kunci": ["periksa", "verifikasi", "verify", "cek", "uji"],
+      "wajib_salah_satu": ["periksa generator", "verifikasi generator", "cek mutu", "uji generator", "jalankan verify"],
+      "perintah": ["npm", "run", "verify"],
+      "catatan": ["mapping, impor bank, perakit, 58 famili variasi (pemeriksa independen), dan pipeline AI dengan model tiruan"],
+      "hasil": "^(verify:[a-z]+: .+)$",
+      "gagal": "GAGAL ([^\\r\\n]+)",
+      "ringkasan": "Pemeriksaan selesai",
+      "batas_menit": 10
+    },
+    {
+      "id": "statusai",
+      "judul": "Status pengisi AI",
+      "singkat": "Status AI",
+      "prioritas": 1,
+      "kata_kunci": ["status", "kekurangan", "ai", "draf"],
+      "wajib_salah_satu": ["status ai", "kekurangan soal", "status draf", "berapa kurang"],
+      "perintah": ["npm", "run", "ai", "--", "status"],
+      "catatan": ["kekurangan per subtes setelah bank + variasi + AI disetujui, target dengan cadangan 30%, dan draf yang ada"],
+      "hasil": "^RINGKASAN (.+)$",
+      "gagal": "GAGAL ([^\\r\\n]+)",
+      "ringkasan": "Status AI",
+      "batas_menit": 3
+    },
+    {
+      "id": "biayaai",
+      "judul": "Perkiraan biaya pengisi AI",
+      "singkat": "Biaya AI",
+      "prioritas": 1,
+      "kata_kunci": ["biaya", "perkiraan", "ongkos", "ai"],
+      "wajib_salah_satu": ["biaya ai", "perkiraan biaya", "ongkos ai"],
+      "perintah": ["npm", "run", "ai", "--", "biaya", "{pilot?--pilot}"],
+      "parameter": { "pilot": { "jenis": "tanda", "label": "Pilot saja (±20 soal per subtes)", "jika_disebut": ["pilot"], "jika_tanpa": ["penuh", "semua"] } },
+      "catatan": ["tidak memanggil API; hanya menghitung perkiraan token dan biaya claude-opus-5-5"],
+      "hasil": "^RINGKASAN (.+)$",
+      "gagal": "GAGAL ([^\\r\\n]+)",
+      "ringkasan": "Perkiraan biaya",
+      "batas_menit": 3
+    },
+    {
+      "id": "promptmanual",
+      "judul": "Siapkan prompt manual untuk Claude.ai",
+      "singkat": "Prompt manual",
+      "prioritas": 1,
+      "kata_kunci": ["prompt", "manual", "claude.ai", "tempel"],
+      "wajib_salah_satu": ["prompt manual", "siapkan prompt", "jalur manual"],
+      "perintah": ["npm", "run", "ai", "--", "manual", "{pilot?--pilot}"],
+      "parameter": { "pilot": { "jenis": "tanda", "label": "Pilot saja", "jika_disebut": ["pilot"], "jika_tanpa": ["penuh", "semua"] } },
+      "catatan": ["menulis references/ai/manual/NNN-<subtes>.md; tempel ke Claude.ai, simpan balasan sebagai NNN-<subtes>.json, lalu npm run ai -- tempel references/ai/manual dan npm run ai -- qc"],
+      "hasil": "^BERKAS (.+)$",
+      "gagal": "GAGAL ([^\\r\\n]+)",
+      "ringkasan": "Prompt siap",
+      "batas_menit": 3
+    }
+  ]
+}

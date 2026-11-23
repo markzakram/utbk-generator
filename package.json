@@ -1,0 +1,46 @@
+{
+  "name": "utbk-generator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generator paket tryout dan latsol UTBK SNBT 2027 dari soal ACC, variasi lokal, dan soal AI yang ditelaah.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "mapping": "python -I scripts/mapping.py",
+    "impor": "python -I scripts/ekstrak.py && python -I scripts/impor.py",
+    "generate": "tsx scripts/generate.ts",
+    "ai": "tsx scripts/ai.ts",
+    "verify": "npm run verify:mapping && npm run verify:impor && npm run verify:rakit && npm run verify:famili && npm run verify:ai && npm run verify:baca && npm run verify:rumus",
+    "verify:baca": "tsx scripts/verify-baca.ts",
+    "verify:famili": "tsx scripts/verify-famili.ts 80",
+    "verify:ai": "tsx scripts/verify-ai.ts",
+    "verify:mapping": "tsx scripts/verify-mapping.ts",
+    "verify:impor": "tsx scripts/verify-impor.ts",
+    "verify:rakit": "tsx scripts/verify-rakit.ts",
+    "verify:rumus": "tsx scripts/verify-rumus.ts",
+    "verify:ekspor": "python -I scripts/verify_ekspor.py"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.3.0",
+    "docx": "^9.5.0",
+    "fflate": "^0.8.3",
+    "katex": "^0.16.22",
+    "next": "16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.7",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "sharp": "^0.35.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

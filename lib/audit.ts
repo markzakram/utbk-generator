@@ -1,0 +1,132 @@
+import { BARIS, SUBTES_INFO, barisSubtes, sebaranLatsol } from './mapping';
+import { artefakAngka } from './richtext';
+import { STANDAR, bacaanSesuai, masalahFormat } from './standar';
+import type { Batch, Soal } from './types';
+import { sidikIsi } from './variasi/famili';
+import { konteksCerita } from './variasi/pu';
+
+export type HasilAudit = { ok: boolean; galat: string[]; peringatan: string[]; kunci: Record<string, number[]>; tingkat: Record<string, number> };
+
+/** Kesalahan struktur satu soal (kosong bila sehat). */
+export function cekSoal(s: Soal): string[] {
+  const g: string[] = [];
+  if (!s.stem?.length) g.push('stem kosong');
+  if (!s.pembahasan?.length) g.push('pembahasan kosong');
+  if (!BARIS[s.barisId]) g.push('subbab tidak dikenal');
+  if (s.bentuk === 'pg') {
+    if (s.opsi?.length !== 5 || s.opsi.some((o) => !o.trim())) g.push('opsi bukan 5 teks terisi');
+    else if (s.opsi.some(artefakAngka)) g.push('opsi memuat angka mentah hasil perhitungan');
+    if (typeof s.kunci !== 'number' || s.kunci < 0 || s.kunci > 4) g.push('kunci pg bukan A–E');
+    // Spasi dan tanda hubung bisa jadi pembeda (soal ejaan), jadi hanya spasi berulang yang disamakan.
+    else if (new Set(s.opsi?.map((o) => o.replace(/\s+/g, ' ').trim())).size !== 5) g.push('ada opsi kembar');
+  } else if (s.bentuk === 'bs') {
+    const k = s.kunci as string[];
+    if (!Array.isArray(k) || k.length !== s.pernyataan?.length) g.push('kunci B/S tidak sejumlah pernyataan');
+    else if (!k.every((x) => s.kategori?.includes(x))) g.push('kunci B/S di luar kategori');
+  } else if (typeof s.kunci !== 'string' || !s.kunci.trim()) g.push('kunci isian kosong');
+  return g;
+}
+
+export type CatatanMutu = { level: 'ok' | 'catatan' | 'galat'; teks: string };
+
+/** Ringkasan mutu satu soal untuk layar baca: struktur, QC AI, peringatan, dan label asal. */
+export function mutuSoal(s: Soal): CatatanMutu[] {
+  const m: CatatanMutu[] = [];
+  const g = cekSoal(s);
+  if (g.length) g.forEach((x) => m.push({ level: 'galat', teks: 'Struktur: ' + x }));
+  else m.push({ level: 'ok', teks: s.bentuk === 'pg' ? 'Struktur lolos: 5 opsi berbeda, 1 kunci' : s.bentuk === 'bs' ? 'Struktur lolos: kunci tiap pernyataan lengkap' : 'Struktur lolos: kunci isian terisi' });
+  if (s.sumber === 'ai') {
+    const qc = s.asal.qc;
+    if (qc) m.push(qc.cocok ? { level: 'ok', teks: `Penjawab buta menjawab ${qc.penjawabButa}, cocok dengan kunci` } : { level: 'galat', teks: `Penjawab buta menjawab ${qc.penjawabButa ?? '—'}, tidak cocok dengan kunci` });
+    for (const p of qc?.peringatan ?? []) m.push({ level: 'catatan', teks: p });
+    if (s.telaah && s.telaah.status !== 'disetujui') m.push({ level: 'catatan', teks: `Status telaah: ${s.telaah.status}` });
+  }
+  if (s.label.revisi) m.push({ level: 'catatan', teks: 'Berasal dari dokumen berstatus revisi' });
+  if (s.asal.disunting) m.push({ level: 'catatan', teks: 'Disunting di aplikasi' });
+  return m;
+}
+
+/** Standar TO: pola stimulus dan panjang bacaan adalah galat; HOTS, bentuk, dan famili ganda adalah peringatan. */
+function periksaStandar(b: Batch, paketId: string, subtes: keyof typeof STANDAR, ids: string[], kurang: number, galat: string[], peringatan: string[]) {
+  const std = STANDAR[subtes];
+  const xs = ids.map((id) => b.soal[id]).filter(Boolean);
+  if (std.pola) {
+    const kelompok = new Map<string, number>();
+    for (const s of xs) {
+      if (!s.stimulusId) { galat.push(`${paketId} ${subtes}: soal ${s.id} tanpa bacaan bersama`); continue; }
+      kelompok.set(s.stimulusId, (kelompok.get(s.stimulusId) ?? 0) + 1);
+    }
+    for (const [id, n] of kelompok) {
+      if (n !== std.pola.soal) galat.push(`${paketId} ${subtes}: bacaan ${id} memuat ${n} soal, seharusnya ${std.pola.soal}`);
+      const stim = b.stimulus[id];
+      if (stim && !id.startsWith('BANK') && xs.find((s) => s.stimulusId === id)?.sumber === 'ai' && !bacaanSesuai(subtes, stim.isi)) galat.push(`${paketId} ${subtes}: bacaan ${id} melebihi batas panjang`);
+    }
+  }
+  for (const s of xs) for (const x of masalahFormat(s, s.stimulusId ? b.stimulus[s.stimulusId] : undefined)) (x.berat ? galat : peringatan).push(`${paketId} ${subtes} ${s.id}: ${x.teks}`);
+  if (kurang) return;
+  const hots = xs.filter((s) => s.tingkat === 'hots').length, bs = xs.filter((s) => s.bentuk === 'bs').length, isian = xs.filter((s) => s.bentuk === 'isian').length;
+  if (hots !== std.hots) peringatan.push(`${paketId} ${subtes}: HOTS ${hots}, standar ${std.hots}`);
+  if (bs !== std.bs || isian !== std.isian) peringatan.push(`${paketId} ${subtes}: Table ${bs} dan Short Answer ${isian}, standar ${std.bs} dan ${std.isian}`);
+  const fam = xs.map((s) => s.asal.famili).filter(Boolean);
+  if (new Set(fam).size < fam.length) peringatan.push(`${paketId} ${subtes}: ${fam.length - new Set(fam).size} soal dari famili yang sama`);
+  const cerita = xs.map(konteksCerita).filter(Boolean);
+  if (new Set(cerita).size < cerita.length) peringatan.push(`${paketId} ${subtes}: ${cerita.length - new Set(cerita).size} soal memakai cerita dan premis yang sama dengan soal lain`);
+}
+
+export function auditBatch(b: Batch): HasilAudit {
+  const galat: string[] = [], peringatan: string[] = [];
+  const pakaiTO = new Map<string, string>(), pakaiLatsol = new Map<string, string>();
+  const stimPaket = new Map<string, string>();
+  const sidik = new Map<string, string>();
+  const kunci: Record<string, number[]> = {};
+  const tingkat: Record<string, number> = {};
+  for (const pk of b.paket) {
+    kunci[pk.id] = [0, 0, 0, 0, 0];
+    for (const subtes of b.pengaturan.subtes) {
+      const ids = pk.subtes[subtes] ?? [];
+      const target = pk.jenis === 'to'
+        ? Object.fromEntries(barisSubtes(subtes).filter((x) => x.kuotaTO > 0).map((x) => [x.id, x.kuotaTO]))
+        : sebaranLatsol(subtes, b.pengaturan.latsol, b.pengaturan.latsolBlok)[pk.nomor - 1] ?? {};
+      const kuota = pk.jenis === 'to' ? SUBTES_INFO[subtes].soalTO : SUBTES_INFO[subtes].soalLatsol;
+      const kurang = b.kekurangan.filter((k) => k.paketId === pk.id && k.subtes === subtes).reduce((a, k) => a + k.kurang, 0);
+      if (ids.length + kurang !== kuota) galat.push(`${pk.id} ${subtes}: ${ids.length} soal + ${kurang} kurang ≠ kuota ${kuota}`);
+      const per: Record<string, number> = {};
+      const terlihat = new Set<string>();
+      let stimTerakhir: string | undefined;
+      for (const id of ids) {
+        const s = b.soal[id];
+        if (!s) { galat.push(`${pk.id} ${subtes}: soal ${id} tidak ada di batch`); continue; }
+        if (s.subtes !== subtes) galat.push(`${id} subtes ${s.subtes} di kolom ${subtes}`);
+        per[s.barisId] = (per[s.barisId] ?? 0) + 1;
+        for (const e of cekSoal(s)) galat.push(`${pk.id} ${subtes} ${id}: ${e}`);
+        const peta = pk.jenis === 'to' ? pakaiTO : pakaiLatsol;
+        if (peta.has(id)) galat.push(`${id} dipakai dua kali (${peta.get(id)} dan ${pk.id})`);
+        peta.set(id, pk.id);
+        if (pk.jenis === 'latsol' && pakaiTO.has(id) && !b.pengaturan.ulangLatsol) galat.push(`${id} dipakai di ${pakaiTO.get(id)} dan ${pk.id}`);
+        // Sidik tersimpan dan sidik isi (tanpa urutan opsi): soal variasi lama menyimpan sidik yang ikut menghitung urutan opsi.
+        for (const k of new Set([s.sidik, 'isi:' + sidikIsi(s)])) {
+          const lain = sidik.get(k);
+          if (lain && lain !== id) galat.push(`${id} kembar isi dengan ${lain}`);
+          sidik.set(k, id);
+        }
+        if (s.stimulusId) {
+          const sp = stimPaket.get(s.stimulusId);
+          if (sp && sp !== pk.id && !(b.pengaturan.ulangLatsol && pk.jenis === 'latsol')) galat.push(`stimulus ${s.stimulusId} terpecah di ${sp} dan ${pk.id}`);
+          stimPaket.set(s.stimulusId, sp ?? pk.id);
+          if (terlihat.has(s.stimulusId) && stimTerakhir !== s.stimulusId) galat.push(`${pk.id} ${subtes}: kelompok stimulus ${s.stimulusId} tidak berdampingan`);
+          terlihat.add(s.stimulusId);
+        }
+        stimTerakhir = s.stimulusId;
+        if (s.bentuk === 'pg' && typeof s.kunci === 'number') kunci[pk.id][s.kunci]++;
+        tingkat[s.tingkat] = (tingkat[s.tingkat] ?? 0) + 1;
+        if (s.sumber === 'ai' && s.telaah?.status !== 'disetujui') galat.push(`${id} soal AI belum disetujui`);
+        if (s.label.revisi && !b.pengaturan.sertakanRevisi) galat.push(`${id} berstatus revisi padahal tidak diizinkan`);
+      }
+      for (const [barisId, n] of Object.entries(per)) if (n > (target[barisId] ?? 0)) galat.push(`${pk.id} ${subtes}: subbab ${barisId} ${n} soal, kuota ${target[barisId] ?? 0}`);
+      if (b.pengaturan.standar && pk.jenis === 'to') periksaStandar(b, pk.id, subtes, ids, kurang, galat, peringatan);
+    }
+    const k = kunci[pk.id], total = k.reduce((a, x) => a + x, 0);
+    if (total >= 50 && Math.max(...k) > total * 0.32) peringatan.push(`${pk.id}: sebaran kunci timpang A–E ${k.join('/')}`);
+  }
+  return { ok: galat.length === 0, galat, peringatan, kunci, tingkat };
+}

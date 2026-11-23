@@ -1,0 +1,36 @@
+import { MAPPING, SUBTES_BACAAN, SUBTES_INFO, barisSubtes, kebutuhan, sebaranLatsol } from '@/lib/mapping';
+import { SUBTES } from '@/lib/types';
+import { cek, selesai } from './cek';
+
+const SOAL_TO = { PU: 30, PPU: 20, PBM: 20, PK: 20, LBI: 30, LBE: 20, PM: 20 };
+const DURASI = { PU: 30, PPU: 15, PBM: 25, PK: 20, LBI: 42.5, LBE: 20, PM: 42.5 };
+
+for (const s of SUBTES) {
+  const info = SUBTES_INFO[s];
+  cek(info, `subtes ${s} ada`);
+  cek(info.soalTO === SOAL_TO[s], `${s} soal per TO = ${SOAL_TO[s]} (terbaca ${info.soalTO})`);
+  cek(info.durasiTO === DURASI[s], `${s} durasi TO = ${DURASI[s]} (terbaca ${info.durasiTO})`);
+  cek(barisSubtes(s).reduce((a, b) => a + b.latsolTotal, 0) === 50, `${s} total latsol 10 TO 5 Latsol = 50`);
+  for (const paket of sebaranLatsol(s, 5)) cek(Object.values(paket).reduce((a, b) => a + b, 0) === 10, `${s} tiap latsol 10 soal`);
+  // Pembagian per blok: total per subbab tetap, tiap latsol 10 soal, subbab berkuota besar tidak menumpuk di satu latsol.
+  const blok = sebaranLatsol(s, 5, true);
+  for (const paket of blok) cek(Object.values(paket).reduce((a, b) => a + b, 0) === 10, `${s} tiap latsol per blok 10 soal`);
+  cek(sebaranLatsol(s, 3, true).length === 3, `${s} pembagian per blok untuk jumlah latsol lain`);
+  if (!SUBTES_BACAAN.includes(s)) cek(JSON.stringify(blok) === JSON.stringify(sebaranLatsol(s, 5)), `${s} tanpa bacaan: pembagian latsol tidak berubah`);
+  for (const b of barisSubtes(s)) {
+    cek(b.bab && b.subbab, `${b.id} punya bab dan subbab`);
+    cek(b.kuotaTO >= 0 && b.latsolTotal >= 0, `${b.id} kuota tidak negatif`);
+    const per = blok.map((paket) => paket[b.id] ?? 0);
+    cek(per.reduce((a, n) => a + n, 0) === b.latsolTotal, `${b.id} total latsol per blok = ${b.latsolTotal}`);
+    if (SUBTES_BACAAN.includes(s)) cek(Math.max(...per) <= Math.ceil(b.latsolTotal / 5) + 1, `${b.id} tidak menumpuk di satu latsol (${per.join('/')})`);
+  }
+}
+cek(SUBTES.reduce((a, s) => a + SUBTES_INFO[s].soalTO, 0) === 160, 'satu TO = 160 soal');
+cek(SUBTES.reduce((a, s) => a + SUBTES_INFO[s].durasiTO, 0) === 195, 'satu TO = 195 menit');
+const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+cek(total(kebutuhan('10to5latsol')) === 1950, `profil 10 TO + 5 Latsol = 1.950 soal (${total(kebutuhan('10to5latsol'))})`);
+cek(total(kebutuhan('6to')) === 960, `profil 6 TO = 960 soal (${total(kebutuhan('6to'))})`);
+cek(new Set(MAPPING.baris.map((b) => b.id)).size === MAPPING.baris.length, 'id baris unik');
+cek(MAPPING.dokumen.length === 49, `49 baris dokumen (${MAPPING.dokumen.length})`);
+cek(new Set(MAPPING.dokumen.filter((d) => d.docId).map((d) => d.docId)).size === 39, '39 dokumen unik');
+selesai('verify:mapping');

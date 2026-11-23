@@ -1,0 +1,152 @@
+import { auditBatch } from '@/lib/audit';
+import { gantiNomor } from '@/lib/ganti';
+import { SUBTES_BACAAN, kebutuhan } from '@/lib/mapping';
+import { persediaan } from '@/lib/pool';
+import { lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
+import { ringkasStandar } from '@/lib/standar';
+import { SUBTES, type Batch, type Pengaturan, type Subtes } from '@/lib/types';
+import { sidikIsi } from '@/lib/variasi/famili';
+import { cek, selesai } from './cek';
+
+const terisi = (b: Batch) => b.paket.reduce((a, pk) => a + Object.values(pk.subtes).flat().length, 0);
+const kurang = (b: Batch) => b.kekurangan.reduce((a, k) => a + k.kurang, 0);
+const sumberDi = (b: Batch, s: Subtes) => b.paket.flatMap((pk) => pk.subtes[s] ?? []).map((id) => b.soal[id].sumber);
+const siapDari = (p: Pengaturan) => Object.values(persediaan(p).perSubtes).reduce((x, s) => x + s.bank + s.ai + s.variasi, 0);
+/** Mode bank lama (bank dulu), dipakai uji yang butuh soal di semua subtes, misalnya ganti nomor PPU. */
+const awalBank = (): Pengaturan => ({ ...pengaturanAwal(), pakaiBank: 'utama', standar: undefined });
+/** Perakitan lama tanpa standar akademik, untuk batch yang dibuat sebelum 5 November 2026. */
+const lama = { standar: undefined };
+
+for (const [nama, ubah] of [
+  ['10 TO + 5 Latsol, tanpa standar', { ...lama }], ['6 TO, tanpa standar', { ...pengaturanAwal('6to'), ...lama }], ['bank cadangan, tanpa standar', { pakaiBank: 'cadangan', ...lama }], ['bank utama, tanpa standar', { pakaiBank: 'utama', ...lama }],
+  ['ulang latsol, tanpa standar', { ulangLatsol: true, pakaiBank: 'utama', ...lama }], ['dengan soal revisi, tanpa standar', { sertakanRevisi: true, pakaiBank: 'utama', ...lama }],
+  ['tanpa variasi, tanpa standar', { sumber: Object.fromEntries(SUBTES.map((s) => [s, { variasi: false, ai: true }])), pakaiBank: 'utama', ...lama }],
+  ['seed lain, tanpa standar', { seed: 'SEED-LAIN', ...lama }], ['dua subtes, tanpa standar', { subtes: ['PK', 'LBI'], pakaiBank: 'cadangan', ...lama }],
+] as const) {
+  const p = { ...pengaturanAwal(), ...ubah } as Pengaturan;
+  const b = rakit(p);
+  const a = auditBatch(b);
+  cek(a.ok, `${nama}: audit lulus (${a.galat.slice(0, 3).join('; ')})`);
+  const butuh = Object.entries(kebutuhan(p.profil, p.to, p.latsol)).filter(([id]) => p.subtes.some((s) => id.startsWith(s + '-'))).reduce((x, [, n]) => x + n, 0);
+  cek(terisi(b) + kurang(b) === butuh, `${nama}: terisi ${terisi(b)} + kurang ${kurang(b)} = kebutuhan ${butuh}`);
+  // Sisa kecil wajar: saudara dari kelompok stimulus yang terpakai sebagian tidak boleh muncul di paket lain.
+  cek(terisi(b) >= siapDari(p) * 0.95, `${nama}: perakit memakai ≥95% stok siap (${terisi(b)}/${siapDari(p)})`);
+  console.log(`  ${nama}: ${b.paket.length} paket, terisi ${terisi(b)}, kurang ${kurang(b)}, peringatan ${a.peringatan.length}`);
+}
+
+// Standar akademik: bacaan TO selalu utuh; yang belum tertutup menjadi kekurangan, bukan bacaan sebagian. Paket bank (dokumen guru) sudah berpola.
+const bStandar = rakit(pengaturanAwal());
+cek(auditBatch(bStandar).ok, `standar: audit lulus (${auditBatch(bStandar).galat.slice(0, 2).join('; ')})`);
+for (const pk of bStandar.paket.filter((x) => x.jenis === 'to')) for (const [s, n] of [['PPU', 4], ['PBM', 4], ['LBI', 5], ['LBE', 4], ['PM', 4]] as const) {
+  const per = new Map<string, number>();
+  let lepas = 0;
+  for (const id of pk.subtes[s]) { const st = bStandar.soal[id].stimulusId; if (st) per.set(st, (per.get(st) ?? 0) + 1); else lepas++; }
+  cek(!lepas && [...per.values()].every((k) => k === n), `standar: ${pk.id} ${s} hanya berisi bacaan utuh ${n} soal`);
+}
+const hotsPK = ringkasStandar(bStandar).find((x) => x.subtes === 'PK')!;
+cek(hotsPK.toPenuh === hotsPK.to && hotsPK.hotsMin >= 6, `standar: PK penuh dengan HOTS dari famili (${hotsPK.hotsMin}–${hotsPK.hotsMax})`);
+const bBank = rakit({ ...pengaturanAwal(), pakaiBank: 'cadangan' });
+const pm = ringkasStandar(bBank).find((x) => x.subtes === 'PM')!;
+cek(pm.polaSesuai! >= 4, `standar: bank cadangan menutup TO PM dengan stimulus guru (${pm.polaSesuai}/10)`);
+const hasilK = bStandar.paket.flatMap((pk) => pk.subtes.PK.map((id) => bStandar.soal[id])).filter((s) => s.bentuk === 'pg' && s.sumber === 'variasi' && !s.asal.opsiTetap);
+cek(hasilK.every((s) => s.pembahasan.every((b) => b.t !== 'p' || !/^[A-E]\. /.test(b.teks) || b.teks[0] !== 'ABCDE'[s.kunci as number])), 'pemerataan kunci: pembahasan tidak menyalahkan opsi kunci');
+const sebaranPK = bStandar.paket.filter((x) => x.jenis === 'to').map((pk) => { const n = [0, 0, 0, 0, 0]; for (const id of pk.subtes.PK) { const s = bStandar.soal[id]; if (s.bentuk === 'pg') n[s.kunci as number]++; } return Math.max(...n) - Math.min(...n); });
+cek(Math.max(...sebaranPK) <= 3, `pemerataan kunci: selisih posisi kunci PK per TO paling banyak 3 (${sebaranPK.join(',')})`);
+const gStd = gantiNomor(bBank, 'TO 1', 'LBI', [bBank.paket[0].subtes.LBI[0]]);
+cek(auditBatch(gStd.batch).ok, `standar: ganti nomor berbacaan menjaga bacaan utuh (${gStd.pesan[0]}; ${auditBatch(gStd.batch).galat.slice(0, 1).join('')})`);
+
+// Tanpa standar: bank ACC hanya acuan, tidak ada soal bank di paket; PK dan PM penuh dari soal baru (variasi lokal, ditambah soal AI
+// Short Answer PK sejak 23 November 2026).
+const b0 = rakit({ ...pengaturanAwal(), ...lama });
+cek(Object.values(b0.soal).every((s) => s.sumber !== 'bank'), 'bawaan: tidak ada soal bank ACC di paket');
+cek(sumberDi(b0, 'PK').length === b0.paket.reduce((a, pk) => a + (pk.jenis === 'to' ? 20 : 10), 0) && sumberDi(b0, 'PK').every((x) => x !== 'bank'), 'bawaan: PK terisi penuh dari soal baru (variasi lokal dan AI)');
+// Beban baca: satu latsol memuat sedikit bacaan, dan bacaan yang terpakai hanya satu soal jarang.
+const bacaanDi = (b: Batch, jenis: 'to' | 'latsol') => b.paket.filter((pk) => pk.jenis === jenis).flatMap((pk) => SUBTES_BACAAN.flatMap((s) => {
+  const per = new Map<string, number>();
+  for (const id of pk.subtes[s]) { const st = b.soal[id].stimulusId; if (st) per.set(st, (per.get(st) ?? 0) + 1); }
+  return [...per.values()];
+}));
+const latsolB0 = bacaanDi(b0, 'latsol');
+cek(latsolB0.length <= 3.5 * 5 * SUBTES_BACAAN.length, `bawaan: rata-rata ≤3,5 bacaan per subtes latsol (${latsolB0.length} bacaan)`);
+cek(latsolB0.filter((k) => k === 1).length <= 5, `bawaan: bacaan 1 soal di latsol ≤5 (${latsolB0.filter((k) => k === 1).length})`);
+// Batch lama tanpa isian latsolBlok tetap lulus audit dengan pembagian bergiliran.
+cek(auditBatch(rakit({ ...pengaturanAwal(), latsolBlok: undefined, ...lama })).ok, 'batch lama (tanpa latsolBlok): audit lulus');
+// Cadangan: soal baru dulu, bank menutup sisanya; stok siap sama dengan bank dulu.
+const bc = rakit({ ...pengaturanAwal(), pakaiBank: 'cadangan', ...lama });
+// Bank hanya menambal yang tidak terisi soal baru, jadi jumlahnya sebanding dengan kekurangan mode tanpa bank.
+const bankBc = Object.values(bc.soal).filter((s) => s.sumber === 'bank').length;
+cek(sumberDi(bc, 'PK').every((x) => x !== 'bank') && bankBc <= kurang(b0) * 2 + 10, `bank cadangan: PK dari soal baru; soal bank (${bankBc}) hanya menambal kekurangan soal baru (${kurang(b0)})`);
+cek(siapDari({ ...pengaturanAwal(), pakaiBank: 'cadangan', ...lama }) === siapDari(awalBank()), 'bank cadangan: stok siap total sama dengan bank dulu');
+const gc = gantiNomor(bc, 'TO 1', 'PK', [bc.paket[0].subtes.PK[0]]);
+cek(gc.batch.soal[gc.batch.paket[0].subtes.PK[0]].sumber !== 'bank', 'bank cadangan: pengganti nomor bukan dari bank');
+// Batch lama tanpa isian pakaiBank dirakit ulang/diganti dengan bank dulu.
+cek(sumberDi(rakit({ ...pengaturanAwal(), pakaiBank: undefined, ...lama }), 'PU').some((x) => x === 'bank'), 'batch lama (tanpa pakaiBank): bank dipakai lebih dulu');
+
+// Deterministik
+const b1 = rakit(awalBank()), b2 = rakit(awalBank());
+cek(JSON.stringify(b1.paket) === JSON.stringify(b2.paket), 'seed sama menghasilkan paket sama');
+cek(JSON.stringify(rakit({ ...awalBank(), seed: 'X' }).paket) !== JSON.stringify(b1.paket), 'seed beda menghasilkan paket beda');
+
+// Bank dulu: TO 1 PU harus bank seluruhnya bila stok cukup
+cek(b1.paket[0].subtes.PU.every((id) => b1.soal[id].sumber === 'bank'), 'bank utama: TO 1 PU diisi soal bank');
+
+// Ganti nomor
+const pk = b1.paket[0], ids = pk.subtes.PPU.slice(0, 2);
+cek(ids.length === 2, 'ganti nomor: ada soal PPU untuk diganti');
+const g = gantiNomor(b1, pk.id, 'PPU', ids);
+const pk2 = g.batch.paket[0];
+cek(auditBatch(g.batch).ok, `ganti nomor: audit lulus (${auditBatch(g.batch).galat.slice(0, 2).join('; ')})`);
+cek(pk2.subtes.PPU.length === pk.subtes.PPU.length, 'ganti nomor: jumlah soal tetap');
+cek(ids.every((id, i) => pk2.subtes.PPU[i] !== id || g.pesan.some((m) => m.includes('dipertahankan'))), `ganti nomor: soal berganti (${g.pesan.join(' ')})`);
+cek(ids.every((id, i) => !g.batch.soal[pk2.subtes.PPU[i]] || g.batch.soal[pk2.subtes.PPU[i]].barisId === b1.soal[id].barisId), 'ganti nomor: subbab sama');
+const diganti = Number(/^(\d+) nomor diganti/.exec(g.pesan[0])?.[1] ?? 0);
+cek(diganti ? g.batch.versi === b1.versi + 1 && g.batch.riwayat.length === 2 : g.batch === b1, `ganti nomor: versi naik hanya bila ada yang diganti (${diganti})`);
+// Dengan latsol dimatikan, stok PPU tersisa sehingga penggantian pasti terjadi.
+const b3 = rakit({ ...awalBank(), latsol: 0, to: 5 });
+const g3 = gantiNomor(b3, 'TO 1', 'PPU', [b3.paket[0].subtes.PPU[0]]);
+cek(g3.pesan[0].startsWith('1 nomor diganti') && g3.batch.paket[0].subtes.PPU[0] !== b3.paket[0].subtes.PPU[0], `ganti nomor dengan stok tersisa (${g3.pesan.join(' ')})`);
+cek(auditBatch(g3.batch).ok && g3.batch.versi === 2, 'ganti nomor dengan stok tersisa: audit lulus dan versi 2');
+
+// Lanjutan: TO tambahan untuk batch yang sudah dikirim ke tim (mis. TO 2 sesudah pilot TO 1).
+const satu = rakit({ ...pengaturanAwal(), to: 1, latsol: 0, seed: 'LANJUT' });
+const lanjut = lanjutkan(satu, { ...pengaturanAwal(), to: 1, latsol: 0, seed: 'LANJUT' });
+const isiPaket = (b: Batch, i: number) => Object.values(b.paket[i].subtes).flat();
+cek(lanjut.paket.map((x) => x.id).join(',') === 'TO 1,TO 2' && lanjut.paket[1].nomor === 2, `lanjutan: paket TO 1, TO 2 (${lanjut.paket.map((x) => x.id).join(',')})`);
+cek(JSON.stringify(lanjut.paket[0]) === JSON.stringify(satu.paket[0]) && isiPaket(satu, 0).every((id) => JSON.stringify(lanjut.soal[id]) === JSON.stringify(satu.soal[id])), 'lanjutan: TO lama tidak berubah');
+const sidikTO = (i: number) => new Set(isiPaket(lanjut, i).map((id) => lanjut.soal[id].sidik));
+const bacaanTO = (i: number) => new Set(isiPaket(lanjut, i).map((id) => lanjut.soal[id].stimulusId).filter(Boolean));
+cek([...sidikTO(1)].every((x) => !sidikTO(0).has(x)), 'lanjutan: tidak ada soal atau variasi yang terulang');
+cek([...bacaanTO(1)].every((x) => !bacaanTO(0).has(x)), 'lanjutan: tidak ada bacaan yang terulang');
+cek(auditBatch(lanjut).ok && lanjut.pengaturan.to === 2 && !lanjut.pengaturan.kecualikan, `lanjutan: audit lulus, pengaturan 2 TO (${auditBatch(lanjut).galat.slice(0, 2).join('; ')})`);
+cek(lanjut.kekurangan.every((k) => k.paketId === 'TO 1' || k.paketId === 'TO 2'), 'lanjutan: kekurangan memakai nomor paket baru');
+// Lanjutan latsol: latsol ditambahkan sesudah TO tanpa mengubah TO dan tanpa mengulang isinya.
+const tambahLatsol = lanjutkan(lanjut, { ...pengaturanAwal(), to: 0, latsol: 2, seed: 'LANJUT' });
+cek(tambahLatsol.paket.map((x) => x.id).join(',') === 'TO 1,TO 2,Latsol 1,Latsol 2', `lanjutan latsol: urutan paket (${tambahLatsol.paket.map((x) => x.id).join(',')})`);
+cek(lanjut.paket.every((x, i) => JSON.stringify(x) === JSON.stringify(tambahLatsol.paket[i])), 'lanjutan latsol: TO lama tidak berubah');
+const isiTO = new Set([0, 1].flatMap((i) => isiPaket(lanjut, i)).flatMap((id) => [lanjut.soal[id].sidik, sidikIsi(lanjut.soal[id]), lanjut.soal[id].stimulusId ?? '']).filter(Boolean));
+const isiLatsol = [2, 3].flatMap((i) => isiPaket(tambahLatsol, i)).map((id) => tambahLatsol.soal[id]);
+cek(isiLatsol.length > 0 && isiLatsol.every((s) => !isiTO.has(s.sidik) && !isiTO.has(sidikIsi(s)) && !(s.stimulusId && isiTO.has(s.stimulusId))), `lanjutan latsol: isi TO tidak terulang (${isiLatsol.length} soal)`);
+cek(tambahLatsol.pengaturan.to === 2 && tambahLatsol.pengaturan.latsol === 2 && auditBatch(tambahLatsol).ok, `lanjutan latsol: pengaturan 2 TO + 2 latsol, audit lulus (${auditBatch(tambahLatsol).galat.slice(0, 2).join('; ')})`);
+
+// Soal kembar dengan opsi teracak (id dan sidik tersimpan berbeda) tetap terbaca kembar oleh audit.
+const asli = isiPaket(lanjut, 0).map((id) => lanjut.soal[id]).find((s) => s.bentuk === 'pg' && s.opsi?.length === 5 && s.sumber === 'variasi')!;
+const tiruan = { ...asli, id: asli.id + '-acak', sidik: asli.sidik + '-acak', opsi: [...asli.opsi!].reverse(), kunci: 4 - (asli.kunci as number) };
+const lanjutTO2 = lanjut.paket[1];
+const ujiKembar: Batch = { ...lanjut, soal: { ...lanjut.soal, [tiruan.id]: tiruan },
+  paket: [lanjut.paket[0], { ...lanjutTO2, subtes: { ...lanjutTO2.subtes, [asli.subtes]: [tiruan.id, ...lanjutTO2.subtes[asli.subtes].slice(1)] } }] };
+cek(auditBatch(ujiKembar).galat.some((g) => g.includes('kembar isi')), 'audit: soal kembar dengan opsi teracak ditolak');
+const sepuluh = rakit({ ...pengaturanAwal(), latsol: 0, seed: 'KEMBAR' });
+const isiSepuluh = sepuluh.paket.flatMap((x) => Object.values(x.subtes).flat()).map((id) => sepuluh.soal[id]);
+cek(new Set(isiSepuluh.map((s) => sidikIsi(s))).size === isiSepuluh.length, `10 TO: tidak ada soal kembar isi (${isiSepuluh.length} soal)`);
+// Bentuk soal per TO (QC 2): famili PU dan PK membuat cukup Short Answer, dan penukaran soal/bacaan menutup selisih antar-TO.
+const std10 = ringkasStandar(sepuluh);
+for (const s of ['PU', 'PK'] as const) {
+  const r = std10.find((x) => x.subtes === s)!;
+  cek(r.toPenuh === 10 && r.bentukSesuai === 10, `10 TO ${s}: Table dan Short Answer sesuai standar di semua TO (${r.bentukSesuai}/10)`);
+}
+for (const s of ['PPU', 'PBM', 'LBI', 'LBE', 'PM'] as const) {
+  const r = std10.find((x) => x.subtes === s)!;
+  // Bacaan jarang bersusunan subbab sama, jadi penukaran tidak selalu menutup semua selisih: 7–10 TO (sebelum penukaran 4–5).
+  if (r.toPenuh === 10) cek(r.bentukSesuai >= 7, `10 TO ${s}: bentuk sesuai di sedikitnya 7 TO (${r.bentukSesuai}/10)`);
+}
+selesai('verify:rakit');

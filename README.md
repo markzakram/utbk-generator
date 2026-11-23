@@ -1,0 +1,165 @@
+# UTBK Generator 2027
+
+Generator paket tryout dan latsol UTBK SNBT 2027. Kuota per subbab mengikuti `Mapping UTBK 2027 (1).xlsx`. Paket berisi **soal baru**: **soal AI yang lolos QC otomatis** (literasi PPU, PBM, LBI, LBE dan PU induktif/evaluasi argumen) dan **variasi lokal** (famili berparameter tanpa AI untuk PK, PM, PU deduktif/analitik/kuantitatif, PU kesesuaian pernyataan, dan PPU bahasa buatan). **Bank ACC** dari dokumen tryout guru menjadi bahan acuan: contoh gaya untuk prompt AI, pola famili variasi, dan pembanding kemiripan saat QC. Bank tidak masuk paket.
+
+Perakit menempatkan setiap bacaan beserta soal-soalnya secara utuh ke paket pertama yang kuotanya masih muat (urut menurut sumber, lalu dari kelompok terbesar). Bacaan yang tidak muat utuh di paket mana pun baru dipakai sebagian, sehingga sisa soal bacaan tidak terbuang lebih awal. Beberapa urutan penempatan dicoba per subtes, lalu paket yang masih kurang dikosongkan bersama beberapa paket lain dan diisi ulang. Setelah penuh, langkah yang sama mengurangi beban baca, yaitu bacaan yang terpakai hanya satu atau dua soal (±2 detik per batch). Pada mode cadangan, soal bank baru dipakai setelah soal baru selesai ditempatkan.
+
+Mapping hanya menetapkan total per subbab untuk 5 latsol, jadi pembagian ke tiap latsol kita tentukan sendiri. Pada subtes berbacaan, subbab berkuota minimal 5 masuk setiap latsol, dan sisanya dibagi per blok subbab yang berdampingan agar bacaan muat utuh. Satu latsol rata-rata memuat 3 bacaan. PU, PK, dan PM tetap dibagi bergiliran. Batch lama tetap diaudit dengan pembagian saat dibuat.
+
+Di Buat paket, pilihan *Soal bank ACC di dalam paket* bisa diubah menjadi **Sebagai cadangan**: soal baru tetap dipakai lebih dulu, lalu kekurangannya ditutup soal bank apa adanya. Dari CLI: `--bank tidak|cadangan|utama` (`utama` = bank dulu, cara batch lama dirakit). Rancangan lengkap ada di [PRD.md](PRD.md); hasil QC tiap tahap di [LAPORAN-QC.md](LAPORAN-QC.md).
+
+## Standar akademik
+
+Sejak QC tim akademik 5 November 2026, TO dirakit menurut standar di [lib/standar.ts](lib/standar.ts), sama dengan pola dokumen guru:
+
+| Subtes | Stimulus per TO | HOTS | Table / Short Answer | Batas bacaan |
+|---|---|---|---|---|
+| PU | soal tunggal, stimulus berupa kalimat | 12 dari 30 | 1 / 2 | — |
+| PPU | 5 bacaan × 4 soal | 8 dari 20 | 1 / 1 | 10 kalimat atau 2 paragraf |
+| PBM | 5 bacaan × 4 soal | 8 dari 20 | 2 / 2 | 10 kalimat atau 2 paragraf |
+| PK | soal tunggal | 8 dari 20 | 2 / 4 | — |
+| LBI | 6 bacaan × 5 soal | 12 dari 30 | 4 / 2 | — |
+| LBE | 5 bacaan × 4 soal | 8 dari 20 | 1 / 1 | — |
+| PM | 5 stimulus × 4 soal | 8 dari 20 | 1 / 2 | — |
+
+- **Perakit.** TO subtes berbacaan hanya menerima bacaan utuh dengan banyak soal yang tepat; yang belum tertutup menjadi kekurangan, bukan bacaan sebagian. Soal AI lama yang bacaannya terlalu panjang atau menyebut lembaga nyata tidak dipakai. Label HOTS pada subbab yang tidak pernah HOTS di dokumen guru (mis. Vocabulary in Context, Reference) diturunkan saat dirakit.
+- **Audit.** Pola dan panjang bacaan adalah galat; HOTS, bentuk, dan famili ganda adalah peringatan. Matriks Hasil paket menampilkan kesesuaian per subtes, begitu juga `laporan.txt`.
+- **Ganti nomor.** Soal berbacaan pada TO diganti bersama seluruh bacaannya.
+- **Kunci.** Posisi kunci soal variasi diratakan per paket × subtes dengan menukar opsi, tanpa mengubah jawaban.
+- **Latsol.** Belum punya pola baku, jadi bacaan boleh terpakai sebagian. Batch lama tetap diaudit dengan aturan saat dibuat.
+
+Tambahan dari QC 2 tim akademik (16 November 2026):
+
+- **Ragam bacaan per TO** (`RAGAM_TO`). LBI memuat 1 bacaan sains (biologi, kimia, atau fisika) dengan diagram alur atau grafik dan 1 puisi; LBE memuat 1 utas forum (tabel User/Date/Post) untuk Purpose of the Text; PM memuat 1 stimulus gabungan berisi bangun datar, tabel, dan diagram (contoh tim: JPO trapesium). Perakit menempatkan satu bacaan per ragam lebih dulu. Bila stoknya belum ada, slot blok bawaannya disisihkan sebagai kekurangan, lalu rencana AI menulis bacaan berragam untuk slot itu.
+- **Format** (`masalahFormat`). Perintah LaTeX di luar `$…$`, pangkat basis negatif tanpa kurung, dan penunjuk bernomor pada PU (kecuali bahasa buatan dan kecukupan data) adalah galat. Soal AI lama dengan masalah ini tidak dipakai. Kunci yang paling panjang sendiri dan pembahasan PK tanpa *Diketahui/Ditanyakan* adalah peringatan; untuk soal AI baru keduanya ditolak di QC.
+- **Pembahasan hitungan.** Famili PK dan PU kuantitatif menulis *Diketahui*, *Ditanyakan*, lalu hitungan bersusun per baris yang diawali "=" (`rantai` di `lib/variasi/famili.ts`).
+- **Cerita soal logika PU** (QC 4). Famili logika memakai 12 topik bercerita (klausa, cerita pembuka, dan syarat "atau"). Perakit menukar soal bila dua soal logika dalam satu TO bercerita sama, dan audit memberi peringatan bila masih terjadi. Pembahasan menyebut aturan yang benar-benar dipakai (modus ponens, modus tollens, silogisme hipotetis atau disjungtif), tidak "kontraposisi atau modus ponens".
+- **HOTS statistika PK** (QC 4). `pk-remedial`: target rata-rata kelas dicapai lewat remedial yang nilainya dibatasi KKM; peserta menentukan banyak peserta remedial paling sedikit. `pk-rata-ubah` (rata-rata setelah siswa keluar-masuk) kini berlabel sulit.
+- **Keterangan sumber.** Sejak QC 3, bacaan rekaan tidak diberi keterangan di bawah stimulus; keterangan sumber hanya untuk bacaan dari sumber resmi dunia nyata. Status ilustratif tetap terlihat di aplikasi dan CSV.
+- **Rumus di dokumen SiAdu** ditulis sebagai equation Word (OMML), sama dengan 4.628 rumus di dokumen guru, bukan teks `$$...$$`. Pangkat berlaku untuk seluruh kurung atau bilangan (mis. `(-2)^{n-5}`, `10^{2}`).
+- **Kurawal sistem persamaan** (catatan tim 17 November). Rumus `\begin{cases}` (sistem persamaan, fungsi piecewise) diekspor sebagai gambar bergaya LaTeX (`lib/ekspor/rumus-gambar.ts`, glif font KaTeX), karena tim membaca berkas di Google Docs yang tidak mengenal matriks equation Word. Sumber LaTeX ada di teks alternatif gambar. Rumus cases di luar cakupan penggambar (mis. berpecahan) tetap matriks equation Word rata kiri.
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+Aplikasi berjalan di browser, tanpa API key dan tanpa basis data; batch tersimpan di IndexedDB peramban. Menu: Dasbor, Buat paket, Hasil paket, Telaah AI, Pustaka soal, Sumber dokumen, Ekspor (Word SiAdu, naskah Word dengan rumus OMML, kunci, CSV, JSON, cetak/PDF).
+
+**Hasil paket** dibuka langsung di layar baca. Pilih paket dan subtes di bagian atas; menu samping menciut menjadi ikon agar layar lebih lebar untuk membaca.
+
+- **Literasi (PPU, PBM, LBI, LBE): belah layar.** Bacaan diam di kiri, soal di kanan, dan nomor soal dikelompokkan per bacaan. Kalimat atau paragraf yang disebut soal aktif ("kalimat (7)", "kalimat (1)–(4)", "paragraf ketiga", "sentence 8") disorot di bacaan.
+- **PU, PK, PM: tiga kolom.** Daftar nomor dengan saringan (catatan, AI, variasi, bank) dan kotak centang di kiri, soal di tengah, serta mutu otomatis, asal soal, dan catatan pra-telaah di kanan.
+- **Baca berurutan.** Satu subtes tampil utuh seperti naskah, dengan daftar isi dan pilihan *Soal saja*, *+ Kunci*, atau *+ Pembahasan*.
+
+Bilah alat memuat:
+
+- pencarian nomor, subbab, atau teks;
+- *Tampilan peserta* (kunci dan pembahasan disembunyikan);
+- sakelar pembahasan dan ukuran huruf;
+- sebaran posisi kunci A–E serta jumlah soal lolos atau bercatatan.
+
+Tombol J/K memindahkan soal. *Salin ke Word* menyalin satu soal atau beberapa soal terpilih, dengan rumus tetap $LaTeX$. *Matriks semua paket* membuka matriks 15 paket × 7 subtes.
+
+Dari baris perintah:
+
+```bash
+npm run generate -- --profil 10to5latsol --seed UTBK-2027 [--bank tidak|cadangan|utama] [--revisi] [--ulang-latsol] [--tanpa-variasi]
+```
+
+Hasil di `output/<batch>-<seed>/`: `siadu/<paket>/<paket>-<subtes>-siadu.docx`, `naskah-soal.docx`, `naskah-pembahasan.docx`, `kunci.docx`, `soal.csv`, `batch.json`, `laporan.txt`. Ekspor ulang batch yang sudah ada (mis. setelah revisi) tanpa merakit: `npm run generate -- --dari output/<batch>/batch.json`.
+
+Menambah TO ke batch yang sudah dikirim ke tim tanpa mengubah paket lamanya: `npm run generate -- --lanjut output/<batch> --to 1 --seed PILOT-7`. Soal, bacaan, dan variasi batch lama tidak dipakai lagi (`Pengaturan.kecualikan`), TO baru diberi nomor sesudah TO terakhir, dan batch hasilnya memuat paket lama apa adanya. Rencana soal AI untuk TO tambahan itu dihitung dengan opsi yang sama: `npm run ai -- status --lanjut output/<batch> --to 1 --seed-paket PILOT-7` (begitu juga `sesi`). Tanpa `--lanjut`, `--to 2` merakit ulang semua TO sehingga TO 1 bisa berubah. Latsol ditambahkan dengan cara yang sama: `--lanjut output/<batch> --to 0 --latsol 5`. Dalam mode `--lanjut`, latsol bernilai 0 bila `--latsol` tidak ditulis, dan latsol baru diberi nomor sesudah latsol terakhir.
+
+## Deploy ke Vercel
+
+Push ke GitHub dan deploy Vercel dijalankan sendiri oleh pengguna. Pengamanannya sama dengan SKD Generator:
+
+- **Gerbang password seluruh situs.** [proxy.ts](proxy.ts) memakai HTTP Basic Auth; nama pengguna boleh apa saja. Proxy berjalan tanpa `matcher`, jadi semua jalur tertutup: halaman, `_next/static`, `_next/image`, dan isi `public/`. Ini penting karena bank ACC dan stok soal AI (sekitar 13 MB) ikut terbundel ke JavaScript klien.
+- **Password hanya di environment variable `SITE_PASSWORD`.** Bila variabel ini kosong di Vercel, situs menjawab 503, sehingga situs tidak pernah terbuka tanpa sengaja. Di komputer lokal tanpa variabel ini tidak ada gerbang.
+- **Header keamanan** di [next.config.mjs](next.config.mjs): `frame-ancestors 'none'` dan `X-Frame-Options: DENY` (anti-clickjacking), `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, serta `X-Robots-Tag: noindex`. Metadata halaman juga `noindex`.
+- **Tanpa API berbayar di server.** Aplikasi web tidak punya route API dan tidak memakai `ANTHROPIC_API_KEY`. Kunci itu hanya untuk `npm run ai` di komputer sendiri.
+- **Dependensi.** Next.js dipatok di 16.4.6. Versi 16.0.0–16.4.4 punya celah kritis, termasuk eksekusi kode jarak jauh lewat Image Optimization API (`npm audit`, 23 November 2026). Sisa temuan audit hanya KaTeX (risiko rendah, polusi prototipe pada opsi `trust`). Celah itu tidak terpakai di sini karena semua rumus berasal dari data sendiri, dan perbaikannya menuntut KaTeX 0.19 yang mengubah perilaku. Jalankan `npm audit --omit=dev` sebelum setiap deploy besar.
+
+Langkah:
+
+1. Buat repositori GitHub **privat**. Isinya memuat soal bank ACC, stok soal AI, dan tautan dokumen Drive tim.
+2. Sebelum commit pertama, pastikan `git status` tidak menampilkan `.env.local`, `output/`, atau `references/`. Ketiganya sudah ada di [.gitignore](.gitignore), dan juga di [.vercelignore](.vercelignore) untuk deploy lewat Vercel CLI.
+3. Impor repositori sebagai proyek Vercel (framework Next.js, [vercel.json](vercel.json)). Pakai Node.js 22.x atau 24.x.
+4. Isi environment variable **`SITE_PASSWORD`** untuk Production dan Preview. Pakai password acak minimal 16 karakter, karena Basic Auth tidak membatasi jumlah percobaan. Jangan isi `ANTHROPIC_API_KEY` di Vercel. Setelah password diubah, lakukan redeploy.
+5. Sesudah deploy, buka situs di jendela privat. Situs harus meminta password, dan berkas `/_next/static/...` tanpa password harus dijawab 401.
+
+Contoh variabel ada di [.env.example](.env.example). Batch yang dibuat di web tersimpan di IndexedDB peramban masing-masing pengguna, tidak di server.
+
+## Data
+
+| Berkas | Isi | Dibuat oleh |
+|---|---|---|
+| `data/utbk-mapping.json` | subtes, 158 subbab, kuota TO/latsol, profil, 49 baris dokumen | `npm run mapping` (dari xlsx) |
+| `data/bank-acc.json` | 1.070 soal + 182 stimulus dari 39 dokumen | `npm run impor` |
+| `data/laporan-impor.json` | jumlah per dokumen, dokumen belum dibagikan, materi tak terpetakan | `npm run impor` |
+| `data/peta-materi.json` | koreksi manual Materi → subbab | tangan |
+| `data/ai-draf.json` | draf soal AI (menunggu QC, atau ditolak dan menunggu dibuat ulang) | `npm run ai -- buat/tempel/qc` |
+| `data/ai-disetujui.json` | soal AI siap pakai: 1.448 soal + 328 bacaan | `npm run ai -- setujui-otomatis` (atau `impor`) |
+
+Impor ulang setelah dokumen berubah: simpan `.docx` ke `references/sumber/<docId>.docx` (atau teks Drive sebagai `.md`), lalu `npm run impor`. Rumus OMML diubah ke LaTeX, gambar disalin ke `public/media/<docId>/`.
+
+## Variasi lokal
+
+85 famili di `lib/variasi/{pk,pk-hots,pk-baru,pm,pu,pu-hots,pu-induktif,ppu}.ts` untuk seluruh subbab PK dan PM, PU deduktif/analitik/kuantitatif, PU kesesuaian pernyataan (syarat berbatas dan kuantor), serta PPU bahasa buatan. PK terisi penuh dari famili dengan HOTS tepat 8 per TO. Soal PM dari famili hanya dipakai latsol, karena TO PM memerlukan stimulus bersama. Diagram batang, garis, lingkaran, dan alur, bangun datar atau ruang (persegi panjang, trapesium berdiagonal, jajargenjang, persegi dalam persegi, segitiga, juring, balok), serta kotak teka-teki operasi digambar oleh [lib/variasi/visual.ts](lib/variasi/visual.ts) sebagai SVG; ekspor Word mengubahnya menjadi PNG. Perbandingan kuantitas P dan Q memakai pilihan format UTBK 2026 (P ≥ 2Q; Q < P < 2Q; P = Q; P < Q; tidak dapat ditentukan). Setiap famili menghitung kunci dari konstruksinya, pengecohnya berupa salah hitung tertentu, dan pembahasannya memakai format Cerebrum. Setiap famili juga punya **pemeriksa independen** yang membaca ulang angka dari teks soal jadi lalu menghitung kunci sendiri. Untuk logika dipakai tabel kebenaran, untuk silogisme dan kuantor model Venn, untuk urutan-posisi semua susunan dicoba, dan untuk bahasa buatan semua tata bahasa yang mungkin (urutan kata, letak partikel, imbuhan) diuji sampai tersisa satu terjemahan.
+
+## Pengisi AI
+
+Pengisi AI menulis yang tidak bisa dibuat famili: bacaan literasi, stimulus PM, dan soal HOTS yang kurang. Rencananya dihitung dari perakitan sungguhan: kekurangan tiap TO dipotong menjadi bacaan utuh, lalu subbab, bentuk, tingkat, dan huruf kunci ditetapkan per soal, sehingga hasil tulisan langsung pas dengan pola dan kuota HOTS. Stok AI disetujui per 23 November 2026: 2.563 soal. Paket lengkap 10 TO + 5 latsol (1.950 soal, tanpa bank) ada di `output/batch-20261123012624-PILOT-7` (versi 2). TO 1–2 tetap, TO 3–10 dirakit dengan `--lanjut output/batch-20261120073016-PILOT-7 --to 8`, dan latsol dengan `--lanjut output/batch-20261122195319-PILOT-7 --to 0 --latsol 5`. Versi 2 hanya mengubah bentuk 4 soal LBI di TO 3, 4, dan 9 (ditulis ulang dengan bacaan yang sama, lalu dipasang dengan `generate --dari`). Untuk subtes soal tunggal, rencana juga menulis soal Table atau Short Answer yang kurang di suatu TO. Bacaan berragam ditulis dengan instruksi ragamnya, dan ragam tercatat di stimulus serta `asal.ragam` setiap soal. Opsi `--to 1 --latsol 0` membatasi rencana untuk pilot satu TO, dan `--seed-paket` mengikuti seed paket tertentu. Bila ada soal yang ditolak QC, jalankan `status` dan `sesi` lagi untuk menulis gantinya. Soal bank ACC dipakai sebagai contoh di prompt, tidak disalin. Model yang dipakai `claude-opus-5-5` dengan adaptive thinking, structured outputs, dan `fallbacks: "default"`. Kunci API dibaca dari variabel lingkungan `ANTHROPIC_API_KEY` atau dari baris `ANTHROPIC_API_KEY=` di `.env.local` (tidak ikut git).
+
+```bash
+npm run ai -- status            # soal yang masih harus ditulis agar paket memenuhi standar, draf
+npm run ai -- cek               # periksa kunci API dan model (gratis)
+npm run ai -- biaya --pilot     # perkiraan biaya tanpa memanggil API
+npm run ai -- buat --pilot      # ±20 soal per subtes
+npm run ai -- qc                # QC otomatis: struktur, opsi tertebak, kemiripan bank, standar akademik, penjawab buta
+npm run ai -- setujui-otomatis  # tanpa telaah manusia: lolos QC tanpa catatan → disetujui; bercatatan → ditolak dan dibuat ulang
+# (opsional) telaah di aplikasi → Telaah AI → Unduh keputusan, lalu impor
+npm run ai -- impor keputusan-telaah-YYYY-MM-DD.json
+```
+
+Setiap bacaan, atau setiap soal tunggal PU, mendapat satu dari 36 ranah topik secara bergilir (`lib/ai/ragam.ts`). Prompt juga memuat daftar topik dan nama tokoh/tempat yang sudah dipakai draf dan soal yang disetujui; daftar ini diperbarui sebelum setiap panggilan. Huruf kunci pilihan ganda ditetapkan merata per subtes. Saat QC, bacaan yang temanya terlalu mirip dengan bacaan lain (kemiripan kata isi ≥ 0,14; soal tunggal ≥ 0,20) diberi peringatan di layar Telaah.
+
+Tanpa API, ditulis langsung di sesi Claude Code (token sesi, bukan tagihan API):
+
+```bash
+npm run ai -- sesi [--per-subtes N] [--subtes PPU] [--kelompok <berkas.json>]   # panduan-<SUBTES>.md + tugas-NNN-<SUBTES>.md di references/ai/sesi/
+# tulis jawaban setiap tugas sebagai tugas-NNN-<SUBTES>.json di folder yang sama
+npm run ai -- tempel references/ai/sesi              # jadi draf; berkas yang ditempel pindah ke selesai/
+npm run ai -- buta                                   # soal tanpa kunci untuk penjawab buta: references/ai/sesi/buta/<nama>.md
+# penjawab yang tidak melihat kunci menulis <nama>.json
+npm run ai -- qc --sesi                              # QC lokal + jawaban penjawab buta dari sesi
+```
+
+`--kelompok` menulis tugas dari daftar kelompok yang ditentukan sendiri (subbab, bentuk, tingkat, ragam), mis. bacaan pengganti pada revisi QC. Panduan memuat standar, contoh ACC, serta topik dan nama yang harus dihindari, sekali per subtes; `contoh-<SUBTES>.md` memuat satu soal ACC dari dokumen guru untuk setiap subbab (dua untuk PU) sebagai acuan langsung; berkas tugas hanya berisi daftar soal dan ranahnya (±1,3 ribu karakter). `qc --sesi --tanpa-buta` menjalankan QC lokal tanpa penjawab buta dan memberi peringatan pada soalnya. Pilot 3 November 2026: 20 soal (5 kelompok), lolos QC lokal semuanya; keluarannya ±800 token per soal.
+
+Tanpa API key: `npm run ai -- manual --pilot` menulis prompt ke `references/ai/manual/`. Tempel prompt ke Claude.ai, simpan balasannya sebagai `.json` dengan nama yang sama, lalu jalankan `npm run ai -- tempel references/ai/manual` dan `npm run ai -- qc`.
+
+## Pemeriksaan
+
+```bash
+npm run typecheck
+npm run verify                        # mapping, impor, perakit, famili, pipeline AI (model tiruan), bacaan, rumus Word
+npm run verify:ekspor -- output/<batch>
+```
+
+`verify:rumus` menguji pengubah LaTeX → equation Word (`lib/ekspor/latex-docx.ts`). Kasus regresinya diambil dari temuan QC 3: kurung berpangkat `(-2)^{n-5}`, bilangan berdigit banyak `10^{2}`, desimal `3{,}5^{2}`, dan sistem persamaan `\begin{cases}`. Uji ini juga mengubah semua rumus di stok (sampel tiap famili dan semua soal AI disetujui, ±4 ribu rumus unik) lalu memeriksa empat hal: tidak ada perintah atau kurawal yang tidak dikenal (`masalahLatex`), banyak pecahan, akar, pangkat, dan indeks di Word sama dengan di LaTeX, tidak ada `{ } ^ _ \` yang tercetak, dan tidak ada bilangan yang terpotong pangkat. `masalahLatex` juga dipakai `masalahFormat` sebagai masalah berat, sehingga soal AI baru dengan rumus yang tak bisa diubah ditolak QC. `verify:ekspor` memeriksa berkas Word jadi: tidak boleh ada nama perintah LaTeX di dalam equation. `npx tsx scripts/verify-rumus.ts --lihat "<latex>"` mencetak OMML satu rumus.
+
+Bagian ketiga `verify:rumus` menguji gambar rumus cases: banyak glif, ukuran kurawal, baris rata kiri, kolom piecewise sejajar, kurawal bertumpuk, kembali ke equation Word di luar cakupan, dan PNG semua rumus cases di stok. `verify:ekspor` memastikan setiap cases di soal menjadi gambar berteks alternatif LaTeX dan tidak ada kurawal matriks tersisa. Glif diambil dari font KaTeX dengan `python -I scripts/glif-katex.py` (jalankan ulang bila versi KaTeX berubah).
+
+## Batasan yang diketahui
+
+- **TO 1 menjadi patokan mutu.** QC 4 (16 November 2026): PPU, PBM, LBI, LBE, dan PM aman; catatan kecil di PU 15 dan PK 5, 15. Kode sudah mengikuti QC 4 dan catatan kurawal 17 November; pilot revisi `output/batch-20261116134100-PILOT-7` (versi 4) adalah TO 1. Sejak 20 November pengguna memutuskan TO berikutnya tidak di-QC tim lagi. TO 2 (87 soal AI baru) ada di `output/batch-20261120073016-PILOT-7`, dan TO 3–10 (844 soal AI baru, 22–23 November) di `output/batch-20261122195319-PILOT-7` bersama TO 1–2 yang tidak berubah.
+- **Soal kembar.** Perakit menjamin tidak ada soal yang sama di satu batch: id, sidik, dan sidik isi (teks soal, visual, serta opsi tanpa memandang urutan; `sidikIsi` di `lib/variasi/famili.ts`) diperiksa audit, dan bacaan tidak terpakai di dua TO. Seed yang sama memberi batch yang sama selama stok tidak berubah. Famili logika PU (12 topik cerita) dan PM dadu tepat menutup kebutuhan 10 TO + 5 Latsol tanpa cadangan. Perakit juga menukar soal tunggal dan bacaan bersusunan sama antar-TO agar jumlah Table dan Short Answer tiap TO sesuai standar (`isiTunggal`, `perbaikiBacaan` di `lib/pola.ts`). Pada 10 TO saat ini semua subtes sesuai di 10/10 TO. Bentuk LBI sempat 7/10 karena bacaan LBI jarang bersusunan subbab sama sehingga tidak bisa ditukar; tiga TO itu diperbaiki dengan menulis ulang bentuk 4 soal (versi 2). Rinciannya di [LAPORAN-QC.md](LAPORAN-QC.md).
+- Link Mapping untuk PU Paket 4–6, PK Paket 5, dan PM Paket 3–7 mengarah ke salinan ("Copy of … (Ready to input)", "Andika - PM Aiza") yang tidak dibagikan. Sebagai gantinya dipakai dokumen asli guru yang dibagikan; pasangannya dicatat di `references/sumber/pengganti.json`. Bila salinan siap-input berbeda dari aslinya, simpan .docx salinan itu ke `references/sumber/<docId>.docx` lalu jalankan `npm run impor`.
+- Baris PK Paket 6 di Mapping tidak berlink; soalnya ada di dokumen PK Dhiyah (set Soal 1–20 kedua), dicatat di `data/dokumen-tambahan.json`.
+- Dokumen asli PK Dhiyah tidak mencantumkan Materi pada Paket 5 soal 2–12 dan tingkat kesulitan pada soal 10. Subbab 11 soal itu diisi dari isi soal di `data/peta-soal.json` (ditandai di panel Asal) dan perlu dicek tim akademik.
+- Auto Input SiAdu v2.6.1 baru mendukung Option New; soal Short Answer dan Table ada di Word SiAdu tetapi perlu input manual atau importir baru.
+- Materi "Pemahaman Wacana – Identifikasi Informasi Tersurat" (PPU Paket 3 no. 4) belum dipetakan; tambahkan ke `data/peta-materi.json` bila tim akademik menetapkan subbabnya.
