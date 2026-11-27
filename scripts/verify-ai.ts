@@ -151,7 +151,9 @@ async function main() {
   for (const k of Object.keys(ai.AI_DISETUJUI.stimulus)) delete ai.AI_DISETUJUI.stimulus[k];
   const penulis = modelTiruan();
   let gagalQc = 0, ditulis = 0, putaran = 0;
-  for (; putaran < 4; putaran++) {
+  // Sejak skenario cerita logika PU hanya boleh sekali per batch (27 November 2026), menambah soal AI membuat perakit menyusun
+  // ulang dan 1–2 nomor logika PU di latsol berpindah; putaran sesudah yang ketiga hanya menulis 1–2 soal. Batas 6 putaran.
+  for (; putaran < 6; putaran++) {
     const rencanaUji = susunPermintaan(rencanaKelompok(), `uji-akhir-${putaran}`);
     if (!rencanaUji.length) break;
     console.log(`  putaran ${putaran + 1}: ${rencanaUji.reduce((a, r) => a + r.butir.length, 0)} soal ditulis`);

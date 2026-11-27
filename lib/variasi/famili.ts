@@ -9,7 +9,15 @@ export type Famili = {
   barisId: string;
   /** perkiraan banyak kombinasi unik */
   kapasitas: number;
-  buat: (seed: string) => Soal | null;
+  /**
+   * Buat satu soal. `ke` (urutan percobaan famili ini di buatVariasi) memilih kerangka cerita secara bergiliran, sehingga
+   * kumpulan calon memuat semua kerangka; tanpa `ke` kerangka dipilih dari seed.
+   */
+  buat: (seed: string, ke?: number) => Soal | null;
+  /** banyak kerangka cerita (lib/variasi/skenario.ts kerangkaSoal); tanpa daftar kerangka: tidak ada */
+  cerita?: number;
+  /** isi setiap soal berbeda dengan sendirinya (mis. pasangan kata), jadi pemakaian berulang famili ini bukan cerita berulang */
+  beragam?: boolean;
   /**
    * Pemeriksa independen: membaca angka dari teks soal jadi lalu menghitung ulang kunci dengan rumus yang ditulis
    * terpisah dari pembuat soal. Kembalikan null bila cocok, atau pesan kesalahan.
@@ -17,9 +25,27 @@ export type Famili = {
   periksa: (s: Soal) => string | null;
 };
 
-/** Buat famili: `bangun` menerima rng dan seed, mengembalikan soal (atau null bila parameter tidak layak). */
-export function famili(id: string, barisId: string, kapasitas: number, bangun: (r: Rng, seed: string) => Soal | null, periksa: Famili['periksa']): Famili {
-  return { id, barisId, kapasitas, buat: (seed) => bangun(rng(seed), seed), periksa };
+/** Satu kerangka cerita famili: kalimat soal dan kata konteks pembahasannya sendiri, dengan perhitungan yang sama. */
+export type Kerangka = { id: string };
+
+/**
+ * Buat famili: `bangun` menerima rng, seed, dan kerangka cerita terpilih (bila famili punya `opsi.cerita`), mengembalikan
+ * soal (atau null bila parameter tidak layak untuk kerangka itu). Id kerangka disimpan di `asal.cerita`.
+ * Kerangka dipilih dengan rng tersendiri, jadi angka soal kerangka pertama sama dengan famili tanpa daftar kerangka.
+ */
+export function famili<G extends Kerangka = Kerangka>(id: string, barisId: string, kapasitas: number, bangun: (r: Rng, seed: string, g: G) => Soal | null, periksa: Famili['periksa'], opsi: { cerita?: readonly G[]; beragam?: boolean } = {}): Famili {
+  const daftar = opsi.cerita ?? [];
+  if (new Set(daftar.map((g) => g.id)).size !== daftar.length) throw new Error(`${id}: id kerangka cerita kembar`);
+  return {
+    id, barisId, kapasitas, periksa,
+    ...(daftar.length ? { cerita: daftar.length } : {}), ...(opsi.beragam ? { beragam: true } : {}),
+    buat: (seed, ke) => {
+      const g = daftar.length ? daftar[ke !== undefined ? ke % daftar.length : rng(seed + '|cerita').int(0, daftar.length - 1)] : (undefined as unknown as G);
+      const s = bangun(rng(seed), seed, g);
+      if (s && g) s.asal.cerita = g.id;
+      return s;
+    },
+  };
 }
 
 /** Angka berurutan dari teks soal (format Indonesia: titik ribuan, koma desimal; tanda minus − atau -). */
@@ -288,7 +314,8 @@ export function soalAngka(r: Rng, a: {
     return soalIsian({ ...a, stem, kunci: String(a.kunci) });
   }
   // QC 3: pada soal kuantitatif PU, pengecoh bernilai negatif mudah dieliminasi bila konteksnya tidak mungkin negatif.
-  const salah = a.barisId.startsWith('PU') && a.kunci >= 0 ? a.salah.filter((x) => x.n >= 0) : a.salah;
+  // PM juga (27 November 2026): soal PM selalu bercerita, jadi "−1 kotak" atau "−51 m" langsung gugur.
+  const salah = (a.barisId.startsWith('PU') || a.barisId.startsWith('PM')) && a.kunci >= 0 ? a.salah.filter((x) => x.n >= 0) : a.salah;
   const pengecoh = pengecohAngka(a.kunci, salah, tampil);
   if (pengecoh.length < 4) return null;
   return soalPG(r, { ...a, kunci: tampil(a.kunci), pengecoh });

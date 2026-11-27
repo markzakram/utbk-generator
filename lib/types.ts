@@ -59,6 +59,8 @@ export type Soal = {
     /** alasan subbab diisi dari isi soal karena Materi kosong di dokumen sumber (data/peta-soal.json) */
     subbabDiisi?: string;
     famili?: string; seed?: string;
+    /** kerangka cerita famili variasi (lib/variasi/skenario.ts kerangkaSoal); soal variasi lama tidak punya */
+    cerita?: string;
     model?: string; effort?: string; contoh?: string[]; qc?: QcHasil;
     /** ranah yang diminta dan topik spesifik yang dipilih model (jalur AI) */
     ranah?: string; tema?: string;

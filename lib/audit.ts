@@ -3,7 +3,7 @@ import { artefakAngka } from './richtext';
 import { STANDAR, bacaanSesuai, masalahFormat } from './standar';
 import type { Batch, Soal } from './types';
 import { sidikIsi } from './variasi/famili';
-import { konteksCerita } from './variasi/pu';
+import { kerangkaSoal, skenarioSoal } from './variasi/skenario';
 
 export type HasilAudit = { ok: boolean; galat: string[]; peringatan: string[]; kunci: Record<string, number[]>; tingkat: Record<string, number> };
 
@@ -69,8 +69,6 @@ function periksaStandar(b: Batch, paketId: string, subtes: keyof typeof STANDAR,
   if (bs !== std.bs || isian !== std.isian) peringatan.push(`${paketId} ${subtes}: Table ${bs} dan Short Answer ${isian}, standar ${std.bs} dan ${std.isian}`);
   const fam = xs.map((s) => s.asal.famili).filter(Boolean);
   if (new Set(fam).size < fam.length) peringatan.push(`${paketId} ${subtes}: ${fam.length - new Set(fam).size} soal dari famili yang sama`);
-  const cerita = xs.map(konteksCerita).filter(Boolean);
-  if (new Set(cerita).size < cerita.length) peringatan.push(`${paketId} ${subtes}: ${cerita.length - new Set(cerita).size} soal memakai cerita dan premis yang sama dengan soal lain`);
 }
 
 export function auditBatch(b: Batch): HasilAudit {
@@ -78,6 +76,10 @@ export function auditBatch(b: Batch): HasilAudit {
   const pakaiTO = new Map<string, string>(), pakaiLatsol = new Map<string, string>();
   const stimPaket = new Map<string, string>();
   const sidik = new Map<string, string>();
+  // Skenario cerita soal variasi (lib/variasi/skenario.ts): premis yang sama tidak boleh terbaca lagi di nomor atau paket lain.
+  const skenario = new Map<string, { id: string; letak: string }>();
+  // Kerangka cerita soal hitungan (kerangkaSoal): cerita sama dengan angka berbeda sebaiknya tidak terulang (peringatan).
+  const kerangka = new Map<string, string>();
   const kunci: Record<string, number[]> = {};
   const tingkat: Record<string, number> = {};
   for (const pk of b.paket) {
@@ -108,6 +110,18 @@ export function auditBatch(b: Batch): HasilAudit {
           const lain = sidik.get(k);
           if (lain && lain !== id) galat.push(`${id} kembar isi dengan ${lain}`);
           sidik.set(k, id);
+        }
+        const sk = skenarioSoal(s);
+        if (sk) {
+          const lain = skenario.get(sk);
+          if (lain && lain.id !== id) galat.push(`${pk.id} ${subtes} ${id}: skenario cerita sama dengan ${lain.letak} (${sk})`);
+          if (!lain) skenario.set(sk, { id, letak: `${pk.id} ${subtes} ${id}` });
+        }
+        const kr = kerangkaSoal(s);
+        if (kr) {
+          const lain = kerangka.get(kr);
+          if (lain) peringatan.push(`${pk.id} ${subtes} ${id}: kerangka cerita sama dengan ${lain} (${kr})`);
+          else kerangka.set(kr, `${pk.id} ${subtes} ${id}`);
         }
         if (s.stimulusId) {
           const sp = stimPaket.get(s.stimulusId);

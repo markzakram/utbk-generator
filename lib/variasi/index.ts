@@ -28,7 +28,8 @@ export function buatVariasi(barisId: string, n: number, seed: string, hindari: S
   const batas = n * 40 + 200;
   while (soal.length < n && coba < batas) {
     const f = famili[coba % famili.length];
-    const s = f.buat(`${seed}|${barisId}|${coba}`);
+    // Percobaan ke-n famili ini memakai kerangka cerita ke-n (bergiliran), jadi semua kerangka masuk kumpulan calon.
+    const s = f.buat(`${seed}|${barisId}|${coba}`, Math.floor(coba / famili.length));
     coba++;
     if (!s || sidik.has(s.sidik) || (syarat && !syarat(s))) continue;
     sidik.add(s.sidik);

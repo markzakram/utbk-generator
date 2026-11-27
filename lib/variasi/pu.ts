@@ -1,267 +1,8 @@
 import type { Rng } from '../rng';
 import type { Soal } from '../types';
-import { NAMA, OPSI_PQ_2026, angkaDari, cocokKunci, famili, fmt, kap, kategoriPQ, m, p, pilihBentuk, rantai, rp, simpulPQ, soalAngka, soalPG, teksStem, type Famili } from './famili';
+import { NAMA, OPSI_PQ_2026, angkaDari, cocokKunci, famili, fmt, kap, kategoriPQ, m, p, pilihBentuk, rantai, rp, simpulPQ, soalAngka, soalPG, teksStem, type Famili, type Kerangka } from './famili';
+import { barisanPola, kecukupan, naikTurun, operasiPecahan, perbandinganPQ, rataTambah, tabelJual, umur } from './pu-hitung';
 import { FAMILI_PU_HOTS } from './pu-hots';
-
-/* ============================== PU kuantitatif ============================== */
-
-/** PU-016 Operasi bilangan: pecahan dan desimal. */
-const operasiPecahan = famili('pu-operasi', 'PU-016', 3000, (r, seed) => {
-  const [p1, q1, c1] = [r.int(2, 4), r.int(2, 3), r.int(1, 9)];
-  const [x, y, z] = [r.int(3, 12), r.int(1, 9), r.int(2, 6)];
-  const plus = (a: number, b: number) => p1 * a - q1 * b, kali = (a: number, b: number) => a * b + c1;
-  const dalam = plus(x, y), kunci = kali(dalam, z);
-  return soalAngka(r, {
-    barisId: 'PU-016', famili: 'pu-operasi', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.4), kunci,
-    stem: [p(`Untuk setiap bilangan bulat ${m('a')} dan ${m('b')}, didefinisikan dua operasi, yaitu ${m(`a \\oplus b = ${p1}a - ${q1}b`)} dan ${m(`a \\otimes b = ab + ${c1}`)}. Nilai ${m(`(${x} \\oplus ${y}) \\otimes ${z}`)} adalah ....`)],
-    salah: [{ n: plus(x, kali(y, z)), alasan: 'operasi dikerjakan dengan urutan terbalik' }, { n: (x * y + c1) * z - q1, alasan: 'kedua operasi tertukar' }, { n: dalam * z, alasan: `tambahan ${c1} pada operasi kedua terlupa` }, { n: kali(x - y, z), alasan: 'operasi pertama dibaca sebagai pengurangan biasa' }],
-    pembahasan: {
-      konsep: 'Terapkan definisi operasi dari dalam kurung ke luar: hitung operasi di dalam kurung lebih dulu, lalu hasilnya menjadi bilangan pertama operasi berikutnya.',
-      diketahui: [m(`a \\oplus b = ${p1}a - ${q1}b`), m(`a \\otimes b = ab + ${c1}`)], ditanya: `nilai ${m(`(${x} \\oplus ${y}) \\otimes ${z}`)}.`,
-      langkah: [rantai(`(${x} \\oplus ${y}) \\otimes ${z}`, `(${p1}(${x}) - ${q1}(${y})) \\otimes ${z}`, `(${p1 * x} - ${q1 * y}) \\otimes ${z}`, `${dalam < 0 ? `(${dalam})` : dalam} \\otimes ${z}`, `(${dalam})(${z}) + ${c1}`, `${dalam * z} + ${c1}`, `${kunci}`)],
-      caraCepat: 'Kerjakan operasi dalam kurung dulu, lalu hasilnya menjadi bilangan pertama pada definisi operasi kedua.',
-      jebakan: 'Operasi di dalam kurung dikerjakan lebih dulu, dan kedua definisi berbeda.' },
-  });
-}, (s) => {
-  const t = teksStem(s);
-  const [, a, b] = /a \\oplus b = (\d+)a - (\d+)b/.exec(t)!, c = /ab \+ (\d+)/.exec(t)![1], [, x, y, z] = /\((\d+) \\oplus (\d+)\) \\otimes (\d+)/.exec(t)!;
-  return cocokKunci(s, (Number(a) * Number(x) - Number(b) * Number(y)) * Number(z) + Number(c));
-});
-
-/** PU-017 Perbandingan kuantitatif P dan Q. */
-const perbandinganPQ = famili('pu-pq', 'PU-017', 5000, (r, seed) => {
-  for (let i = 0; i < 30; i++) {
-    const h1 = r.int(2, 9) * 1000, k1 = r.pick([2, 3]), pot = r.int(1, 5) * 1000, disk = r.pick([10, 20, 25]);
-    const [a1, b1, a2, b2] = [r.int(1, 4), r.int(2, 6), r.int(1, 4), r.int(2, 8)];
-    const buku = k1 * h1;
-    const P1 = a1 * buku + b1 * h1 - pot, Q1 = (a2 * buku + b2 * h1) * (1 - disk / 100);
-    if (!Number.isInteger(Q1) || P1 <= 0 || Q1 <= 0) continue;
-    const kunci = kategoriPQ(P1, Q1);
-    const [x, y] = r.shuffle(NAMA).slice(0, 2);
-    const stem = [p(`Harga sebuah buku tulis ${k1} kali harga sebuah pulpen, dan harga pulpen ${rp(h1)}. ${x} membeli ${a1} buku tulis dan ${b1} pulpen lalu mendapat potongan ${rp(pot)}. ${y} membeli ${a2} buku tulis dan ${b2} pulpen lalu mendapat diskon ${disk}%.`), p(`Kuantitas ${m('P')} adalah uang yang dibayar ${x}, sedangkan kuantitas ${m('Q')} adalah uang yang dibayar ${y}.`), p('Berdasarkan informasi yang diberikan, manakah hubungan antara kuantitas $P$ dan $Q$ berikut yang benar?')];
-    return soalPG(r, { barisId: 'PU-017', famili: 'pu-pq', seed, tingkat: 'sedang', stem, urutan: OPSI_PQ_2026, kunci: OPSI_PQ_2026[kunci], pengecoh: OPSI_PQ_2026.filter((_, j) => j !== kunci).map((t) => ({ teks: t, alasan: `P = ${rp(P1)} dan Q = ${rp(Q1)}` })),
-      pembahasan: { konsep: 'Hitung kedua kuantitas dari data yang sama, lalu bandingkan; potongan nominal dan diskon persen diperlakukan berbeda.',
-        diketahui: [`Harga pulpen ${rp(h1)}, harga buku tulis ${k1} kali harga pulpen.`, `${x}: ${a1} buku tulis dan ${b1} pulpen, potongan ${rp(pot)}.`, `${y}: ${a2} buku tulis dan ${b2} pulpen, diskon ${disk}%.`], ditanya: `hubungan ${m('P')} dan ${m('Q')}.`,
-        langkah: [`Harga buku = ${k1} × ${rp(h1)} = ${rp(buku)}.`, `P = ${a1} × ${rp(buku)} + ${b1} × ${rp(h1)} − ${rp(pot)} = ${rp(a1 * buku + b1 * h1)} − ${rp(pot)} = ${rp(P1)}.`, `Q = (${a2} × ${rp(buku)} + ${b2} × ${rp(h1)}) × ${100 - disk}% = ${rp(a2 * buku + b2 * h1)} × ${100 - disk}% = ${rp(Q1)}.`, `Bandingkan: ${simpulPQ(fmt(P1), fmt(Q1), kunci)}.`], caraCepat: 'Hitung harga buku sekali, lalu masukkan ke kedua kuantitas; potongan nominal dikurangkan, diskon persen dikalikan.', jebakan: 'Potongan nominal dan diskon persen diperlakukan berbeda.' } });
-  }
-  return null;
-}, (s) => {
-  const [k1, h1, a1, b1, pot, a2, b2, disk] = angkaDari(teksStem(s));
-  const P1 = a1 * k1 * h1 + b1 * h1 - pot, Q1 = (a2 * k1 * h1 + b2 * h1) * (1 - disk / 100);
-  const harus = kategoriPQ(P1, Q1);
-  return s.kunci === harus ? null : `kunci ${s.kunci} ≠ ${harus}`;
-});
-
-/** PU-018 Persentase: naik lalu turun. */
-const naikTurun = famili('pu-naik-turun', 'PU-018', 2000, (r, seed) => {
-  const h = r.int(4, 40) * 10000, n = r.pick([10, 20, 25, 30, 40, 50]), t = r.pick([10, 20, 25, 30, 40]);
-  const akhir = h * (1 + n / 100) * (1 - t / 100);
-  if (!Number.isInteger(akhir)) return null;
-  const barang = r.pick(['beras per karung', 'tiket konser', 'sepatu', 'paket data']);
-  return soalAngka(r, {
-    barisId: 'PU-018', famili: 'pu-naik-turun', seed, tingkat: 'sedang', kunci: akhir, tampil: rp,
-    stem: [p(`Seorang pedagang mencatat perubahan harga barang dagangannya sepanjang semester untuk menentukan harga jual berikutnya. Harga ${barang} mula-mula ${rp(h)}. Harga tersebut naik ${n}%, kemudian turun ${t}% dari harga setelah kenaikan. Harga akhirnya adalah ....`)],
-    salah: [{ n: h * (1 + (n - t) / 100), alasan: 'persentase naik dan turun dijumlahkan langsung' }, { n: h * (1 + n / 100) - h * t / 100, alasan: 'penurunan dihitung dari harga mula-mula' }, { n: h * (1 + n / 100), alasan: 'penurunan tidak dihitung' }, { n: h * (1 - t / 100), alasan: 'kenaikan tidak dihitung' }],
-    pembahasan: { konsep: 'Perubahan persentase berurutan dikalikan: × (1 + n%) × (1 − t%).', diketahui: [`Harga mula-mula ${rp(h)}.`, `Naik ${n}%, lalu turun ${t}% dari harga setelah kenaikan.`], ditanya: 'harga akhir.',
-      langkah: [`Setelah naik: ${rp(h)} × ${fmt((100 + n) / 100)} = ${rp(h * (1 + n / 100))}.`, `Setelah turun: ${rp(h * (1 + n / 100))} × ${fmt((100 - t) / 100)} = ${rp(akhir)}.`], caraCepat: `Kalikan langsung: harga × ${fmt((100 + n) / 100)} × ${fmt((100 - t) / 100)}.`, jebakan: `Naik ${n}% lalu turun ${t}% tidak sama dengan berubah ${n - t}%.` },
-  });
-}, (s) => { const [h, n, t] = angkaDari(teksStem(s)); return cocokKunci(s, h * (1 + n / 100) * (1 - t / 100)); });
-
-/** PU-019 Soal cerita: umur. */
-const umur = famili('pu-umur', 'PU-019', 2000, (r, seed) => {
-  // Pilih umur, selang tahun, dan kelipatan nanti; kelipatan sekarang dihitung agar bulat.
-  let b = 0, k = 0, t = 0, j = 0;
-  for (let i = 0; i < 40 && !k; i++) {
-    b = r.int(3, 20); t = r.int(2, 15); j = r.pick([2, 3]);
-    const kk = (j * (b + t) - t) / b;
-    if (Number.isInteger(kk) && kk > j && kk <= 6) k = kk;
-  }
-  if (!k) return null;
-  const a = k * b;
-  const [x, y] = r.shuffle(NAMA).slice(0, 2);
-  return soalAngka(r, {
-    barisId: 'PU-019', famili: 'pu-umur', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.5), kunci: b, tampil: (n) => fmt(n) + ' tahun',
-    stem: [p(`Dalam acara keluarga, ${x} dan ${y} membandingkan umur mereka untuk mengisi data peserta lomba. Umur ${x} sekarang ${k} kali umur ${y}. ${t} tahun lagi, umur ${x} menjadi ${j} kali umur ${y}. Umur ${y} sekarang adalah ....`)],
-    salah: [{ n: a, alasan: `yang dihitung umur ${x}` }, { n: b + t, alasan: `yang dihitung umur ${y} ${t} tahun lagi` }, { n: b - 1, alasan: 'tahun yang akan datang hanya ditambahkan pada satu orang' }, { n: (t * (j - 1)) / (k + j), alasan: 'persamaan disusun keliru' }].filter((o) => Number.isInteger(o.n) && o.n > 0),
-    pembahasan: { konsep: 'Umur dua orang bertambah sama banyak; susun persamaan dari keadaan sekarang dan yang akan datang.', diketahui: [`Umur ${x} sekarang ${k} kali umur ${y}.`, `${t} tahun lagi, umur ${x} ${j} kali umur ${y}.`], ditanya: `umur ${y} sekarang.`,
-      langkah: [`Misal umur ${y} = ${m('b')}, maka umur ${x} = ${m(`${k}b`)}.`, `${t} tahun lagi:\n${rantai(`${k}b + ${t} = ${j}(b + ${t})`)}\n${rantai(`${k}b + ${t} = ${j}b + ${j * t}`)}\n${rantai(`${k - j}b = ${j * t - t}`)}\n${rantai(`b = ${b}`)}`], caraCepat: 'Selisih umur dua orang selalu tetap; satu persamaan dari keadaan sekarang dan keadaan nanti sudah cukup.' },
-  });
-}, (s) => { const [k, t, j] = angkaDari(teksStem(s)); return cocokKunci(s, (t * j - t) / (k - j)); });
-
-/** PU-020 Statistika sederhana: rata-rata setelah data ditambah. */
-const rataTambah = famili('pu-rata', 'PU-020', 3000, (r, seed) => {
-  const n = r.int(5, 20), m1 = r.int(60, 85), m2 = m1 + r.pick([-2, -1, 1, 2, 3]);
-  const x = m2 * (n + 1) - m1 * n;
-  if (x < 0 || x > 100) return null;
-  return soalAngka(r, {
-    barisId: 'PU-020', famili: 'pu-rata', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.4), kunci: x,
-    stem: [p(`Seorang guru merekap nilai ulangan kelasnya setelah ada siswa pindahan yang ikut ujian susulan. Rata-rata nilai ${n} siswa adalah ${m1}. Setelah nilai seorang siswa baru ditambahkan, rata-ratanya menjadi ${m2}. Nilai siswa baru tersebut adalah ....`)],
-    salah: [{ n: m2 + (m2 - m1), alasan: 'selisih rata-rata hanya ditambahkan sekali' }, { n: m2 * n - m1 * n, alasan: 'banyak data setelah ditambah tidak diperbarui' }, { n: (m1 + m2) / 2, alasan: 'yang dihitung rata-rata dari dua rata-rata' }, { n: m2 * (n + 1) - m1 * (n + 1), alasan: 'jumlah nilai lama dihitung dengan n + 1' }].filter((o) => Number.isInteger(o.n)),
-    pembahasan: { konsep: 'Jumlah data = rata-rata × banyak data.', diketahui: [`Rata-rata ${n} siswa = ${m1}.`, `Setelah 1 siswa ditambahkan, rata-rata ${n + 1} siswa = ${m2}.`], ditanya: 'nilai siswa baru.',
-      langkah: [`Jumlah awal = ${m1} × ${n} = ${m1 * n}.`, `Jumlah baru = ${m2} × ${n + 1} = ${m2 * (n + 1)}.`, `Nilai siswa baru:\n${rantai(`${m2 * (n + 1)} - ${m1 * n}`, `${x}`)}`], caraCepat: `Nilai baru = rata-rata baru + banyak data lama × kenaikan rata-rata = ${m2} + ${n} × (${m2 - m1}) = ${x}.` },
-  });
-}, (s) => { const [n, m1, m2] = angkaDari(teksStem(s)); return cocokKunci(s, m2 * (n + 1) - m1 * n); });
-
-/** PU-021 Tabel: total dan rasio dari tabel penjualan. */
-const tabelJual = famili('pu-tabel', 'PU-021', 5000, (r, seed) => {
-  const produk = r.shuffle(['Roti', 'Susu', 'Kopi', 'Teh', 'Donat']).slice(0, 3);
-  const hari = ['Senin', 'Selasa', 'Rabu'];
-  const v = produk.map(() => hari.map(() => r.int(5, 40)));
-  const pi = r.int(0, 2), hi = r.int(0, 2);
-  const totalProduk = v[pi].reduce((a, b) => a + b, 0), totalHari = v.reduce((a, row) => a + row[hi], 0);
-  const kunci = totalProduk - totalHari;
-  return soalAngka(r, {
-    barisId: 'PU-021', famili: 'pu-tabel', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.3), kunci,
-    stem: [p('Tabel berikut menunjukkan banyak produk yang terjual di sebuah kantin.'), { t: 'tabel', baris: [['Produk', ...hari], ...produk.map((x, i) => [x, ...v[i].map(String)])] },
-      p(`Selisih antara total penjualan ${produk[pi]} selama tiga hari dan total penjualan semua produk pada hari ${hari[hi]} adalah ....`)],
-    salah: [{ n: totalProduk + totalHari, alasan: 'kedua total dijumlahkan' }, { n: totalProduk - v[pi][hi], alasan: `hanya penjualan ${produk[pi]} pada hari ${hari[hi]} yang dikurangkan` }, { n: totalHari - v[pi][hi], alasan: 'total hari dihitung tanpa produk yang ditanyakan' }, { n: kunci + 5, alasan: 'salah membaca salah satu sel' }],
-    pembahasan: { konsep: 'Baca total baris dan total kolom dari tabel, lalu hitung selisihnya.', diketahui: [`Tabel penjualan ${produk.join(', ')} pada hari ${hari.join(', ')}.`], ditanya: `selisih total penjualan ${produk[pi]} dan total penjualan hari ${hari[hi]}.`,
-      langkah: [`Total ${produk[pi]}:\n${rantai(v[pi].join(' + '), `${totalProduk}`)}`, `Total hari ${hari[hi]}:\n${rantai(v.map((row) => row[hi]).join(' + '), `${totalHari}`)}`, `Selisih:\n${rantai(`${totalProduk} - ${totalHari}`, `${kunci}`)}`], caraCepat: `Sel ${produk[pi]} pada hari ${hari[hi]} masuk ke kedua total, jadi cukup bandingkan sel lainnya pada baris dan kolom itu.` },
-  });
-}, (s) => {
-  const tab = s.stem.find((b) => b.t === 'tabel') as { baris: string[][] };
-  const t = teksStem(s); const prod = t.match(/total penjualan (\w+) selama/)![1], hari = t.match(/pada hari (\w+) adalah/)![1];
-  const hi = tab.baris[0].indexOf(hari), row = tab.baris.find((x) => x[0] === prod)!;
-  const tp = row.slice(1).reduce((a, b) => a + Number(b), 0), th = tab.baris.slice(1).reduce((a, x) => a + Number(x[hi]), 0);
-  return cocokKunci(s, tp - th);
-});
-
-/** PU-022 Kecukupan data dengan konteks (QC 2: contoh pompa dari tim, bukan dua persamaan polos). */
-const OPSI_KD = [
-  'Pernyataan (1) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (2) SAJA tidak cukup.',
-  'Pernyataan (2) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (1) SAJA tidak cukup.',
-  'DUA pernyataan BERSAMA-SAMA cukup untuk menjawab pertanyaan, tetapi SATU pernyataan SAJA tidak cukup.',
-  'Pernyataan (1) SAJA cukup dan pernyataan (2) SAJA juga cukup untuk menjawab pertanyaan.',
-  'Pernyataan (1) dan pernyataan (2) tidak cukup untuk menjawab pertanyaan.',
-];
-type Kasus = { konteks: string; tanya: string; info: [string, string]; kunci: number; alasan: string[] };
-const RINGKAS_KD = ['pernyataan (1) saja sudah cukup, sedangkan (2) saja tidak', 'pernyataan (2) saja sudah cukup, sedangkan (1) saja tidak', 'kedua pernyataan baru cukup bila digabung', 'masing-masing pernyataan sudah cukup sendiri', 'gabungan kedua pernyataan pun tidak cukup'];
-/** Kategori jawaban dari kecukupan masing-masing dan bersama. */
-const kategoriKD = (c1: boolean, c2: boolean, bersama: boolean) => (c1 && c2 ? 3 : c1 ? 0 : c2 ? 1 : bersama ? 2 : 4);
-const sejajar = (u: number[], v: number[]) => u[0] * v[1] === u[1] * v[0];
-function kasusKD(r: Rng): Kasus | null {
-  const jenis = r.pick(['tiket', 'pompa', 'persegi', 'kelas', 'umur'] as const);
-  if (jenis === 'tiket') {
-    const d = r.int(3, 12) * 5000, a = r.int(2, 8) * 5000;
-    const v1 = [r.int(1, 4), r.int(1, 4)], v2 = [r.int(1, 4), r.int(1, 4)];
-    const varian = r.pick(['satu', 'kelipatan1', 'kelipatan2', 'gabung'] as const);
-    if (varian === 'gabung') { v2[0] = v1[0] * 2; v2[1] = v1[1] * 2; }
-    const t = varian === 'kelipatan1' ? [v1[0] * 2, v1[1] * 2] : varian === 'kelipatan2' ? [v2[0] * 3, v2[1] * 3] : varian === 'gabung' ? [1, 0] : [1, 0];
-    if (varian === 'satu' && sejajar(v1, v2)) return null;
-    if ((varian === 'kelipatan1' || varian === 'kelipatan2') && sejajar(v1, v2)) return null;
-    const c1 = sejajar(t, v1), c2 = sejajar(t, v2), bersama = c1 || c2 || !sejajar(v1, v2);
-    const harga = (v: number[]) => `Harga ${v[0]} tiket dewasa dan ${v[1]} tiket anak adalah ${rp(v[0] * d + v[1] * a)}.`;
-    const kunci = kategoriKD(c1, c2, bersama);
-    return { konteks: 'Sebuah wahana bermain menjual tiket dewasa dan tiket anak; harga setiap jenis tiket tetap.', tanya: t[1] === 0 ? 'Berapakah harga satu tiket dewasa?' : `Berapakah harga ${t[0]} tiket dewasa dan ${t[1]} tiket anak?`,
-      info: [harga(v1), harga(v2)], kunci,
-      alasan: [c1 ? 'Pernyataan (1) sebanding dengan yang ditanyakan, jadi cukup sendiri' : 'Pernyataan (1) saja memuat dua harga yang tidak diketahui, jadi tidak cukup', c2 ? 'Pernyataan (2) sebanding dengan yang ditanyakan, jadi cukup sendiri' : 'Pernyataan (2) saja memuat dua harga yang tidak diketahui, jadi tidak cukup', ...(c1 || c2 ? [] : [!sejajar(v1, v2) ? 'Bersama-sama, kedua pernyataan membentuk dua persamaan berbeda sehingga kedua harga dapat ditentukan' : 'Bersama-sama pun kedua pernyataan sebanding (persamaan kedua hanya kelipatan yang pertama), jadi harga satuan tetap tidak dapat ditentukan'])]};
-  }
-  if (jenis === 'pompa') {
-    const T = r.pick([20, 24, 30, 36, 40, 48]), rasio = r.pick(['1,2', '1,5', '0,8', '2']), tB = r.pick([60, 72, 90, 120]);
-    const info = { gabung: `Jika digunakan bersama, kedua pompa dapat mengisi tandon dalam ${T} menit.`, rasio: `Laju aliran pompa A adalah ${rasio} kali laju aliran pompa B.`, waktuB: `Pompa B sendirian dapat mengisi tandon dalam ${tB} menit.` };
-    const pasang = r.pick([['gabung', 'rasio'], ['waktuB', 'rasio'], ['gabung', 'waktuB']] as const);
-    const tanyaCepat = r.next() < 0.5;
-    const tukar = r.next() < 0.5;
-    const [i1, i2] = tukar ? [pasang[1], pasang[0]] : [pasang[0], pasang[1]];
-    const c1 = tanyaCepat && i1 === 'rasio', c2 = tanyaCepat && i2 === 'rasio';
-    const bersama = true;
-    const isi = { gabung: 'hanya memberi waktu kedua pompa bersama', rasio: 'memberi perbandingan laju pompa A terhadap pompa B', waktuB: 'hanya memberi waktu pompa B' };
-    const sendiri = (k: number, jenis: keyof typeof isi) => `Pernyataan (${k}) ${isi[jenis]}, jadi ${tanyaCepat && jenis === 'rasio' ? 'sudah cukup untuk menentukan pompa yang lebih cepat' : 'belum cukup sendiri'}`;
-    return { konteks: 'Pompa A dan pompa B digunakan untuk mengisi tandon yang berukuran sama. Laju aliran setiap pompa selalu tetap.', tanya: tanyaCepat ? 'Apakah pompa A lebih cepat mengisi tandon daripada pompa B?' : 'Berapa menit waktu yang diperlukan pompa A sendirian untuk mengisi tandon?',
-      info: [info[i1], info[i2]], kunci: kategoriKD(c1, c2, bersama),
-      alasan: [sendiri(1, i1), sendiri(2, i2), ...(c1 || c2 ? [] : ['Bersama-sama, kedua pernyataan memberi dua hubungan untuk dua laju yang tidak diketahui, sehingga laju pompa A dapat dihitung' + (tanyaCepat ? ' lalu dibandingkan dengan pompa B' : '')])]};
-  }
-  if (jenis === 'persegi') {
-    const sisi = r.int(4, 12);
-    const kedua = r.pick(['diagonal', 'lebih'] as const);
-    const info2 = kedua === 'diagonal' ? `Panjang diagonal persegi ABCD adalah ${m(`${sisi}\\sqrt{2}`)} cm.` : `Panjang sisi persegi ABCD lebih dari ${sisi - 2} cm.`;
-    const tukar = r.next() < 0.5;
-    const info: [string, string] = tukar ? [info2, `Keliling persegi ABCD adalah ${4 * sisi} cm.`] : [`Keliling persegi ABCD adalah ${4 * sisi} cm.`, info2];
-    const cukup = (x: string) => /Keliling|diagonal/.test(x);
-    const ket = (k: number, x: string) => `Pernyataan (${k}) ${cukup(x) ? `memberi ${/Keliling/.test(x) ? 'keliling' : 'diagonal'} sehingga panjang sisi dan luasnya dapat dihitung` : 'hanya memberi batas bawah panjang sisi, jadi tidak cukup'}`;
-    return { konteks: 'Sebuah lantai berbentuk persegi ABCD akan dilapisi karpet.', tanya: 'Berapakah luas persegi ABCD?', info, kunci: kategoriKD(cukup(info[0]), cukup(info[1]), true),
-      alasan: [ket(1, info[0]), ket(2, info[1])] };
-  }
-  if (jenis === 'kelas') {
-    const n = r.int(28, 36), M = r.int(70, 82), f = r.int(10, n - 10), F = r.int(70, 85);
-    const tanyaL = r.next() < 0.6;
-    const tukar = r.next() < 0.5;
-    const i1 = `Rata-rata nilai ulangan seluruh ${n} siswa adalah ${M}.`, i2 = `Terdapat ${f} siswa perempuan dengan rata-rata nilai ${F}.`;
-    const info: [string, string] = tukar ? [i2, i1] : [i1, i2];
-    const c = (x: string) => !tanyaL && /seluruh/.test(x);
-    const ket = (k: number, x: string) => `Pernyataan (${k}) ${/seluruh/.test(x) ? (tanyaL ? 'hanya memberi rata-rata seluruh kelas, jadi tidak cukup' : 'memberi jumlah nilai seluruh siswa = rata-rata × banyak siswa, jadi cukup') : 'hanya memberi data siswa perempuan, jadi tidak cukup'}`;
-    return { konteks: 'Sebuah kelas terdiri atas siswa laki-laki dan siswa perempuan yang semuanya mengikuti ulangan.', tanya: tanyaL ? 'Berapakah rata-rata nilai ulangan siswa laki-laki?' : 'Berapakah jumlah nilai ulangan seluruh siswa?',
-      info, kunci: kategoriKD(c(info[0]), c(info[1]), true), alasan: [ket(1, info[0]), ket(2, info[1]), ...(tanyaL ? [`Bersama-sama: jumlah nilai laki-laki = ${n} × ${M} − ${f} × ${F} dan banyaknya ${n} − ${f} = ${n - f} siswa, jadi rata-ratanya dapat dihitung`] : [])] };
-  }
-  const [x, y, z] = r.shuffle(NAMA).slice(0, 3), d = r.int(2, 9), j = r.int(25, 60);
-  return { konteks: `${x}, ${y}, dan ${z} adalah tiga bersaudara.`, tanya: `Berapakah umur ${x} sekarang?`, info: [`${x} ${d} tahun lebih tua daripada ${y}.`, `Jumlah umur ${y} dan ${z} sekarang adalah ${j} tahun.`], kunci: 4,
-    alasan: [`Pernyataan (1) bergantung pada umur ${y} yang tidak diketahui, jadi tidak cukup`, `Pernyataan (2) tidak menyebut ${x}, jadi tidak cukup`, `Bersama-sama masih ada tiga umur dengan dua persamaan, jadi umur ${x} tetap tidak dapat ditentukan`] };
-}
-const kecukupan = famili('pu-kecukupan', 'PU-022', 2000, (r, seed) => {
-  const k = kasusKD(r);
-  if (!k) return null;
-  return soalPG(r, {
-    barisId: 'PU-022', famili: 'pu-kecukupan', seed, tingkat: 'sedang', urutan: OPSI_KD, kunci: OPSI_KD[k.kunci], pengecoh: OPSI_KD.filter((_, i) => i !== k.kunci).map((t) => ({ teks: t, alasan: RINGKAS_KD[k.kunci] })),
-    stem: [p(`${k.konteks} Pertanyaan: ${k.tanya}`), p(`(1) ${k.info[0]}`), p(`(2) ${k.info[1]}`), p('Putuskan apakah pernyataan (1) dan (2) cukup untuk menjawab pertanyaan tersebut.')],
-    pembahasan: { konsep: 'Uji setiap pernyataan sendiri-sendiri, lalu bersama-sama; nilai akhirnya tidak perlu dihitung, cukup dipastikan dapat ditentukan.', diketahui: [`(1) ${k.info[0]}`, `(2) ${k.info[1]}`], ditanya: k.tanya, langkah: k.alasan.map((x) => x + '.'), caraCepat: 'Uji setiap pernyataan sendiri dulu; gabungkan hanya bila keduanya sendiri-sendiri tidak cukup. Nilai akhirnya tidak perlu dihitung.' },
-  });
-}, (s) => {
-  // Pemeriksa: kecukupan dinilai dari isi pernyataan dengan aturan masing-masing konteks, terpisah dari pembuat.
-  const tanya = (s.stem[0] as { teks: string }).teks;
-  const i1 = (s.stem[1] as { teks: string }).teks.replace('(1) ', ''), i2 = (s.stem[2] as { teks: string }).teks.replace('(2) ', '');
-  let c1 = false, c2 = false, bersama = false;
-  if (/tiket/.test(tanya)) {
-    const v = (x: string) => { const a = /Harga (\d+) tiket dewasa dan (\d+) tiket anak/.exec(x)!; return [Number(a[1]), Number(a[2])]; };
-    const q = /harga (\d+) tiket dewasa dan (\d+) tiket anak/.exec(tanya);
-    const t = q ? [Number(q[1]), Number(q[2])] : [1, 0];
-    const [v1, v2] = [v(i1), v(i2)];
-    c1 = sejajar(t, v1); c2 = sejajar(t, v2); bersama = c1 || c2 || !sejajar(v1, v2);
-  } else if (/pompa/.test(tanya)) {
-    const jenis = (x: string) => (/Laju aliran pompa A adalah/.test(x) ? 'rasio' : /bersama/.test(x) ? 'gabung' : 'waktuB');
-    if (/lebih cepat/.test(tanya)) { c1 = jenis(i1) === 'rasio'; c2 = jenis(i2) === 'rasio'; bersama = true; } else { bersama = jenis(i1) !== jenis(i2); }
-  } else if (/luas persegi/.test(tanya)) {
-    c1 = /Keliling|diagonal/.test(i1); c2 = /Keliling|diagonal/.test(i2); bersama = c1 || c2;
-  } else if (/siswa/.test(tanya)) {
-    if (/jumlah nilai/.test(tanya)) { c1 = /seluruh/.test(i1); c2 = /seluruh/.test(i2); }
-    bersama = true;
-  }
-  const harus = kategoriKD(c1, c2, bersama);
-  return s.kunci === harus ? null : `kunci ${s.kunci} ≠ ${harus}`;
-});
-
-/** PU-023 Pola barisan. */
-function pola(r: Rng): { suku: number[]; berikut: number; aturan: string } {
-  const jenis = r.pick(['aritmetika', 'geometri', 'selisih-naik', 'loncat', 'fibonacci'] as const);
-  const a = r.int(1, 12);
-  if (jenis === 'aritmetika') { const b = r.int(3, 11); const s = Array.from({ length: 6 }, (_, i) => a + i * b); return { suku: s.slice(0, 5), berikut: s[5], aturan: `bertambah ${b}` }; }
-  if (jenis === 'geometri') { const q = r.pick([2, 3]); const s = Array.from({ length: 6 }, (_, i) => a * q ** i); return { suku: s.slice(0, 5), berikut: s[5], aturan: `dikali ${q}` }; }
-  if (jenis === 'selisih-naik') { const d = r.int(1, 4), k = r.int(1, 3); const s = [a]; for (let i = 1; i < 6; i++) s.push(s[i - 1] + d + (i - 1) * k); return { suku: s.slice(0, 5), berikut: s[5], aturan: `selisihnya ${d}, ${d + k}, ${d + 2 * k}, … (naik ${k})` }; }
-  if (jenis === 'loncat') { const b1 = r.int(2, 6), b2 = r.int(2, 6), c = r.int(10, 30); const s = Array.from({ length: 7 }, (_, i) => (i % 2 === 0 ? a + (i / 2) * b1 : c + ((i - 1) / 2) * b2)); return { suku: s.slice(0, 6), berikut: s[6], aturan: `dua barisan berselang-seling: suku ganjil bertambah ${b1}, suku genap bertambah ${b2}` }; }
-  const b = r.int(1, 6); const s = [a, b]; for (let i = 2; i < 7; i++) s.push(s[i - 1] + s[i - 2]); return { suku: s.slice(0, 6), berikut: s[6], aturan: 'setiap suku adalah jumlah dua suku sebelumnya' };
-}
-const barisanPola = famili('pu-pola', 'PU-023', 5000, (r, seed) => {
-  const { suku, berikut, aturan } = pola(r);
-  const beda = suku[suku.length - 1] - suku[suku.length - 2];
-  return soalAngka(r, {
-    barisId: 'PU-023', famili: 'pu-pola', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.3), kunci: berikut,
-    stem: [p(`Seorang peneliti mencatat hasil pengamatan berkala yang membentuk pola tertentu, yaitu ${suku.join(', ')}. Jika pola itu berlanjut, nilai pada pengamatan berikutnya adalah ....`)],
-    salah: [{ n: suku[suku.length - 1] + beda, alasan: 'selisih terakhir dianggap tetap' }, { n: berikut + 1, alasan: 'pola dibaca keliru' }, { n: suku[suku.length - 1] * 2, alasan: 'suku terakhir dianggap dikali 2' }, { n: berikut - 2, alasan: 'perhitungan pola meleset' }],
-    pembahasan: { konsep: 'Cari pola dari selisih, perbandingan, atau susunan berselang-seling.', diketahui: [`Data pengamatan: ${suku.join(', ')}.`], ditanya: 'nilai pengamatan berikutnya.', langkah: [`Selisih berurutan: ${suku.slice(1).map((v, i) => v - suku[i]).join(', ')}.`, `Pola: ${aturan}.`, `Suku berikutnya = ${berikut}.`], caraCepat: 'Tulis selisih antarsuku; bila tidak tetap, periksa selisih tingkat dua, perbandingan, atau pola berselang-seling.' },
-  });
-}, (s) => {
-  const t = teksStem(s); const x = angkaDari(t);
-  // Uji beberapa hipotesis pola; yang cocok dengan semua suku dipakai untuk menghitung suku berikutnya.
-  const n = x.length, d = x.slice(1).map((v, i) => v - x[i]), dd = d.slice(1).map((v, i) => v - d[i]);
-  const cand: number[] = [];
-  if (d.every((v) => v === d[0])) cand.push(x[n - 1] + d[0]);
-  if (x.every((v) => v !== 0) && x.slice(1).every((v, i) => v / x[i] === x[1] / x[0])) cand.push(x[n - 1] * (x[1] / x[0]));
-  if (dd.length && dd.every((v) => v === dd[0]) && dd[0] !== 0) cand.push(x[n - 1] + d[d.length - 1] + dd[0]);
-  if (n >= 6) { const g = x.filter((_, i) => i % 2 === 0), j = x.filter((_, i) => i % 2 === 1); const dg = g.slice(1).map((v, i) => v - g[i]), dj = j.slice(1).map((v, i) => v - j[i]); if (dg.every((v) => v === dg[0]) && dj.every((v) => v === dj[0])) cand.push(n % 2 === 0 ? g[g.length - 1] + dg[0] : j[j.length - 1] + dj[0]); }
-  if (x.slice(2).every((v, i) => v === x[i] + x[i + 1])) cand.push(x[n - 1] + x[n - 2]);
-  return cand.some((c) => cocokKunci(s, c) === null) ? null : `kunci ${s.kunci} tidak cocok dengan pola mana pun (${cand.join('/')})`;
-});
-
-/* ============================== PU logika ============================== */
 
 /** Klausa dengan bentuk positif dan negatif yang wajar. */
 const KLAUSA: [string, string][] = [
@@ -552,124 +293,531 @@ const silogisme = famili('pu-silogisme', 'PU-009', 300, (r, seed) => {
 
 /* ============================== PU analitik ============================== */
 
-/** PU-007 Urutan dan posisi; diperiksa dengan mencoba semua susunan. */
-type Petunjuk = { teks: string; uji: (pos: Record<string, number>) => boolean };
-function petunjukDari(t: string, n: number): Petunjuk['uji'] | null {
-  let mm = /^(\w+) duduk di kursi nomor (\d)\.$/.exec(t); if (mm) { const [x, k] = [mm[1], Number(mm[2])]; return (q) => q[x] === k; }
-  mm = /^(\w+) duduk tepat di sebelah kiri (\w+)\.$/.exec(t); if (mm) { const [x, y] = [mm[1], mm[2]]; return (q) => q[x] + 1 === q[y]; }
-  mm = /^(\w+) dan (\w+) duduk bersebelahan\.$/.exec(t); if (mm) { const [x, y] = [mm[1], mm[2]]; return (q) => Math.abs(q[x] - q[y]) === 1; }
-  mm = /^(\w+) tidak duduk di kursi paling pinggir\.$/.exec(t); if (mm) { const x = mm[1]; return (q) => q[x] !== 1 && q[x] !== n; }
-  mm = /^(\w+) duduk di sebelah kanan (\w+) \(tidak harus bersebelahan\)\.$/.exec(t); if (mm) { const [x, y] = [mm[1], mm[2]]; return (q) => q[x] > q[y]; }
-  mm = /^Ada tepat (\d) orang di antara (\w+) dan (\w+)\.$/.exec(t); if (mm) { const [d, x, y] = [Number(mm[1]), mm[2], mm[3]]; return (q) => Math.abs(q[x] - q[y]) === d + 1; }
-  mm = /^(\w+) duduk di kursi bernomor (genap|ganjil)\.$/.exec(t); if (mm) { const [x, g] = [mm[1], mm[2]]; return (q) => (q[x] % 2 === 0) === (g === 'genap'); }
-  return null;
-}
-function semuaSusunan(nama: string[]): Record<string, number>[] {
-  const hasil: Record<string, number>[] = [];
+/** Bilangan kecil dalam kata (kalimat soal tidak memuat angka selain yang dibaca pemeriksa). */
+const BILANGAN = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam'];
+const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const gg = (genap: boolean) => (genap ? 'genap' : 'ganjil');
+
+/**
+ * Kerangka cerita PU-007: n orang menempati posisi bernomor 1..n yang berjajar. Makna setiap jenis petunjuk terhadap nomor
+ * posisi sama di semua kerangka: `sebelum` x tepat satu posisi sebelum y; `samping` bersebelahan; `sesudah` nomor x lebih
+ * besar (tidak harus bersebelahan); `antara` tepat d posisi di antara keduanya; `tengah` bukan posisi pertama atau
+ * terakhir; `paritas` nomor posisi genap/ganjil. Pemeriksa memecah paragraf per kalimat (titik lalu huruf kapital), jadi
+ * setiap petunjuk diawali huruf kapital dan tidak memuat titik di tengah. `deret`: arah penomoran untuk pembahasan.
+ */
+type CeritaPosisi = Kerangka & {
+  pembuka: (n: number, daftar: string) => string;
+  sebelum: (x: string, y: string) => string; samping: (x: string, y: string) => string; sesudah: (x: string, y: string) => string;
+  antara: (d: number, x: string, y: string) => string; tengah: (x: string, n: number) => string; paritas: (x: string, genap: boolean, n: number) => string;
+  tanya: (k: number) => string; tolak: (x: string, k: number) => string; jawab: (x: string, k: number) => string;
+  konsep: string; caraCepat: string; jebakan: string; deret?: (n: number) => string;
+};
+const CERITA_POSISI: CeritaPosisi[] = [
+  {
+    id: 'asli', pembuka: (n, d) => `${n} orang, yaitu ${d}, duduk berjajar pada kursi bernomor 1 sampai ${n} dari kiri ke kanan.`,
+    sebelum: (x, y) => `${x} duduk tepat di sebelah kiri ${y}.`, samping: (x, y) => `${x} dan ${y} duduk bersebelahan.`,
+    sesudah: (x, y) => `${x} duduk di sebelah kanan ${y} (tidak harus bersebelahan).`, antara: (d, x, y) => `Ada tepat ${d} orang di antara ${x} dan ${y}.`,
+    tengah: (x) => `${x} tidak duduk di kursi paling pinggir.`, paritas: (x, g) => `${x} duduk di kursi bernomor ${gg(g)}.`,
+    tanya: (k) => `Orang yang duduk di kursi nomor ${k} adalah ....`, tolak: (x, k) => `${x} tidak mungkin di kursi nomor ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menempatkan ${x} di kursi nomor ${k}.`,
+    konsep: 'Mulai dari petunjuk yang paling mengikat (posisi pasti, jarak tetap), lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Tetapkan dulu posisi yang pasti (nomor kursi, jarak tetap), lalu isi sisanya dengan petunjuk bersebelahan.',
+    jebakan: 'Bedakan "tepat di sebelah kiri" dengan "di sebelah kanan (tidak harus bersebelahan)".',
+  },
+  {
+    id: 'antrean', pembuka: (n, d) => `Di depan loket pembayaran, ${BILANGAN[n]} orang, yaitu ${d}, mengantre dan memegang nomor antrean 1 sampai ${n} sesuai urutan berdirinya; nomor 1 paling depan.`,
+    sebelum: (x, y) => `${x} berdiri tepat di depan ${y}.`, samping: (x, y) => `${x} dan ${y} berdiri berurutan tanpa diselingi orang lain.`,
+    sesudah: (x, y) => `${x} berdiri di belakang ${y} (tidak harus tepat di belakangnya).`, antara: (d, x, y) => `Ada tepat ${d} orang yang mengantre di antara ${x} dan ${y}.`,
+    tengah: (x) => `${x} tidak berada paling depan ataupun paling belakang.`, paritas: (x, g) => `${x} memegang nomor antrean ${gg(g)}.`,
+    tanya: (k) => `Orang yang memegang nomor antrean ${k} adalah ....`, tolak: (x, k) => `${x} tidak mungkin memegang nomor antrean ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk memberi ${x} nomor antrean ${k}.`,
+    konsep: 'Nomor antrean naik dari depan ke belakang, jadi "di depan" berarti nomor lebih kecil. Mulai dari petunjuk yang paling mengikat (berurutan, jarak tetap), lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Gambar kotak antrean dari depan ke belakang; isi dulu pasangan yang berurutan dan yang berjarak tetap, lalu cocokkan dengan petunjuk genap-ganjil.',
+    jebakan: 'Bedakan "tepat di depan" (berurutan) dengan "di belakang (tidak harus tepat di belakangnya)".', deret: () => 'dari nomor antrean 1 (paling depan)',
+  },
+  {
+    id: 'lantai', pembuka: (n, d) => `Sebuah gedung perkantoran berlantai ${BILANGAN[n]} disewa oleh ${d}; setiap orang menempati satu lantai, dan lantai 1 adalah lantai paling bawah.`,
+    sebelum: (x, y) => `Kantor ${x} tepat satu lantai di bawah kantor ${y}.`, samping: (x, y) => `Kantor ${x} dan kantor ${y} berada di dua lantai yang berurutan.`,
+    sesudah: (x, y) => `Kantor ${x} lebih tinggi daripada kantor ${y} (tidak harus berurutan).`, antara: (d, x, y) => `Ada tepat ${d} lantai di antara kantor ${x} dan kantor ${y}.`,
+    tengah: (x) => `Kantor ${x} tidak berada di lantai paling bawah ataupun paling atas.`, paritas: (x, g) => `Kantor ${x} berada di lantai bernomor ${gg(g)}.`,
+    tanya: (k) => `Penyewa lantai ${k} adalah ....`, tolak: (x, k) => `kantor ${x} tidak mungkin berada di lantai ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menempatkan kantor ${x} di lantai ${k}.`,
+    konsep: 'Nomor lantai naik dari bawah ke atas, jadi "di bawah" berarti nomor lantai lebih kecil. Mulai dari petunjuk yang paling mengikat (lantai berurutan, jarak tetap), lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Gambar tumpukan lantai dari bawah; tempatkan dulu pasangan yang tepat bersusun dan yang berjarak tetap, lalu cek petunjuk lantai genap-ganjil.',
+    jebakan: 'Bedakan "tepat satu lantai di bawah" dengan "lebih tinggi (tidak harus berurutan)".', deret: () => 'dari lantai 1 ke atas',
+  },
+  {
+    id: 'parkir', pembuka: (n, d) => `Di halaman balai warga, motor milik ${d} diparkir pada ${BILANGAN[n]} petak berderet yang bernomor 1 sampai ${n} mulai dari gerbang, satu motor di setiap petak.`,
+    sebelum: (x, y) => `Motor ${x} tepat satu petak lebih dekat ke gerbang daripada motor ${y}.`, samping: (x, y) => `Motor ${x} dan motor ${y} bersebelahan.`,
+    sesudah: (x, y) => `Motor ${x} lebih jauh dari gerbang daripada motor ${y} (tidak harus bersebelahan).`, antara: (d, x, y) => `Ada tepat ${d} petak di antara motor ${x} dan motor ${y}.`,
+    tengah: (x) => `Motor ${x} tidak berada di petak pertama ataupun terakhir.`, paritas: (x, g) => `Motor ${x} berada di petak bernomor ${gg(g)}.`,
+    tanya: (k) => `Pemilik motor di petak nomor ${k} adalah ....`, tolak: (x, k) => `motor ${x} tidak mungkin berada di petak nomor ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menempatkan motor ${x} di petak nomor ${k}.`,
+    konsep: 'Nomor petak naik menjauhi gerbang, jadi "lebih dekat ke gerbang" berarti nomor petak lebih kecil. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Gambar deretan petak dari gerbang; tempatkan dulu pasangan bersebelahan dan yang berjarak tetap, lalu cek petunjuk nomor genap-ganjil.',
+    jebakan: 'Bedakan "tepat satu petak lebih dekat" (bersebelahan) dengan "lebih jauh (tidak harus bersebelahan)".', deret: () => 'dari petak nomor 1 di dekat gerbang',
+  },
+  {
+    id: 'piket', pembuka: (n, d) => `Jadwal piket kelas pada hari Senin sampai ${HARI[n - 1]} diisi oleh ${d}; setiap hari hanya satu siswa yang piket, dan setiap siswa piket satu kali.`,
+    sebelum: (x, y) => `${x} piket tepat sehari sebelum ${y}.`, samping: (x, y) => `${x} dan ${y} piket pada dua hari yang berurutan.`,
+    sesudah: (x, y) => `${x} piket lebih akhir daripada ${y} (tidak harus sehari sesudahnya).`, antara: (d, x, y) => `Ada tepat ${d} hari di antara hari piket ${x} dan hari piket ${y}.`,
+    tengah: (x, n) => `${x} tidak piket pada hari Senin ataupun ${HARI[n - 1]}.`,
+    paritas: (x, g, n) => `${x} piket pada hari ${g ? (n === 5 ? 'Selasa atau Kamis' : 'Selasa, Kamis, atau Sabtu') : 'Senin, Rabu, atau Jumat'}.`,
+    tanya: (k) => `Siswa yang piket pada hari ${HARI[k - 1]} adalah ....`, tolak: (x, k) => `${x} tidak mungkin piket pada hari ${HARI[k - 1]} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua jadwal yang memenuhi petunjuk menempatkan ${x} pada hari ${HARI[k - 1]}.`,
+    konsep: 'Beri nomor Senin = 1, Selasa = 2, dan seterusnya; "sebelum" berarti nomor hari lebih kecil. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Tulis deretan hari dari Senin; tempatkan dulu pasangan yang berurutan dan yang berjarak tetap, lalu cocokkan dengan petunjuk yang menyebut nama hari.',
+    jebakan: 'Bedakan "tepat sehari sebelum" dengan "lebih akhir (tidak harus sehari sesudahnya)".', deret: (n) => `dari Senin sampai ${HARI[n - 1]}`,
+  },
+  {
+    id: 'pidato', pembuka: (n, d) => `Dalam final lomba pidato antarkelas, ${BILANGAN[n]} finalis, yaitu ${d}, tampil satu per satu menurut nomor undian 1 sampai ${n}.`,
+    sebelum: (x, y) => `${x} tampil tepat sebelum ${y}.`, samping: (x, y) => `${x} dan ${y} tampil berturut-turut.`,
+    sesudah: (x, y) => `${x} tampil setelah ${y} (tidak harus tepat setelahnya).`, antara: (d, x, y) => `Ada tepat ${d} finalis yang tampil di antara ${x} dan ${y}.`,
+    tengah: (x) => `${x} tidak tampil pertama ataupun terakhir.`, paritas: (x, g) => `${x} mendapat nomor undian ${gg(g)}.`,
+    tanya: (k) => `Finalis dengan nomor undian ${k} adalah ....`, tolak: (x, k) => `${x} tidak mungkin mendapat nomor undian ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua urutan tampil yang memenuhi petunjuk memberi ${x} nomor undian ${k}.`,
+    konsep: 'Nomor undian sama dengan urutan tampil, jadi "sebelum" berarti nomor undian lebih kecil. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Tulis slot tampil 1 sampai terakhir; isi dulu pasangan yang tampil berturut-turut dan yang berjarak tetap, lalu cek petunjuk nomor undian genap-ganjil.',
+    jebakan: 'Bedakan "tepat sebelum" dengan "setelah (tidak harus tepat setelahnya)".', deret: () => 'dari nomor undian 1',
+  },
+  {
+    id: 'rumah', pembuka: (n, d) => `Di satu sisi jalan desa berderet ${BILANGAN[n]} rumah bernomor 1 sampai ${n} dari ujung barat ke ujung timur. Rumah-rumah itu milik ${d}, masing-masing satu rumah.`,
+    sebelum: (x, y) => `Rumah ${x} tepat di sebelah barat rumah ${y}.`, samping: (x, y) => `Rumah ${x} dan rumah ${y} bersebelahan.`,
+    sesudah: (x, y) => `Rumah ${x} terletak di sebelah timur rumah ${y} (tidak harus bersebelahan).`, antara: (d, x, y) => `Ada tepat ${d} rumah di antara rumah ${x} dan rumah ${y}.`,
+    tengah: (x) => `Rumah ${x} tidak berada di ujung barat ataupun ujung timur.`, paritas: (x, g) => `Rumah ${x} bernomor ${gg(g)}.`,
+    tanya: (k) => `Pemilik rumah nomor ${k} adalah ....`, tolak: (x, k) => `rumah nomor ${k} tidak mungkin milik ${x} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menjadikan ${x} pemilik rumah nomor ${k}.`,
+    konsep: 'Nomor rumah naik dari barat ke timur, jadi "di sebelah barat" berarti nomor lebih kecil. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Gambar deretan rumah dari barat; tempatkan dulu rumah yang bersebelahan dan yang berjarak tetap, lalu cek petunjuk nomor genap-ganjil.',
+    jebakan: 'Bedakan "tepat di sebelah barat" (bersebelahan) dengan "di sebelah timur (tidak harus bersebelahan)".', deret: () => 'dari rumah nomor 1 di ujung barat',
+  },
+  {
+    id: 'pesan', pembuka: (n, d) => `Dalam permainan pesan berantai, ${BILANGAN[n]} siswa, yaitu ${d}, berbaris satu banjar. Pesan dibisikkan dari siswa terdepan ke siswa di belakangnya, terus sampai siswa terakhir.`,
+    sebelum: (x, y) => `${x} membisikkan pesan langsung kepada ${y}.`, samping: (x, y) => `Salah satu dari ${x} dan ${y} membisikkan pesan langsung kepada yang lain.`,
+    sesudah: (x, y) => `${x} menerima pesan setelah ${y} (tidak harus langsung dari ${y}).`, antara: (d, x, y) => `Pesan melewati tepat ${d} siswa lain di antara ${x} dan ${y}.`,
+    tengah: (x) => `${x} bukan siswa pertama ataupun siswa terakhir.`, paritas: (x, g) => `${x} berada di urutan bernomor ${gg(g)}.`,
+    tanya: (k) => `Siswa di urutan ke-${k} adalah ....`, tolak: (x, k) => `${x} tidak mungkin berada di urutan ke-${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menempatkan ${x} di urutan ke-${k}.`,
+    konsep: 'Pesan berjalan dari urutan pertama ke belakang, jadi "membisikkan langsung kepada" berarti tepat satu urutan di depannya. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Gambar barisan dari pembisik pertama; rangkai dulu pasangan pembisik-penerima langsung dan yang berjarak tetap, lalu cek petunjuk urutan genap-ganjil.',
+    jebakan: 'Bedakan "membisikkan langsung kepada" (berurutan) dengan "menerima setelah (tidak harus langsung)".', deret: () => 'dari siswa terdepan',
+  },
+  {
+    id: 'halte', pembuka: (n, d) => `Sebuah bus kota berhenti di ${BILANGAN[n]} halte yang bernomor 1 sampai ${n} sesuai urutan dilewati. Penumpangnya, yaitu ${d}, turun di halte yang berbeda-beda.`,
+    sebelum: (x, y) => `${x} turun tepat satu halte sebelum ${y}.`, samping: (x, y) => `${x} dan ${y} turun di dua halte yang berurutan.`,
+    sesudah: (x, y) => `${x} turun setelah ${y} (tidak harus di halte berikutnya).`, antara: (d, x, y) => `Ada tepat ${d} halte di antara tempat turun ${x} dan ${y}.`,
+    tengah: (x) => `${x} tidak turun di halte pertama ataupun terakhir.`, paritas: (x, g) => `${x} turun di halte bernomor ${gg(g)}.`,
+    tanya: (k) => `Penumpang yang turun di halte nomor ${k} adalah ....`, tolak: (x, k) => `${x} tidak mungkin turun di halte nomor ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Pada semua susunan yang memenuhi petunjuk, ${x} turun di halte nomor ${k}.`,
+    konsep: 'Nomor halte mengikuti urutan dilewati bus, jadi "sebelum" berarti nomor halte lebih kecil. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Tulis deretan halte dari nomor 1; tempatkan dulu pasangan yang turun di halte berurutan dan yang berjarak tetap, lalu cek petunjuk nomor genap-ganjil.',
+    jebakan: 'Bedakan "tepat satu halte sebelum" dengan "turun setelah (tidak harus di halte berikutnya)".', deret: () => 'dari halte nomor 1',
+  },
+  {
+    id: 'finis', pembuka: (n, d) => `Pada lomba lari lintas alam, ${BILANGAN[n]} pelari, yaitu ${d}, mencapai garis finis satu per satu tanpa ada yang bersamaan, sehingga menempati peringkat 1 sampai ${n}.`,
+    sebelum: (x, y) => `${x} finis tepat di depan ${y}.`, samping: (x, y) => `${x} dan ${y} menempati peringkat yang berurutan.`,
+    sesudah: (x, y) => `${x} finis di belakang ${y} (tidak harus tepat di belakangnya).`, antara: (d, x, y) => `Ada tepat ${d} pelari yang finis di antara ${x} dan ${y}.`,
+    tengah: (x) => `${x} tidak finis paling awal ataupun paling akhir.`, paritas: (x, g) => `${x} menempati peringkat ${gg(g)}.`,
+    tanya: (k) => `Pelari yang menempati peringkat ${k} adalah ....`, tolak: (x, k) => `${x} tidak mungkin menempati peringkat ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua urutan finis yang memenuhi petunjuk menempatkan ${x} di peringkat ${k}.`,
+    konsep: 'Peringkat 1 adalah pelari yang finis paling awal, jadi "finis di depan" berarti peringkat lebih kecil. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Tulis peringkat 1 sampai terakhir; isi dulu pasangan berperingkat berurutan dan yang berjarak tetap, lalu cek petunjuk peringkat genap-ganjil.',
+    jebakan: 'Peringkat yang lebih kecil berarti finis lebih dulu; bedakan "finis tepat di depan" dengan "finis di belakang (tidak harus tepat di belakangnya)".', deret: () => 'dari peringkat 1',
+  },
+  {
+    id: 'saudara', pembuka: (n, d) => `Dalam sebuah keluarga ada ${BILANGAN[n]} bersaudara, yaitu ${d}, yang lahir pada tahun berbeda; anak pertama adalah yang tertua.`,
+    sebelum: (x, y) => `${x} lahir tepat sebelum ${y}.`, samping: (x, y) => `${x} dan ${y} lahir berurutan tanpa diselingi saudara lain.`,
+    sesudah: (x, y) => `${x} lebih muda daripada ${y} (tidak harus lahir berurutan).`, antara: (d, x, y) => `Ada tepat ${d} saudara yang lahir di antara ${x} dan ${y}.`,
+    tengah: (x) => `${x} bukan anak sulung ataupun anak bungsu.`, paritas: (x, g) => `${x} adalah anak dengan nomor urut kelahiran ${gg(g)}.`,
+    tanya: (k) => `Anak ke-${k} dalam keluarga itu adalah ....`, tolak: (x, k) => `${x} tidak mungkin anak ke-${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua urutan kelahiran yang memenuhi petunjuk menjadikan ${x} anak ke-${k}.`,
+    konsep: 'Beri nomor urut kelahiran 1 untuk anak sulung; "lahir sebelum" berarti nomor lebih kecil dan "lebih muda" berarti nomor lebih besar. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Tulis urutan anak dari sulung ke bungsu; tempatkan dulu pasangan yang lahir berurutan dan yang berjarak tetap, lalu cek petunjuk nomor urut genap-ganjil.',
+    jebakan: '"Lebih muda" berarti lahir lebih akhir (nomor urut lebih besar); jangan tertukar dengan "lebih tua".', deret: () => 'dari anak sulung',
+  },
+  {
+    id: 'loker', pembuka: (n, d) => `Di ruang ganti, ${d} masing-masing memakai satu loker dari satu kolom loker bertumpuk ${BILANGAN[n]} tingkat yang bernomor 1 (paling bawah) sampai ${n} (paling atas).`,
+    sebelum: (x, y) => `Loker ${x} tepat di bawah loker ${y}.`, samping: (x, y) => `Loker ${x} dan loker ${y} bertumpuk langsung tanpa loker lain di antaranya.`,
+    sesudah: (x, y) => `Loker ${x} lebih tinggi daripada loker ${y} (tidak harus tepat di atasnya).`, antara: (d, x, y) => `Ada tepat ${d} loker di antara loker ${x} dan loker ${y}.`,
+    tengah: (x) => `Loker ${x} bukan loker paling bawah ataupun paling atas.`, paritas: (x, g) => `Loker ${x} bernomor ${gg(g)}.`,
+    tanya: (k) => `Pemakai loker nomor ${k} adalah ....`, tolak: (x, k) => `loker nomor ${k} tidak mungkin dipakai ${x} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menjadikan ${x} pemakai loker nomor ${k}.`,
+    konsep: 'Nomor loker naik dari bawah ke atas, jadi "di bawah" berarti nomor lebih kecil. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Gambar kolom loker dari bawah; tempatkan dulu pasangan yang bertumpuk langsung dan yang berjarak tetap, lalu cek petunjuk nomor genap-ganjil.',
+    jebakan: 'Bedakan "tepat di bawah" (bertumpuk langsung) dengan "lebih tinggi (tidak harus tepat di atasnya)".', deret: () => 'dari loker nomor 1 di paling bawah',
+  },
+  {
+    id: 'pendaki', pembuka: (n, d) => `Saat melintasi jalur setapak yang hanya muat satu orang, ${BILANGAN[n]} anggota klub pencinta alam, yaitu ${d}, berjalan beriringan dalam satu barisan.`,
+    sebelum: (x, y) => `${y} berjalan tepat di belakang ${x}.`, samping: (x, y) => `${x} dan ${y} berjalan beriringan tanpa diselingi anggota lain.`,
+    sesudah: (x, y) => `${y} berjalan lebih depan daripada ${x} (tidak harus tepat di depannya).`, antara: (d, x, y) => `Ada tepat ${d} anggota yang berjalan di antara ${x} dan ${y}.`,
+    tengah: (x) => `${x} tidak berjalan paling depan ataupun paling belakang.`, paritas: (x, g) => `${x} berjalan di urutan ${gg(g)} dihitung dari depan.`,
+    tanya: (k) => `Anggota yang berjalan di urutan ke-${k} dari depan adalah ....`, tolak: (x, k) => `${x} tidak mungkin berjalan di urutan ke-${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menempatkan ${x} di urutan ke-${k} dari depan.`,
+    konsep: 'Beri nomor urut 1 untuk anggota paling depan; "di belakang" berarti nomor urut lebih besar. Mulai dari petunjuk yang paling mengikat, lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Gambar barisan dari depan; rangkai dulu pasangan yang tepat beriringan dan yang berjarak tetap, lalu cek petunjuk urutan genap-ganjil.',
+    jebakan: 'Perhatikan siapa yang disebut lebih dulu: "Y berjalan tepat di belakang X" berarti X di depan Y. Bedakan pula "tepat di belakang" dengan "lebih depan (tidak harus tepat di depannya)".', deret: () => 'dari anggota paling depan',
+  },
+  {
+    id: 'renang', pembuka: (n, d) => `Pada final lomba renang gaya bebas, ${BILANGAN[n]} perenang, yaitu ${d}, menempati lintasan bernomor 1 sampai ${n}, satu perenang di setiap lintasan.`,
+    sebelum: (x, y) => `Nomor lintasan ${x} tepat satu lebih kecil daripada nomor lintasan ${y}.`, samping: (x, y) => `${x} dan ${y} berenang di lintasan yang bersebelahan.`,
+    sesudah: (x, y) => `Nomor lintasan ${x} lebih besar daripada nomor lintasan ${y}.`, antara: (d, x, y) => `Ada tepat ${d} lintasan di antara lintasan ${x} dan lintasan ${y}.`,
+    tengah: (x) => `${x} tidak berenang di lintasan paling pinggir.`, paritas: (x, g) => `${x} berenang di lintasan bernomor ${gg(g)}.`,
+    tanya: (k) => `Perenang di lintasan ${k} adalah ....`, tolak: (x, k) => `${x} tidak mungkin berenang di lintasan ${k} karena bertentangan dengan petunjuk`,
+    jawab: (x, k) => `Semua susunan yang memenuhi petunjuk menempatkan ${x} di lintasan ${k}.`,
+    konsep: 'Petunjuk membandingkan nomor lintasan secara langsung. Mulai dari petunjuk yang paling mengikat (selisih nomor tetap), lalu uji kemungkinan yang tersisa.',
+    caraCepat: 'Tulis lintasan 1 sampai terakhir; tempatkan dulu pasangan yang nomornya berselisih tetap, lalu cek petunjuk lintasan genap-ganjil dan pinggir.',
+    jebakan: 'Bedakan "tepat satu lebih kecil" (bersebelahan) dengan "lebih besar" yang tidak harus bersebelahan.', deret: () => 'dari lintasan 1',
+  },
+];
+
+/** PU-007 Urutan dan posisi (kerangka cerita CERITA_POSISI); diperiksa dengan mencoba semua susunan. */
+type Susunan = Record<string, number>;
+function semuaSusunan(nama: string[]): Susunan[] {
+  const hasil: Susunan[] = [];
   const jalan = (sisa: string[], urut: string[]) => { if (!sisa.length) { hasil.push(Object.fromEntries(urut.map((x, i) => [x, i + 1]))); return; } sisa.forEach((x, i) => jalan([...sisa.slice(0, i), ...sisa.slice(i + 1)], [...urut, x])); };
   jalan(nama, []);
   return hasil;
 }
-const posisi = famili('pu-posisi', 'PU-007', 5000, (r, seed) => {
+const pecahKalimat = (t: string) => t.split(/(?<=\.)\s+(?=[A-Z])/);
+const posisi = famili('pu-posisi', 'PU-007', 5000, (r, seed, g) => {
   const n = r.pick([5, 6]);
   const nama = r.shuffle(NAMA).slice(0, n);
   const urut = r.shuffle(nama);
   const pos = Object.fromEntries(urut.map((x, i) => [x, i + 1]));
-  const pool: string[] = [];
+  // `pasangan`: petunjuk relasi (sebelah, sebelum/sesudah, jarak tepat) atas dua orang; satu pasangan paling banyak mendapat
+  // satu petunjuk relasi (uji buta: "Eka lebih jauh daripada Wulan" lalu "Wulan tepat satu petak lebih dekat daripada Eka"
+  // membingungkan dan berlebihan).
+  const pool: { teks: string; uji: (q: Susunan) => boolean; pasangan?: string }[] = [];
   for (const x of nama) for (const y of nama) if (x !== y) {
-    if (pos[x] + 1 === pos[y]) pool.push(`${x} duduk tepat di sebelah kiri ${y}.`);
-    if (Math.abs(pos[x] - pos[y]) === 1 && x < y) pool.push(`${x} dan ${y} duduk bersebelahan.`);
-    if (pos[x] > pos[y]) pool.push(`${x} duduk di sebelah kanan ${y} (tidak harus bersebelahan).`);
-    if (Math.abs(pos[x] - pos[y]) > 2 && x < y) pool.push(`Ada tepat ${Math.abs(pos[x] - pos[y]) - 1} orang di antara ${x} dan ${y}.`);
+    const pasangan = [x, y].sort().join('|');
+    if (pos[x] + 1 === pos[y]) pool.push({ teks: g.sebelum(x, y), uji: (q) => q[x] + 1 === q[y], pasangan });
+    if (Math.abs(pos[x] - pos[y]) === 1 && x < y) pool.push({ teks: g.samping(x, y), uji: (q) => Math.abs(q[x] - q[y]) === 1, pasangan });
+    if (pos[x] > pos[y]) pool.push({ teks: g.sesudah(x, y), uji: (q) => q[x] > q[y], pasangan });
+    if (Math.abs(pos[x] - pos[y]) > 2 && x < y) { const d = Math.abs(pos[x] - pos[y]) - 1; pool.push({ teks: g.antara(d, x, y), uji: (q) => Math.abs(q[x] - q[y]) === d + 1, pasangan }); }
   }
-  for (const x of nama) { if (pos[x] !== 1 && pos[x] !== n) pool.push(`${x} tidak duduk di kursi paling pinggir.`); pool.push(`${x} duduk di kursi bernomor ${pos[x] % 2 === 0 ? 'genap' : 'ganjil'}.`); }
+  for (const x of nama) {
+    if (pos[x] !== 1 && pos[x] !== n) pool.push({ teks: g.tengah(x, n), uji: (q) => q[x] !== 1 && q[x] !== n });
+    const genap = pos[x] % 2 === 0;
+    pool.push({ teks: g.paritas(x, genap, n), uji: (q) => (q[x] % 2 === 0) === genap });
+  }
   const kursi = r.int(1, n);
   const target = urut[kursi - 1];
   const petunjuk: string[] = [];
   let calon = semuaSusunan(nama);
+  const pasanganDipakai = new Set<string>();
   for (const t of r.shuffle(pool)) {
     if (petunjuk.length >= 7) break;
-    const f = petunjukDari(t, n)!;
-    const baru = calon.filter(f);
+    if (t.pasangan && pasanganDipakai.has(t.pasangan)) continue;
+    const baru = calon.filter(t.uji);
     if (baru.length === calon.length) continue;
-    petunjuk.push(t); calon = baru;
+    petunjuk.push(t.teks); calon = baru;
+    if (t.pasangan) pasanganDipakai.add(t.pasangan);
     if (new Set(calon.map((c) => Object.keys(c).find((k) => c[k] === kursi))).size === 1) break;
   }
   const yangDiKursi = new Set(calon.map((c) => Object.keys(c).find((k) => c[k] === kursi)));
   if (yangDiKursi.size !== 1 || petunjuk.length < 3) return null;
   const lain = r.shuffle(nama.filter((x) => x !== target)).slice(0, 4);
+  const susunan = g.deret ? [`${calon.length === 1 ? 'Satu-satunya susunan' : 'Salah satu susunan'} yang memenuhi semua petunjuk, ${g.deret(n)}: ${urut.join(' – ')}.`] : [];
   return soalPG(r, {
     barisId: 'PU-007', famili: 'pu-posisi', seed, tingkat: petunjuk.length > 4 ? 'sulit' : 'sedang', kunci: target,
-    pengecoh: lain.map((x) => ({ teks: x, alasan: `${x} tidak mungkin di kursi nomor ${kursi} karena bertentangan dengan petunjuk` })),
-    stem: [p(`${n} orang, yaitu ${nama.slice(0, -1).join(', ')}, dan ${nama[n - 1]}, duduk berjajar pada kursi bernomor 1 sampai ${n} dari kiri ke kanan. ${petunjuk.join(' ')}`), p(`Orang yang duduk di kursi nomor ${kursi} adalah ....`)],
-    pembahasan: { konsep: 'Mulai dari petunjuk yang paling mengikat (posisi pasti, jarak tetap), lalu uji kemungkinan yang tersisa.', langkah: [...petunjuk.map((t, i) => `Petunjuk ${i + 1}: ${t}`), `Semua susunan yang memenuhi petunjuk menempatkan ${target} di kursi nomor ${kursi}.`], caraCepat: 'Tetapkan dulu posisi yang pasti (nomor kursi, jarak tetap), lalu isi sisanya dengan petunjuk bersebelahan.', jebakan: 'Bedakan "tepat di sebelah kiri" dengan "di sebelah kanan (tidak harus bersebelahan)".' },
+    pengecoh: lain.map((x) => ({ teks: x, alasan: g.tolak(x, kursi) })),
+    stem: [p(`${g.pembuka(n, `${nama.slice(0, -1).join(', ')}, dan ${nama[n - 1]}`)} ${petunjuk.join(' ')}`), p(g.tanya(kursi))],
+    pembahasan: { konsep: g.konsep, langkah: [...petunjuk.map((t, i) => `Petunjuk ${i + 1}: ${t}`), ...susunan, g.jawab(target, kursi)], caraCepat: g.caraCepat, jebakan: g.jebakan },
   });
 }, (s) => {
-  const teks = s.stem.map((b) => (b as { teks: string }).teks);
-  const n = angkaDari(teks[0])[0];
-  const nama = teks[0].match(/yaitu (.+), duduk/)![1].replace(', dan ', ', ').split(', ');
-  const kalimatPetunjuk = teks[0].split(/(?<=\.)\s+(?=[A-Z])/).slice(1);
-  const petunjuk = kalimatPetunjuk.map((t) => petunjukDari(t, n));
-  if (petunjuk.some((f) => !f)) return 'petunjuk tidak terbaca';
-  const kursi = angkaDari(teks[teks.length - 1])[0];
+  // Kamus kalimat petunjuk → syarat pada nomor posisi, disusun dari semua pasangan nama; kalimat yang tidak ada di kamus ditolak.
+  const g = CERITA_POSISI.find((x) => x.id === (s.asal.cerita ?? 'asli'));
+  if (!g) return `kerangka ${s.asal.cerita} tidak dikenal`;
+  const teks = s.stem.map((b) => (b.t === 'p' ? b.teks : ''));
+  const nama = NAMA.filter((x) => new RegExp(`\\b${x}\\b`).test(teks[0]));
+  const n = nama.length;
+  const makna = new Map<string, (q: Susunan) => boolean>();
+  for (const x of nama) {
+    makna.set(g.tengah(x, n), (q) => q[x] !== 1 && q[x] !== n);
+    for (const genap of [true, false]) makna.set(g.paritas(x, genap, n), (q) => (q[x] % 2 === 0) === genap);
+    for (const y of nama) if (y !== x) {
+      makna.set(g.sebelum(x, y), (q) => q[x] + 1 === q[y]);
+      makna.set(g.samping(x, y), (q) => Math.abs(q[x] - q[y]) === 1);
+      makna.set(g.sesudah(x, y), (q) => q[x] > q[y]);
+      for (let d = 1; d <= n - 2; d++) makna.set(g.antara(d, x, y), (q) => Math.abs(q[x] - q[y]) === d + 1);
+    }
+  }
+  const petunjuk = pecahKalimat(teks[0]).slice(pecahKalimat(g.pembuka(n, nama.join(', '))).length).map((t) => makna.get(t));
+  if (!petunjuk.length || petunjuk.some((f) => !f)) return 'petunjuk tidak terbaca';
+  const kursi = nama.map((_, i) => i + 1).find((k) => g.tanya(k) === teks[teks.length - 1]);
+  if (!kursi) return 'pertanyaan tidak terbaca';
   const calon = semuaSusunan(nama).filter((q) => petunjuk.every((f) => f!(q)));
   const di = new Set(calon.map((q) => nama.find((x) => q[x] === kursi)));
   if (di.size !== 1) return `jawaban tidak tunggal (${[...di].join(', ')})`;
   return s.opsi![s.kunci as number] === [...di][0] ? null : `kunci ${s.opsi![s.kunci as number]} ≠ ${[...di][0]}`;
-});
+}, { cerita: CERITA_POSISI });
 
-/** PU-008 Bahasa buatan; diperiksa dengan menyimpulkan kamus dari contoh kalimat. */
+/* ------------------------------ PU-008 Bahasa buatan ------------------------------ */
+
 const SUKU = ['ka', 'lo', 'mi', 'ne', 'ru', 'ta', 'po', 'si', 'du', 'be', 'ga', 'fi', 'ho', 'ju', 'wa', 'ze'];
 const SUBJ = ['Ibu', 'Ayah', 'Kakak', 'Adik', 'Paman'];
 const VERB = ['membuat', 'memakan', 'membeli', 'mencuci', 'membawa'];
 const OBJ = ['kue', 'roti', 'baju', 'apel', 'piring'];
-const bahasa = famili('pu-bahasa', 'PU-008', 3000, (r, seed) => {
+type Peran = 'S' | 'V' | 'O';
+/**
+ * Penanda bahasa buatan PU-008. `m1` melekat pada kata kegiatan dan berpadanan dengan kata Indonesia `kata` (telah, sudah,
+ * akan, sedang, tidak, belum, atau "apakah" untuk kalimat tanya); `m2` menandai jamak pada `sasaran` (benda: kata benda
+ * Indonesia diulang; pelaku: "para"). Bentuknya awalan atau akhiran (`hubung`: dengan tanda hubung), pengulangan akar
+ * (`ulang`), atau partikel tersendiri di `letak` (m1: awal/akhir kalimat atau sebelum/sesudah kata kegiatan; m2: sebelum/
+ * sesudah kata sasaran). Satu kerangka memakai paling banyak satu partikel.
+ */
+type Tanda = { bentuk: 'awalan' | 'akhiran' | 'ulang' | 'partikel'; hubung?: boolean; letak?: 'awal' | 'akhir' | 'sebelum' | 'sesudah'; pilihan: readonly string[] };
+type Kaidah = { urut: Peran[]; m1: Tanda & { kata: string }; m2: Tanda & { sasaran: 'S' | 'O' } };
+type CeritaBahasa = Kerangka & Kaidah & {
+  pembuka: (nama: string) => string; tanya: (kalimat: string) => string; bahasa: readonly string[];
+  s: readonly string[]; v: readonly string[]; o: readonly string[];
+};
+const BAHASA_PU = ['Arunesi', 'Belandu', 'Corima', 'Davesa', 'Elori', 'Fanuka', 'Gemira', 'Horisa', 'Ilvani', 'Jorupa', 'Kesandi', 'Lumora', 'Mirava', 'Norelu', 'Ovana', 'Pelisa'];
+/** Delapan kaidah untuk kerangka selain 'asli': urutan kata, penanda kegiatan, dan penanda jamak saling berbeda. */
+const KAIDAH: Record<string, Kaidah> = {
+  akanAkhiran: { urut: ['S', 'O', 'V'], m1: { kata: 'akan', bentuk: 'akhiran', pilihan: ['ra', 'lu', 'me'] }, m2: { sasaran: 'O', bentuk: 'awalan', hubung: true, pilihan: ['ki', 'nu', 'te'] } },
+  tidakPartikel: { urut: ['V', 'S', 'O'], m1: { kata: 'tidak', bentuk: 'partikel', letak: 'sebelum', pilihan: ['no', 'zi', 'ma'] }, m2: { sasaran: 'O', bentuk: 'ulang', pilihan: [''] } },
+  sedangPara: { urut: ['S', 'V', 'O'], m1: { kata: 'sedang', bentuk: 'partikel', letak: 'sesudah', pilihan: ['de', 'ha', 'yo'] }, m2: { sasaran: 'S', bentuk: 'awalan', pilihan: ['wo', 'ri', 'gi'] } },
+  sudahAwalan: { urut: ['O', 'S', 'V'], m1: { kata: 'sudah', bentuk: 'awalan', pilihan: ['ti', 'zu', 're'] }, m2: { sasaran: 'O', bentuk: 'partikel', letak: 'sebelum', pilihan: ['na', 'mo', 'vu'] } },
+  belumAkhir: { urut: ['V', 'O', 'S'], m1: { kata: 'belum', bentuk: 'partikel', letak: 'akhir', pilihan: ['sa', 'zo', 'tu'] }, m2: { sasaran: 'S', bentuk: 'akhiran', hubung: true, pilihan: ['li', 'pe', 'bo'] } },
+  tidakAkhiran: { urut: ['O', 'V', 'S'], m1: { kata: 'tidak', bentuk: 'akhiran', pilihan: ['ja', 'go', 'vo'] }, m2: { sasaran: 'O', bentuk: 'awalan', pilihan: ['pa', 'ko', 'yu'] } },
+  tanyaAkhir: { urut: ['S', 'V', 'O'], m1: { kata: 'apakah', bentuk: 'partikel', letak: 'akhir', pilihan: ['ro', 'fo', 'le'] }, m2: { sasaran: 'O', bentuk: 'akhiran', hubung: true, pilihan: ['se', 'la', 'da'] } },
+  akanAwal: { urut: ['S', 'O', 'V'], m1: { kata: 'akan', bentuk: 'partikel', letak: 'awal', pilihan: ['ba', 'go', 'wi'] }, m2: { sasaran: 'S', bentuk: 'ulang', pilihan: [''] } },
+};
+const cb = (id: string, kaidah: Kaidah, pembuka: CeritaBahasa['pembuka'], tanya: CeritaBahasa['tanya'], s: string[], v: string[], o: string[]): CeritaBahasa => ({ id, ...kaidah, pembuka, tanya, bahasa: BAHASA_PU, s, v, o });
+const T = {
+  arti: (x: string) => `Arti kalimat "${x}" adalah ....`,
+  tepat: (x: string) => `Terjemahan yang tepat untuk "${x}" adalah ....`,
+  indo: (x: string) => `Kalimat "${x}" dalam bahasa Indonesia berarti ....`,
+  kaidah: (x: string) => `Berdasarkan kaidah tersebut, kalimat "${x}" berarti ....`,
+  jadi: (x: string) => `Jika diterjemahkan ke dalam bahasa Indonesia, kalimat "${x}" menjadi ....`,
+};
+/**
+ * Kerangka cerita PU-008: ranah kosakata, kalimat pembuka, dan kaidah (urutan kata serta penanda). Setiap gabungan pelaku,
+ * kegiatan, dan benda di satu kerangka harus wajar karena contoh memasangkannya secara silang. Kata harus satu kata (tanpa
+ * spasi) dan kata benda dapat diulang sebagai jamak; pelaku pada kaidah jamak-pelaku dapat didahului "para".
+ */
+const CERITA_BAHASA: CeritaBahasa[] = [
+  {
+    id: 'asli', urut: ['O', 'V', 'S'], m1: { kata: 'telah', bentuk: 'awalan', pilihan: ['ne', 'ma', 'to'] }, m2: { sasaran: 'O', bentuk: 'akhiran', hubung: true, pilihan: ['ki', 'ra', 'su'] },
+    bahasa: ['Lemuri', 'Talossa', 'Kavira', 'Nesumi'], s: SUBJ, v: VERB, o: OBJ,
+    pembuka: (nama) => `Dalam bahasa ${nama} berlaku kaidah tata bahasa yang tetap. Diketahui terjemahan kalimat-kalimat berikut:`,
+    tanya: (x) => `Terjemahan yang tepat untuk kalimat "${x}" adalah ....`,
+  },
+  cb('pasar', KAIDAH.akanAkhiran, (b) => `Di sebuah pasar terapung dalam cerita rekaan, para pedagang dan pembeli bertransaksi dengan bahasa ${b}. Tata bahasanya tetap; berikut beberapa kalimat beserta artinya:`, T.arti,
+    ['pedagang', 'pembeli', 'kuli'], ['menimbang', 'membungkus', 'mengangkat'], ['semangka', 'nanas', 'labu', 'kelapa']),
+  cb('laboratorium', KAIDAH.akanAkhiran, (b) => `Tim peneliti sebuah laboratorium merancang bahasa sandi ${b} untuk catatan kerja. Setiap kata dan imbuhannya dipakai secara konsisten, seperti pada contoh berikut:`, (x) => `Catatan "${x}" berarti ....`,
+    ['peneliti', 'laboran', 'mahasiswa'], ['mencuci', 'mengeringkan', 'menyusun'], ['tabung', 'gelas', 'botol', 'cawan']),
+  cb('olahraga', KAIDAH.akanAkhiran, (b) => `Klub olahraga di sebuah kota fiksi menulis laporan perlengkapan dalam bahasa ${b}. Kaidah bahasa itu berlaku sama pada setiap kalimat berikut:`, T.tepat,
+    ['pelatih', 'atlet', 'wasit'], ['memeriksa', 'membawa', 'menyimpan'], ['bola', 'raket', 'matras']),
+  cb('kebun', KAIDAH.tidakPartikel, (b) => `Penduduk sebuah lembah dalam dongeng berbicara dengan bahasa ${b} ketika merawat kebun. Perhatikan kalimat-kalimat berikut beserta terjemahannya:`, T.indo,
+    ['pekebun', 'penyuluh', 'pemilik'], ['menyiram', 'memupuk', 'memeriksa'], ['pohon', 'bibit', 'tanaman']),
+  cb('percetakan', KAIDAH.tidakPartikel, (b) => `Dalam sebuah novel, para pekerja percetakan saling berkirim pesan dengan bahasa ${b}. Beberapa pesan itu beserta artinya tertulis sebagai berikut:`, (x) => `Pesan "${x}" berarti ....`,
+    ['operator', 'pegawai', 'pemilik'], ['mencetak', 'melipat', 'mengemas'], ['brosur', 'undangan', 'kalender']),
+  cb('bunga', KAIDAH.tidakPartikel, (b) => `Sebuah gim simulasi toko bunga memakai bahasa rekaan ${b} untuk percakapan para tokohnya. Berikut beberapa kalimat dari gim itu dan artinya:`, T.kaidah,
+    ['penjual', 'perangkai', 'pembeli'], ['merangkai', 'membungkus', 'memilih'], ['mawar', 'anggrek', 'krisan', 'melati']),
+  cb('dapur', KAIDAH.sedangPara, (b) => `Para juru masak di sebuah dapur dalam film animasi bercakap dengan bahasa ${b}. Kaidahnya selalu sama, seperti tampak pada contoh berikut:`, T.jadi,
+    ['koki', 'asisten', 'peserta'], ['memotong', 'mencuci', 'mengupas'], ['kentang', 'wortel', 'bawang', 'mangga']),
+  cb('nelayan', KAIDAH.sedangPara, (b) => `Masyarakat nelayan di sebuah pulau khayalan menuturkan bahasa ${b}. Seorang penulis cerita mencatat beberapa kalimat mereka beserta artinya:`, T.arti,
+    ['nelayan', 'nakhoda', 'awak'], ['menarik', 'memperbaiki', 'menjemur'], ['jaring', 'tali', 'layar', 'pelampung']),
+  cb('musik', KAIDAH.sedangPara, (b) => `Sebuah sanggar musik dalam cerita bergambar memakai bahasa ${b} sebagai bahasa sehari-hari. Susunan kata dan imbuhannya tetap pada kalimat-kalimat berikut:`, T.tepat,
+    ['pemain', 'pelatih', 'siswa'], ['menyetem', 'membersihkan', 'membawa'], ['gitar', 'biola', 'kecapi', 'ukulele']),
+  cb('perpustakaan', KAIDAH.sudahAwalan, (b) => `Pengelola perpustakaan di sebuah negeri dongeng menulis catatan harian dengan bahasa ${b}. Berikut beberapa catatan itu beserta terjemahannya:`, (x) => `Catatan "${x}" berarti ....`,
+    ['guru', 'siswa', 'pustakawan'], ['menyampul', 'membaca', 'mengembalikan'], ['buku', 'majalah', 'kamus', 'novel']),
+  cb('peternakan', KAIDAH.sudahAwalan, (b) => `Para peternak di sebuah dataran tinggi rekaan bertukar kabar dalam bahasa ${b}. Kalimat-kalimat berikut menunjukkan kaidah bahasa itu:`, T.indo,
+    ['peternak', 'gembala', 'pekerja'], ['memandikan', 'menimbang', 'memeriksa'], ['sapi', 'kambing', 'domba', 'kuda']),
+  cb('kantor', KAIDAH.sudahAwalan, (b) => `Sebuah perusahaan fiksi dalam drama radio memakai bahasa ${b} untuk memo internalnya. Beberapa isi memo dan artinya adalah sebagai berikut:`, (x) => `Isi memo "${x}" berarti ....`,
+    ['staf', 'sekretaris', 'manajer'], ['memeriksa', 'menyusun', 'menyimpan'], ['berkas', 'map', 'dokumen', 'arsip']),
+  cb('bengkel', KAIDAH.belumAkhir, (b) => `Di bengkel sebuah kota rekaan, para montir dan pelanggan berbicara dalam bahasa ${b}. Perhatikan kalimat-kalimat yang dicatat berikut:`, T.kaidah,
+    ['montir', 'teknisi', 'pelanggan'], ['memeriksa', 'membersihkan', 'mengganti'], ['busi', 'ban', 'aki', 'rantai']),
+  cb('perkemahan', KAIDAH.belumAkhir, (b) => `Sebuah regu pramuka menciptakan bahasa ${b} untuk permainan jelajah malam. Kaidah bahasa itu terlihat dari pesan-pesan berikut beserta artinya:`, (x) => `Pesan "${x}" berarti ....`,
+    ['pembina', 'pramuka', 'ketua'], ['membawa', 'menggulung', 'membersihkan'], ['tikar', 'terpal', 'tenda']),
+  cb('binatu', KAIDAH.belumAkhir, (b) => `Pemilik usaha binatu dalam sebuah cerpen menulis buku catatan dengan bahasa ${b}. Beberapa kalimat dari buku itu diterjemahkan sebagai berikut:`, T.jadi,
+    ['karyawan', 'pelanggan', 'pemilik'], ['mencuci', 'menjemur', 'melipat'], ['handuk', 'seprai', 'selimut', 'sarung']),
+  cb('pos', KAIDAH.tidakAkhiran, (b) => `Kantor pos di sebuah negeri khayalan memakai bahasa ${b} pada setiap lembar tanda terima. Berikut beberapa kalimat dari tanda terima itu dan artinya:`, T.arti,
+    ['petugas', 'kurir', 'pengirim'], ['menimbang', 'mengantar', 'menerima'], ['paket', 'surat', 'kardus']),
+  cb('mebel', KAIDAH.tidakAkhiran, (b) => `Para perajin mebel dalam sebuah legenda mewariskan bahasa ${b} kepada murid-muridnya. Tata bahasanya tetap, seperti terlihat pada contoh berikut:`, T.tepat,
+    ['tukang', 'perajin', 'mandor'], ['mengamplas', 'mengecat', 'memperbaiki'], ['kursi', 'meja', 'lemari', 'pintu']),
+  cb('danau', KAIDAH.tidakAkhiran, (b) => `Pengelola wisata danau dalam sebuah komik menyapa pengunjung dengan bahasa ${b}. Kalimat-kalimat berikut beserta artinya memperlihatkan kaidah bahasa itu:`, T.indo,
+    ['pemandu', 'wisatawan', 'pengelola'], ['menyewa', 'mendayung', 'membersihkan'], ['perahu', 'kano', 'sampan', 'rakit']),
+  cb('kue', KAIDAH.tanyaAkhir, (b) => `Sebuah toko kue dalam serial animasi memakai bahasa ${b} untuk menulis daftar pesanan. Berikut beberapa kalimat dari daftar itu beserta terjemahannya:`, (x) => `Kalimat "${x}" berarti ....`,
+    ['pemilik', 'karyawan', 'pelanggan'], ['memesan', 'menghias', 'mengemas'], ['bolu', 'donat', 'tart', 'pai']),
+  cb('kolam', KAIDAH.tanyaAkhir, (b) => `Pengelola kolam pemancingan di sebuah desa fiksi berbicara dalam bahasa ${b}. Perhatikan percakapan berikut beserta artinya:`, T.kaidah,
+    ['pemancing', 'penjaga', 'pembeli'], ['menangkap', 'menimbang', 'membersihkan'], ['lele', 'nila', 'gurami', 'patin']),
+  cb('galeri', KAIDAH.tanyaAkhir, (b) => `Panitia pameran seni di sebuah kota khayalan menulis catatan kerjanya dalam bahasa ${b}. Beberapa catatan itu diterjemahkan sebagai berikut:`, (x) => `Catatan "${x}" berarti ....`,
+    ['pelukis', 'kurator', 'panitia'], ['memasang', 'memotret', 'membungkus'], ['lukisan', 'patung', 'poster', 'sketsa']),
+  cb('ladang', KAIDAH.akanAwal, (b) => `Petani di sebuah pulau rekaan menuturkan bahasa ${b} saat bekerja di ladang. Kaidah bahasa itu tampak pada kalimat-kalimat berikut:`, T.arti,
+    ['petani', 'buruh', 'penggarap'], ['memanen', 'mengangkut', 'menjual'], ['jagung', 'singkong', 'ubi']),
+  cb('konveksi', KAIDAH.akanAwal, (b) => `Usaha konveksi dalam sebuah sandiwara memakai bahasa sandi ${b} untuk daftar pekerjaan. Isi daftar itu beserta artinya adalah sebagai berikut:`, T.jadi,
+    ['penjahit', 'desainer', 'pemilik'], ['menjahit', 'menyetrika', 'mengemas'], ['kemeja', 'celana', 'jaket', 'rok']),
+  cb('proyek', KAIDAH.akanAwal, (b) => `Para pekerja proyek dalam sebuah film fiksi ilmiah berkomunikasi dengan bahasa ${b}. Berikut beberapa kalimat yang mereka ucapkan dan artinya:`, T.indo,
+    ['kuli', 'mandor', 'pekerja'], ['mengangkat', 'menyusun', 'memotong'], ['papan', 'balok', 'bambu', 'pipa']),
+];
+
+const PERAN_KATA: Record<Peran, string> = { S: 'pelaku', V: 'kegiatan', O: 'benda' };
+/** Gabungan dua suku SUKU yang merupakan kata Indonesia; tidak dipakai sebagai akar kata buatan. */
+const KATA_UMUM = ['juga', 'kata', 'kami', 'duga', 'duka', 'sita', 'tawa', 'tata', 'kaka', 'mika', 'beta'];
+/** Uraian penanda untuk pembahasan, mis. "awalan ti- pada kata kegiatan" atau "kata no tepat sebelum kata kegiatan". */
+function uraiTanda(t: Tanda, a: string, pada: string, contohUlang: string) {
+  if (t.bentuk === 'ulang') return `pengulangan kata ${pada} (mis. ${contohUlang})`;
+  if (t.bentuk === 'partikel') return `kata ${a} ${t.letak === 'awal' ? 'di awal kalimat' : t.letak === 'akhir' ? 'di akhir kalimat' : `tepat ${t.letak} kata ${pada}`}`;
+  return `${t.bentuk} ${t.bentuk === 'awalan' ? a + '-' : '-' + a} pada kata ${pada}`;
+}
+const pasangImbuhan = (akar: string, t: Tanda, a: string) => (t.bentuk === 'ulang' ? `${akar}-${akar}` : t.bentuk === 'awalan' ? a + (t.hubung ? '-' : '') + akar : akar + (t.hubung ? '-' : '') + a);
+
+/** PU-008 Bahasa buatan (kerangka cerita CERITA_BAHASA); diperiksa dengan menyimpulkan kamus dan kaidah dari contoh. */
+const bahasa = famili('pu-bahasa', 'PU-008', 3000, (r, seed, g) => {
   const kata = () => r.pick(SUKU) + r.pick(SUKU);
-  const pakai = new Set<string>(); const baru = () => { for (;;) { const w = kata(); if (!pakai.has(w)) { pakai.add(w); return w; } } };
-  const [s1, s2] = r.shuffle(SUBJ).slice(0, 2), [v1, v2] = r.shuffle(VERB).slice(0, 2), [o1, o2] = r.shuffle(OBJ).slice(0, 2);
+  // Kerangka selain 'asli' menghindari akar yang kebetulan kata Indonesia (mis. "juga"); 'asli' tetap seperti semula.
+  const pakai = new Set<string>(g.id === 'asli' ? [] : KATA_UMUM); const baru = () => { for (;;) { const w = kata(); if (!pakai.has(w)) { pakai.add(w); return w; } } };
+  const [s1, s2] = r.shuffle(g.s).slice(0, 2), [v1, v2] = r.shuffle(g.v).slice(0, 2), [o1, o2] = r.shuffle(g.o).slice(0, 2);
   const kamus: Record<string, string> = { [s1]: baru(), [s2]: baru(), [v1]: baru(), [v2]: baru(), [o1]: baru(), [o2]: baru() };
-  const lampau = r.pick(['ne', 'ma', 'to']), jamak = r.pick(['ki', 'ra', 'su']);
-  const nama = r.pick(['Lemuri', 'Talossa', 'Kavira', 'Nesumi']);
-  const asing = (s: string, v: string, o: string, lalu: boolean, banyak: boolean) => `${kap(kamus[o] + (banyak ? '-' + jamak : ''))} ${(lalu ? lampau : '') + kamus[v]} ${kamus[s]}`;
-  const indo = (s: string, v: string, o: string, lalu: boolean, banyak: boolean) => `${s} ${lalu ? 'telah ' : ''}${v} ${o}${banyak ? '-' + o : ''}.`;
+  const a1 = r.pick(g.m1.pilihan), a2 = r.pick(g.m2.pilihan);
+  const nama = r.pick(g.bahasa);
+  const tanyaQ = g.m1.kata === 'apakah';
+  const asing = (s: string, v: string, o: string, t1: boolean, t2: boolean) => {
+    const slot: Record<Peran, string> = { S: kamus[s], V: kamus[v], O: kamus[o] };
+    if (t1 && g.m1.bentuk !== 'partikel') slot.V = pasangImbuhan(slot.V, g.m1, a1);
+    if (t2 && g.m2.bentuk !== 'partikel') slot[g.m2.sasaran] = pasangImbuhan(slot[g.m2.sasaran], g.m2, a2);
+    const k = g.urut.map((x) => slot[x]);
+    if (t2 && g.m2.bentuk === 'partikel') k.splice(g.urut.indexOf(g.m2.sasaran) + (g.m2.letak === 'sesudah' ? 1 : 0), 0, a2);
+    if (t1 && g.m1.bentuk === 'partikel') {
+      if (g.m1.letak === 'awal') k.unshift(a1); else if (g.m1.letak === 'akhir') k.push(a1); else k.splice(k.indexOf(slot.V) + (g.m1.letak === 'sesudah' ? 1 : 0), 0, a1);
+    }
+    return kap(k.join(' '));
+  };
+  const indo = (s: string, v: string, o: string, t1: boolean, t2: boolean) => {
+    const isi = `${t2 && g.m2.sasaran === 'S' ? 'para ' : ''}${s} ${t1 && !tanyaQ ? g.m1.kata + ' ' : ''}${v} ${o}${t2 && g.m2.sasaran === 'O' ? '-' + o : ''}`;
+    return t1 && tanyaQ ? `Apakah ${isi}?` : `${kap(isi)}.`;
+  };
   const contoh: [string, string, string, boolean, boolean][] = [[s1, v1, o1, false, false], [s2, v1, o2, true, false], [s2, v2, o1, true, true], [s1, v2, o2, false, false]];
   const tanya: [string, string, string, boolean, boolean] = [s1, v1, o2, true, true];
   const kunci = indo(...tanya);
+  const asli = g.id === 'asli';
+  const sasaranKata = PERAN_KATA[g.m2.sasaran];
+  const d1 = uraiTanda(g.m1, a1, 'kegiatan', ''), d2 = uraiTanda(g.m2, a2, sasaranKata, pasangImbuhan(kamus[g.m2.sasaran === 'O' ? o1 : s2], g.m2, a2));
+  const makna1 = tanyaQ ? 'penanda kalimat tanya (apakah)' : g.m1.kata, makna2 = g.m2.sasaran === 'O' ? 'jamak (kata benda diulang)' : 'jamak (para)';
+  const alasan = asli ? Array<string>(5).fill('ada penanda waktu, jamak, pelaku, kegiatan, atau benda yang tidak sesuai kaidah') : [
+    `${d1}, penanda ${tanyaQ ? 'kalimat tanya' : `"${g.m1.kata}"`}, tidak diterjemahkan`, `${kamus[v1]} berarti ${v1}, bukan ${v2}`, `${d2}, penanda jamak, tidak diterjemahkan`,
+    `${kamus[s1]} berarti ${s1}, bukan ${s2}`, `${kamus[o2]} berarti ${o2}, bukan ${o1}`,
+  ];
   const salah = [indo(s1, v1, o2, false, true), indo(s1, v2, o2, true, true), indo(s1, v1, o2, true, false), indo(s2, v1, o2, true, true), indo(s1, v1, o1, true, true)]
-    .filter((x) => x !== kunci).slice(0, 4).map((x) => ({ teks: x, alasan: 'ada penanda waktu, jamak, pelaku, kegiatan, atau benda yang tidak sesuai kaidah' }));
-  return soalPG(r, {
+    .map((x, i) => ({ teks: x, alasan: alasan[i] })).filter((x) => x.teks !== kunci).slice(0, 4);
+  const label1 = tanyaQ ? 'tanya' : ['tidak', 'belum'].includes(g.m1.kata) ? 'ingkar' : 'waktu';
+  const kamusTeks = `${kamus[s1]} = ${s1}, ${kamus[s2]} = ${s2}, ${kamus[v1]} = ${v1}, ${kamus[v2]} = ${v2}, ${kamus[o1]} = ${o1}, ${kamus[o2]} = ${o2}.`;
+  const soal = soalPG(r, {
     barisId: 'PU-008', famili: 'pu-bahasa', seed, tingkat: 'sedang', kunci, pengecoh: salah,
-    stem: [p(`Dalam bahasa ${nama} berlaku kaidah tata bahasa yang tetap. Diketahui terjemahan kalimat-kalimat berikut:`), ...contoh.map((c, i) => p(`(${i + 1}) ${asing(...c)} = ${indo(...c)}`)), p(`Terjemahan yang tepat untuk kalimat "${asing(...tanya)}" adalah ....`)],
-    pembahasan: { konsep: 'Bandingkan kalimat yang berbagi kata untuk menemukan arti setiap kata dan imbuhan.', langkah: [`${kamus[s1]} = ${s1}, ${kamus[s2]} = ${s2}, ${kamus[v1]} = ${v1}, ${kamus[v2]} = ${v2}, ${kamus[o1]} = ${o1}, ${kamus[o2]} = ${o2}.`, `Awalan ${lampau}- = telah; akhiran -${jamak} = jamak (kata diulang).`, `Susunan kalimat: benda – kegiatan – pelaku.`, `Jadi: ${kunci}`], caraCepat: 'Bandingkan dua kalimat yang hanya berbeda satu kata untuk menemukan artinya, lalu cari penanda waktu dan jamak.' },
+    stem: [p(g.pembuka(nama)), ...contoh.map((c, i) => p(`(${i + 1}) ${asing(...c)} = ${indo(...c)}`)), p(g.tanya(asing(...tanya)))],
+    pembahasan: asli
+      ? { konsep: 'Bandingkan kalimat yang berbagi kata untuk menemukan arti setiap kata dan imbuhan.', langkah: [kamusTeks, `Awalan ${a1}- = telah; akhiran -${a2} = jamak (kata diulang).`, `Susunan kalimat: benda – kegiatan – pelaku.`, `Jadi: ${kunci}`], caraCepat: 'Bandingkan dua kalimat yang hanya berbeda satu kata untuk menemukan artinya, lalu cari penanda waktu dan jamak.' }
+      : {
+        konsep: `Bandingkan kalimat yang memuat kata yang sama untuk menemukan arti setiap kata, lalu temukan penanda ${label1} dan penanda jamak beserta letaknya.`,
+        kataKunci: `kata yang berulang, penanda "${tanyaQ ? 'apakah' : g.m1.kata}", penanda jamak, urutan kata`,
+        langkah: [`Arti kata: ${kamusTeks}`, `Penanda: ${d1} = ${makna1}; ${d2} = ${makna2}.`, `Susunan kalimat bahasa ${nama}: ${g.urut.map((x) => PERAN_KATA[x]).join(' – ')}.`, `Jadi: ${kunci}`],
+        caraCepat: `Cari kata yang muncul di dua kalimat untuk menemukan artinya; bagian yang hanya muncul pada kalimat ber-"${tanyaQ ? 'apakah' : g.m1.kata}" atau berbentuk jamak adalah penandanya.`,
+        jebakan: g.m2.sasaran === 'S' ? 'Penanda jamak bahasa ini melekat pada kata pelaku (diterjemahkan "para"), bukan pada kata benda.'
+          : g.urut.join('') === 'SVO' ? 'Urutan kata sama dengan bahasa Indonesia, tetapi letak penandanya tidak; periksa kata mana yang berubah bentuk pada setiap contoh.'
+            : `Urutan kata bahasa ${nama} berbeda dengan bahasa Indonesia; tentukan peran kata dari artinya, bukan dari letaknya.`,
+      },
   });
-}, (s) => {
-  // Simpulkan arti setiap akar kata dari irisan kata Indonesia pada contoh yang memuatnya.
-  const baris = s.stem.slice(1, -1).map((b) => (b as { teks: string }).teks.replace(/^\(\d\) /, ''));
-  const contoh = baris.map((x) => {
-    const [a, i] = x.split(' = ');
-    const indo = i.replace(/\.$/, '').toLowerCase().split(' ');
-    return { asing: a.toLowerCase().split(' ').map((w) => w.split('-')[0]), telah: indo.includes('telah'), isi: indo.filter((w) => w !== 'telah').map((w) => w.split('-')[0]) };
-  });
-  // 1. Awalan lampau: kata pada kalimat "telah" = awalan + kata yang muncul polos pada kalimat lain.
-  const polos = new Set(contoh.filter((c) => !c.telah).flatMap((c) => c.asing));
-  const awalan = new Map<string, number>();
-  for (const c of contoh.filter((x) => x.telah)) for (const w of c.asing) for (const q of polos) if (w !== q && w.endsWith(q)) awalan.set(w.slice(0, w.length - q.length), (awalan.get(w.slice(0, w.length - q.length)) ?? 0) + 1);
-  const lampau = [...awalan.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
-  const akar = (w: string, telah: boolean) => (telah && lampau && w.startsWith(lampau) && polos.has(w.slice(lampau.length)) ? w.slice(lampau.length) : w);
-  // 2. Arti akar = irisan kata Indonesia pada semua contoh yang memuatnya, lalu eliminasi arti yang sudah pasti.
-  const calon = new Map<string, Set<string>>();
-  for (const c of contoh) for (const w of c.asing.map((x) => akar(x, c.telah))) {
-    const lama = calon.get(w);
-    calon.set(w, new Set(lama ? [...lama].filter((x) => c.isi.includes(x)) : c.isi));
+  // Mutu: soal dipakai hanya bila pemecah independen menemukan tepat satu terjemahan.
+  return soal && periksaBahasaPU(soal) === null ? soal : null;
+}, periksaBahasaPU, { cerita: CERITA_BAHASA });
+
+const FUNGSI_BHS = ['telah', 'sudah', 'akan', 'sedang', 'tidak', 'belum', 'apakah'];
+type KalimatIndo = { s: string; v: string; o: string; t1: boolean; t2: boolean; w1?: string; sasaran?: 'S' | 'O' };
+/** Urai kalimat Indonesia contoh: [para] pelaku [penanda] kegiatan benda[-benda]; "Apakah ...?" untuk kalimat tanya. */
+function uraiIndoBhs(x: string): KalimatIndo | null {
+  const w = x.replace(/[.?]$/, '').toLowerCase().split(' ');
+  const para = w.includes('para');
+  const f = w.filter((y) => FUNGSI_BHS.includes(y)), isi = w.filter((y) => y !== 'para' && !FUNGSI_BHS.includes(y));
+  if (isi.length !== 3 || f.length > 1) return null;
+  const ulang = /^(.+)-\1$/.exec(isi[2]);
+  if (para && ulang) return null;
+  return { s: isi[0], v: isi[1], o: ulang ? ulang[1] : isi[2], t1: f.length === 1, t2: para || !!ulang, w1: f[0], sasaran: para ? 'S' : ulang ? 'O' : undefined };
+}
+const URUT_SEMUA: Peran[][] = [['S', 'V', 'O'], ['S', 'O', 'V'], ['V', 'S', 'O'], ['V', 'O', 'S'], ['O', 'S', 'V'], ['O', 'V', 'S']];
+const H1 = ['awalan', 'akhiran', 'p-awal', 'p-akhir', 'p-sebelum', 'p-sesudah'], H2 = ['awalan', 'akhiran', 'ulang', 'p-sebelum', 'p-sesudah'];
+/** Letak setiap kata menurut satu dugaan kaidah: peran S/V/O, P1 (partikel penanda kegiatan), P2 (partikel jamak). */
+function letakKata(urut: Peran[], h1: string, h2: string, sasaran: Peran, t1: boolean, t2: boolean): string[] {
+  const k: string[] = [...urut];
+  if (t2 && h2.startsWith('p-')) k.splice(k.indexOf(sasaran) + (h2 === 'p-sesudah' ? 1 : 0), 0, 'P2');
+  if (t1 && h1.startsWith('p-')) { if (h1 === 'p-awal') k.unshift('P1'); else if (h1 === 'p-akhir') k.push('P1'); else k.splice(k.indexOf('V') + (h1 === 'p-sesudah' ? 1 : 0), 0, 'P1'); }
+  return k;
+}
+/** Selisih bentuk bertanda dan akar: imbuhan (dengan tanda hubung bila ada) atau 'ulang'; null bila tidak cocok. */
+function selisihBentuk(x: string, akar: string, h: string): string | null {
+  if (h === 'ulang') return x === `${akar}-${akar}` ? 'ulang' : null;
+  if (x.length <= akar.length) return null;
+  if (h === 'awalan') return x.endsWith(akar) ? x.slice(0, x.length - akar.length) : null;
+  return x.startsWith(akar) ? x.slice(akar.length) : null;
+}
+/** Satu dugaan kaidah: simpulkan kamus dan penanda dari contoh, lalu terjemahkan kalimat yang ditanyakan (semua cara yang cocok). */
+function pecahkanBhs(contoh: { k: KalimatIndo; t: string[] }[], q: string[], urut: Peran[], h1: string, h2: string, sasaran: Peran) {
+  const akar = new Map<string, string>(), peran = new Map<string, Peran>(), p1 = new Set<string>(), p2 = new Set<string>();
+  const bertanda: { arti: string; x: string; h: string; ke: 1 | 2 }[] = [];
+  for (const { k, t } of contoh) {
+    const lab = letakKata(urut, h1, h2, sasaran, k.t1, k.t2);
+    if (lab.length !== t.length) return [];
+    lab.forEach((L, i) => { if (L === 'P1') p1.add(t[i]); if (L === 'P2') p2.add(t[i]); });
+    for (const L of ['S', 'V', 'O'] as Peran[]) {
+      const arti = L === 'S' ? k.s : L === 'V' ? k.v : k.o, x = t[lab.indexOf(L)];
+      if (peran.has(arti) && peran.get(arti) !== L) return [];
+      peran.set(arti, L);
+      if (L === 'V' && k.t1 && !h1.startsWith('p-')) bertanda.push({ arti, x, h: h1, ke: 1 });
+      else if (L === sasaran && k.t2 && !h2.startsWith('p-')) bertanda.push({ arti, x, h: h2, ke: 2 });
+      else { if (akar.has(arti) && akar.get(arti) !== x) return []; akar.set(arti, x); }
+    }
   }
-  for (let ulang = 0; ulang < 5; ulang++) for (const [w, set] of calon) if (set.size === 1) { const x = [...set][0]; for (const [w2, s2] of calon) if (w2 !== w) s2.delete(x); }
-  const asli = /"(.+)"/.exec((s.stem[s.stem.length - 1] as { teks: string }).teks)![1].toLowerCase().split(' ');
-  const jamak = asli.some((w) => w.includes('-')), telahQ = asli.some((w) => lampau && w.startsWith(lampau) && polos.has(w.slice(lampau.length).split('-')[0]));
-  const arti = asli.map((w) => { const set = calon.get(akar(w.split('-')[0], true)); return set && set.size === 1 ? [...set][0] : null; });
-  if (arti.some((x) => !x)) return 'kamus tidak dapat disimpulkan';
-  const subj = arti.find((x) => SUBJ.map((y) => y.toLowerCase()).includes(x!))!, verb = arti.find((x) => VERB.includes(x!))!, obj = arti.find((x) => OBJ.includes(x!))!;
-  const harus = `${subj[0].toUpperCase() + subj.slice(1)} ${telahQ ? 'telah ' : ''}${verb} ${obj}${jamak ? '-' + obj : ''}.`;
-  return s.opsi![s.kunci as number] === harus ? null : `kunci "${s.opsi![s.kunci as number]}" ≠ "${harus}"`;
-});
+  if (p1.size > 1 || p2.size > 1) return [];
+  const imbuh = { 1: new Set<string>(), 2: new Set<string>() };
+  for (const b of bertanda) { const a = akar.get(b.arti); const i = a === undefined ? null : selisihBentuk(b.x, a, b.h); if (i === null) return []; imbuh[b.ke].add(i); }
+  if (imbuh[1].size > 1 || imbuh[2].size > 1) return [];
+  const semua = [...akar.values()], partikel = [...p1, ...p2];
+  if (new Set(semua).size !== semua.length || new Set(partikel).size !== partikel.length || partikel.some((x) => semua.includes(x))) return [];
+  const pasang = (a: string, h: string, i: string) => (h === 'ulang' ? `${a}-${a}` : h === 'awalan' ? i + a : a + i);
+  const hasil: { s: string; v: string; o: string; t1: boolean; t2: boolean }[] = [];
+  for (const t1 of [false, true]) for (const t2 of [false, true]) {
+    const lab = letakKata(urut, h1, h2, sasaran, t1, t2);
+    if (lab.length !== q.length) continue;
+    if (t1 && (h1.startsWith('p-') ? q[lab.indexOf('P1')] !== [...p1][0] : !imbuh[1].size)) continue;
+    if (t2 && (h2.startsWith('p-') ? q[lab.indexOf('P2')] !== [...p2][0] : !imbuh[2].size)) continue;
+    const arti: Partial<Record<Peran, string>> = {};
+    for (const L of ['S', 'V', 'O'] as Peran[]) {
+      const x = q[lab.indexOf(L)];
+      const tanda = L === 'V' && t1 && !h1.startsWith('p-') ? [h1, [...imbuh[1]][0]] : L === sasaran && t2 && !h2.startsWith('p-') ? [h2, [...imbuh[2]][0]] : null;
+      const cocok = [...akar].filter(([w, a]) => peran.get(w) === L && (tanda ? pasang(a, tanda[0], tanda[1]) : a) === x);
+      if (cocok.length !== 1) break;
+      arti[L] = cocok[0][0];
+    }
+    if (arti.S && arti.V && arti.O) hasil.push({ s: arti.S, v: arti.V, o: arti.O, t1, t2 });
+  }
+  return hasil;
+}
+/**
+ * Pemecah independen PU-008: mencoba setiap kaidah yang mungkin (urutan kata, penanda kegiatan berupa imbuhan atau partikel
+ * di empat letak, penanda jamak berupa imbuhan, pengulangan, atau partikel), membuang yang tidak konsisten dengan contoh,
+ * lalu menerjemahkan kalimat yang ditanyakan. Terjemahan harus tunggal dan sama dengan kunci.
+ */
+function periksaBahasaPU(s: Soal): string | null {
+  const baris = s.stem.map((b) => (b.t === 'p' ? b.teks : ''));
+  const contoh = baris.map((x) => /^\(\d\) (.+) = (.+)$/.exec(x)).filter((m): m is RegExpExecArray => !!m)
+    .map((m) => ({ k: uraiIndoBhs(m[2]), t: m[1].toLowerCase().split(' ') }));
+  const ditanya = /"(.+)"/.exec(baris[baris.length - 1]);
+  if (contoh.length < 3 || contoh.some((c) => !c.k) || !ditanya) return 'kalimat tidak terbaca';
+  const cs = contoh as { k: KalimatIndo; t: string[] }[];
+  const w1 = new Set(cs.map((c) => c.k.w1).filter(Boolean)), sas = new Set(cs.map((c) => c.k.sasaran).filter(Boolean));
+  if (w1.size !== 1 || sas.size !== 1) return 'penanda pada contoh tidak terbaca';
+  const kataTanda = [...w1][0]!, sasaran = [...sas][0]!;
+  const q = ditanya[1].toLowerCase().split(' ');
+  const hasil = new Set<string>();
+  for (const urut of URUT_SEMUA) for (const h1 of H1) for (const h2 of H2) for (const x of pecahkanBhs(cs, q, urut, h1, h2, sasaran)) {
+    const isi = `${x.t2 && sasaran === 'S' ? 'para ' : ''}${x.s} ${x.t1 && kataTanda !== 'apakah' ? kataTanda + ' ' : ''}${x.v} ${x.o}${x.t2 && sasaran === 'O' ? '-' + x.o : ''}`;
+    hasil.add(x.t1 && kataTanda === 'apakah' ? `apakah ${isi}?` : `${isi}.`);
+  }
+  if (hasil.size !== 1) return `terjemahan tidak tunggal (${hasil.size})`;
+  const kunci = s.opsi![s.kunci as number].toLowerCase();
+  return [...hasil][0] === kunci ? null : `kunci "${kunci}" ≠ "${[...hasil][0]}"`;
+}
 
 export const FAMILI_PU: Famili[] = [operasiPecahan, ...FAMILI_PU_HOTS, perbandinganPQ, naikTurun, umur, rataTambah, tabelJual, kecukupan, barisanPola, modusPonens, modusTollens, berantai, rantaiFakta, anteseden, konsekuen, silogisme, posisi, bahasa];

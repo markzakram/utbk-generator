@@ -1,20 +1,37 @@
 import {
-  C, NAMA, P, angkaDari, cocokKunci, famili, fmt, fpb, kpk, m, nilaiLatex, p, pecahan, pilihBentuk, rantai, rp, sapaan, soalAngka, soalBS, soalPG, teksStem,
-  type Famili,
+  C, NAMA, P, angkaDari, cocokKunci, famili, fmt, fpb, kap, kpk, m, nilaiLatex, p, pecahan, pilihBentuk, rantai, rp, sapaan, soalAngka, soalBS, soalPG, teksStem,
+  type Famili, type Kerangka,
 } from './famili';
+import type { Blok } from '../types';
+import { FAMILI_PK_ALJABAR } from './pk-aljabar';
 import { FAMILI_PK_BARU } from './pk-baru';
+import { FAMILI_PK_DATA } from './pk-data';
 import { FAMILI_PK_HOTS, faktorLatex } from './pk-hots';
-import { bangunBalok, bangunGarisSejajar, bangunSegitigaSiku } from './visual';
+import { FAMILI_PK_RUANG } from './pk-ruang';
 
-const kap1 = (t: string) => t[0].toUpperCase() + t.slice(1);
+/**
+ * Kerangka cerita PK-070. `x` adalah rumus $a × b − c ÷ d + e$ dan harus menjadi rumus pertama di kalimat soal (pemeriksa
+ * hanya membaca rumus itu). `tahu`: baris Diketahui; `tanya`: baris Ditanyakan.
+ */
+type CeritaOperasi = Kerangka & { tahu: (x: string) => string; tanya: string; soal: (x: string, a: number, b: number, c: number, d: number, e: number) => string };
+const CERITA_OPERASI: CeritaOperasi[] = [
+  { id: 'asli', tahu: (x) => `Perhitungan persediaan ${x}.`, tanya: 'hasil perhitungan tersebut.', soal: (x, a, b, c, d) => `Ketua panitia menuliskan perhitungan persediaan akhir sebagai ${x}, yaitu ${a} kotak berisi ${b} botol, dikurangi bagian yang dibagi ke ${d} pos, lalu ditambah kiriman baru. Hasil perhitungan itu adalah ....` },
+  { id: 'kas-kelas', tahu: (x) => `Saldo kas kelas ${x} (dalam ribu rupiah).`, tanya: 'saldo kas kelas dalam ribu rupiah.', soal: (x, a, b, c, d) => `Sebuah kelas mengumpulkan iuran dari ${a} siswa, masing-masing ${b} ribu rupiah. Dari kas itu dibayar bagian kelas atas sewa pengeras suara yang ditanggung sama besar oleh ${d} kelas, lalu kas bertambah dengan sumbangan wali kelas. Bendahara menulis saldo kas sebagai ${x}. Saldo kas itu, dalam ribu rupiah, adalah ....` },
+  { id: 'tabungan', tahu: (x) => `Sisa uang siswa ${x} (dalam ribu rupiah).`, tanya: 'sisa uang siswa dalam ribu rupiah.', soal: (x, a, b, c, d, e) => `Selama ${a} minggu, seorang siswa menabung ${b} ribu rupiah per minggu. Ia lalu membayar bagiannya atas kado seharga ${c} ribu rupiah yang dibeli patungan sama besar oleh ${d} orang, termasuk dirinya, dan menerima uang saku ${e} ribu rupiah. Jika sisa uangnya dihitung dengan ${x}, sisa uang itu, dalam ribu rupiah, adalah ....` },
+  { id: 'kurir', tahu: (x) => `Upah bersih kurir ${x} (dalam ribu rupiah).`, tanya: 'upah bersih kurir dalam ribu rupiah.', soal: (x, a, b, c, d, e) => `Seorang kurir paruh waktu dibayar ${b} ribu rupiah per paket. Pekan ini ia mengantar ${a} paket. Upahnya dipotong satu kali cicilan kaus seragam seharga ${c} ribu rupiah yang dicicil sama besar sebanyak ${d} kali, lalu ditambah bonus ${e} ribu rupiah. Upah bersihnya dihitung dengan ${x}. Upah bersih itu, dalam ribu rupiah, adalah ....` },
+  { id: 'permainan', tahu: (x) => `Skor akhir pemain ${x}.`, tanya: 'skor akhir pemain.', soal: (x, a, b, c, d, e) => `Dalam sebuah permainan papan, seorang pemain mengumpulkan ${a} kartu yang masing-masing bernilai ${b} poin. Timnya didenda ${c} poin yang ditanggung sama rata oleh ${d} anggota, termasuk dirinya, lalu ia mendapat bonus ${e} poin. Skor akhirnya dihitung dengan ${x}. Skor akhir pemain itu adalah ....` },
+  { id: 'buku', tahu: (x) => `Pertambahan koleksi perpustakaan ${x}.`, tanya: 'pertambahan koleksi perpustakaan.', soal: (x, a, b, c, d, e) => `Perpustakaan sekolah menerima ${a} kardus yang masing-masing berisi ${b} buku. Perpustakaan itu lalu menyumbang ke taman baca desa yang mengumpulkan ${c} buku dari ${d} sekolah dengan sumbangan sama banyak, kemudian menerima hibah ${e} buku. Pertambahan koleksinya dihitung dengan ${x}. Pertambahan koleksi itu adalah ....` },
+  { id: 'koreksi', tahu: (x) => `Bentuk hitung ${x}, yang dikerjakan siswa dari kiri ke kanan.`, tanya: 'hasil perhitungan yang benar.', soal: (x) => `Seorang siswa menghitung ${x} dengan mengerjakan operasinya satu per satu dari kiri ke kanan, sehingga jawabannya disalahkan guru. Jika dihitung sesuai urutan operasi yang benar, hasilnya adalah ....` },
+];
 
-/** PK-070 Bilangan dan operasi bilangan: urutan operasi campuran dengan konteks. */
-const operasi = famili('pk-operasi', 'PK-070', 3000, (r, seed) => {
+/** PK-070 Bilangan dan operasi bilangan: urutan operasi campuran dengan konteks (kerangka cerita CERITA_OPERASI). */
+const operasi = famili('pk-operasi', 'PK-070', 3000, (r, seed, g) => {
   const a = r.int(12, 48), b = r.int(3, 9), d = r.pick([2, 3, 4, 5, 6]), c = d * r.int(4, 16), e = r.int(5, 40);
   const kunci = a * b - c / d + e;
+  const x = m(`${a} \\times ${b} - ${c} \\div ${d} + ${e}`);
   return soalAngka(r, {
     barisId: 'PK-070', famili: 'pk-operasi', seed, tingkat: 'mudah', bentuk: pilihBentuk(r, 0.3), kunci,
-    stem: [p(`Ketua panitia menuliskan perhitungan persediaan akhir sebagai ${m(`${a} \\times ${b} - ${c} \\div ${d} + ${e}`)}, yaitu ${a} kotak berisi ${b} botol, dikurangi bagian yang dibagi ke ${d} pos, lalu ditambah kiriman baru. Hasil perhitungan itu adalah ....`)],
+    stem: [p(g.soal(x, a, b, c, d, e))],
     salah: [
       { n: (a * b - c) / d + e, alasan: 'operasi dikerjakan dari kiri ke kanan tanpa mendahulukan pembagian' },
       { n: a * b - c / (d + e), alasan: 'pembagi dianggap $' + `${d} + ${e}` + '$' },
@@ -24,13 +41,13 @@ const operasi = famili('pk-operasi', 'PK-070', 3000, (r, seed) => {
     pembahasan: {
       konsep: 'Perkalian dan pembagian dikerjakan lebih dulu (dari kiri ke kanan), kemudian penjumlahan dan pengurangan.',
       kataKunci: 'operasi campuran, urutan operasi.',
-      diketahui: [`Perhitungan persediaan ${m(`${a} \\times ${b} - ${c} \\div ${d} + ${e}`)}.`], ditanya: 'hasil perhitungan tersebut.',
+      diketahui: [g.tahu(x)], ditanya: g.tanya,
       langkah: [`Perkalian dan pembagian lebih dulu, lalu penjumlahan dan pengurangan dari kiri:\n${rantai(`${a} \\times ${b} - ${c} \\div ${d} + ${e}`, `${a * b} - ${c / d} + ${e}`, `${a * b - c / d} + ${e}`, `${kunci}`)}`],
       jebakan: 'Mengerjakan dari kiri ke kanan tanpa mendahulukan perkalian dan pembagian.',
       caraCepat: 'Hitung dulu semua hasil kali dan hasil bagi, baru jumlahkan.',
     },
   });
-}, (s) => { const t = teksStem(s).match(/\$(.*?)\$/)![1]; const [a, b, c, d, e] = angkaDari(t.replace(/\\times|\\div/g, ' ').replace(/ - | \+ /g, ' ')); return cocokKunci(s, a * b - c / d + e); });
+}, (s) => { const t = teksStem(s).match(/\$(.*?)\$/)![1]; const [a, b, c, d, e] = angkaDari(t.replace(/\\times|\\div/g, ' ').replace(/ - | \+ /g, ' ')); return cocokKunci(s, a * b - c / d + e); }, { cerita: CERITA_OPERASI });
 
 /** PK-071 FPB dan KPK: lampu berkedip bersamaan (KPK). */
 const kpkLampu = famili('pk-kpk-lampu', 'PK-071', 600, (r, seed) => {
@@ -105,62 +122,191 @@ const fpbBagi = famili('pk-fpb-bagi', 'PK-071', 400, (r, seed) => {
   return cocokKunci(s, /banyak kelompok yang terbentuk/.test(teksStem(s)) ? g : a / g);
 });
 
-/** PK-072 Perbandingan berbalik nilai: pekerja dan hari. */
-const pekerja = famili('pk-pekerja', 'PK-072', 500, (r, seed) => {
+/**
+ * Kerangka cerita PK-072. Angka muncul berurutan: lama rencana d, banyak pelaku n, waktu yang sudah berjalan k, tambahan t
+ * (pemeriksa membaca urutan ini; jangan menulis angka lain di kalimat soal). `orang`: sebutan pelaku di pembahasan;
+ * `satuan`: satuan waktu.
+ */
+type CeritaPekerja = Kerangka & { orang: string; satuan: string; soal: (d: number, n: number, k: number, t: number) => string };
+const CERITA_PEKERJA: CeritaPekerja[] = [
+  { id: 'asli', orang: 'pekerja', satuan: 'hari', soal: (d, n, k, t) => `Sebuah proyek dijadwalkan selesai dalam ${d} hari oleh ${n} pekerja. Setelah ${k} hari bekerja, ditambahkan ${t} pekerja dengan kemampuan yang sama. Sisa pekerjaan akan selesai dalam ... hari.` },
+  { id: 'panen', orang: 'petani', satuan: 'hari', soal: (d, n, k, t) => `Panen padi di sawah milik kelompok tani diperkirakan selesai dalam ${d} hari jika dikerjakan ${n} petani. Setelah panen berjalan ${k} hari, ${t} petani lain dengan kecepatan kerja yang sama ikut membantu. Sisa panen akan selesai dalam ... hari.` },
+  { id: 'seragam', orang: 'penjahit', satuan: 'hari', soal: (d, n, k, t) => `Sebuah konveksi menerima pesanan seragam yang direncanakan selesai dalam ${d} hari oleh ${n} penjahit. Pesanan sudah dikerjakan selama ${k} hari ketika pemilik konveksi menambah ${t} penjahit yang sama terampilnya. Sisa pesanan akan selesai dalam ... hari.` },
+  { id: 'cat', orang: 'tukang cat', satuan: 'hari', soal: (d, n, k, t) => `Pengecatan ulang gedung sekolah dijadwalkan rampung dalam ${d} hari dengan ${n} tukang cat. Setelah pengecatan berjalan ${k} hari, kepala sekolah mendatangkan ${t} tukang cat lagi yang kecepatan kerjanya sama. Sisa pengecatan akan rampung dalam ... hari.` },
+  { id: 'paket', orang: 'relawan', satuan: 'jam', soal: (d, n, k, t) => `Pengemasan paket bantuan di sebuah posko diperkirakan memakan waktu ${d} jam jika dikerjakan ${n} relawan. Setelah ${k} jam, datang ${t} relawan baru yang bekerja sama cepatnya. Sisa paket akan selesai dikemas dalam ... jam.` },
+  { id: 'mangrove', orang: 'peserta', satuan: 'hari', soal: (d, n, k, t) => `Penanaman bibit mangrove di sebuah pesisir direncanakan selesai dalam ${d} hari oleh ${n} peserta kegiatan. Setelah penanaman berlangsung ${k} hari, ${t} peserta lain bergabung dan menanam dengan kecepatan yang sama. Sisa bibit akan selesai ditanam dalam ... hari.` },
+  { id: 'paving', orang: 'tukang', satuan: 'hari', soal: (d, n, k, t) => `Pemasangan paving di jalan kompleks perumahan dihitung selesai dalam ${d} hari oleh ${n} tukang. Pekerjaan telah berjalan ${k} hari, lalu kontraktor menambah ${t} tukang yang kemampuannya sama. Sisa jalan akan selesai dipasang paving dalam ... hari.` },
+  { id: 'perpustakaan', orang: 'petugas', satuan: 'hari', soal: (d, n, k, t) => `Pendataan ulang koleksi perpustakaan kota direncanakan selesai dalam ${d} hari oleh ${n} petugas. Setelah pendataan berjalan ${k} hari, ${t} petugas dari bagian lain diperbantukan dengan kecepatan kerja yang sama. Sisa koleksi akan selesai didata dalam ... hari.` },
+  { id: 'kursi', orang: 'perajin', satuan: 'hari', soal: (d, n, k, t) => `Sebuah bengkel mebel menargetkan pesanan kursi selesai dalam ${d} hari dengan ${n} perajin. Setelah ${k} hari, bengkel itu merekrut ${t} perajin lagi yang sama terampilnya. Sisa pesanan kursi akan selesai dalam ... hari.` },
+  { id: 'konsumsi', orang: 'juru masak', satuan: 'jam', soal: (d, n, k, t) => `Penyiapan konsumsi untuk sebuah acara besar diperkirakan butuh ${d} jam jika dikerjakan ${n} juru masak. Setelah ${k} jam memasak, ${t} juru masak lain datang membantu dengan kecepatan yang sama. Sisa hidangan akan siap dalam ... jam.` },
+  { id: 'pantai', orang: 'relawan', satuan: 'hari', soal: (d, n, k, t) => `Pembersihan sampah di sepanjang sebuah pantai diperkirakan tuntas dalam ${d} hari oleh ${n} relawan. Setelah kegiatan berjalan ${k} hari, ${t} relawan dari komunitas lain ikut bekerja sama cepatnya. Sisa pantai akan tuntas dibersihkan dalam ... hari.` },
+  { id: 'kopi', orang: 'pemetik', satuan: 'hari', soal: (d, n, k, t) => `Pemetikan kopi di sebuah kebun diperkirakan selesai dalam ${d} hari oleh ${n} pemetik. Setelah pemetikan berlangsung ${k} hari, pemilik kebun menambah ${t} pemetik dengan kecepatan memetik yang sama. Sisa kopi akan selesai dipetik dalam ... hari.` },
+  { id: 'arsip', orang: 'staf', satuan: 'hari', soal: (d, n, k, t) => `Pemindaian arsip lama sebuah kantor kecamatan dijadwalkan selesai dalam ${d} hari oleh ${n} staf. Setelah pemindaian berjalan ${k} hari, camat menugaskan ${t} staf lain yang sama cepatnya untuk ikut memindai. Sisa arsip akan selesai dipindai dalam ... hari.` },
+  { id: 'jembatan', orang: 'pekerja', satuan: 'minggu', soal: (d, n, k, t) => `Pembangunan jembatan desa direncanakan selesai dalam ${d} minggu oleh ${n} pekerja. Setelah ${k} minggu, pemerintah desa menambah ${t} pekerja yang kemampuannya sama. Sisa pembangunan akan selesai dalam ... minggu.` },
+];
+
+/** PK-072 Perbandingan berbalik nilai: pelaku dan waktu (kerangka cerita CERITA_PEKERJA). */
+const pekerja = famili('pk-pekerja', 'PK-072', 500, (r, seed, g) => {
   for (let i = 0; i < 30; i++) {
     const n = r.int(6, 20), d = r.pick([12, 15, 18, 20, 24, 30, 36]), k = r.int(2, Math.floor(d / 2)), tambah = r.int(2, 10);
     const sisa = (n * (d - k)) / (n + tambah);
     if (!Number.isInteger(sisa) || sisa === d - k) continue;
+    const { orang, satuan } = g;
     return soalAngka(r, {
-      barisId: 'PK-072', famili: 'pk-pekerja', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.3), kunci: sisa, tampil: (x) => fmt(x) + ' hari',
-      stem: [p(`Sebuah proyek dijadwalkan selesai dalam ${d} hari oleh ${n} pekerja. Setelah ${k} hari bekerja, ditambahkan ${tambah} pekerja dengan kemampuan yang sama. Sisa pekerjaan akan selesai dalam ... hari.`)],
+      barisId: 'PK-072', famili: 'pk-pekerja', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.3), kunci: sisa, tampil: (x) => fmt(x) + ' ' + satuan,
+      stem: [p(g.soal(d, n, k, tambah))],
       salah: [
-        { n: d - k, alasan: 'penambahan pekerja diabaikan' },
+        { n: d - k, alasan: `penambahan ${orang} diabaikan` },
         { n: (n + tambah) * (d - k) / n, alasan: 'dihitung sebagai perbandingan senilai' },
-        { n: (n * d) / (n + tambah), alasan: 'seluruh proyek dihitung ulang dari awal' },
-        { n: (n * d) / (n + tambah) - k, alasan: 'hari yang sudah berjalan dikurangkan setelah menghitung ulang seluruh proyek' },
+        { n: (n * d) / (n + tambah), alasan: 'seluruh pekerjaan dihitung ulang dari awal' },
+        { n: (n * d) / (n + tambah) - k, alasan: `waktu yang sudah berjalan dikurangkan setelah menghitung ulang seluruh pekerjaan` },
       ],
       pembahasan: {
-        konsep: 'Banyak pekerja dan waktu penyelesaian berbanding terbalik untuk beban kerja yang sama.',
-        kataKunci: `${n} pekerja, ${d} hari, setelah ${k} hari, tambah ${tambah} pekerja.`,
-        diketahui: [`${n} pekerja menyelesaikan proyek dalam ${d} hari.`, `Setelah ${k} hari, ditambah ${tambah} pekerja.`], ditanya: 'lama penyelesaian sisa pekerjaan.',
-        langkah: [`Sisa pekerjaan:\n${rantai(`${n} \\times (${d} - ${k})`, `${n} \\times ${d - k}`, `${n * (d - k)}`)} hari-orang.`, `Pekerja menjadi ${n} + ${tambah} = ${n + tambah} orang.`, `Waktu:\n${rantai(`\\frac{${n * (d - k)}}{${n + tambah}}`, `${sisa}`)} hari.`],
-        jebakan: 'Hari yang sudah dikerjakan harus dikurangkan sebelum membagi dengan jumlah pekerja baru.',
+        konsep: `Banyak ${orang} dan waktu penyelesaian berbanding terbalik untuk beban kerja yang sama.`,
+        kataKunci: `${n} ${orang}, ${d} ${satuan}, setelah ${k} ${satuan}, tambah ${tambah} ${orang}.`,
+        diketahui: [`${n} ${orang} menyelesaikan seluruh pekerjaan dalam ${d} ${satuan}.`, `Setelah ${k} ${satuan}, ditambah ${tambah} ${orang}.`], ditanya: 'lama penyelesaian sisa pekerjaan.',
+        langkah: [`Sisa pekerjaan:\n${rantai(`${n} \\times (${d} - ${k})`, `${n} \\times ${d - k}`, `${n * (d - k)}`)} ${satuan}-orang.`, `Banyak ${orang} menjadi ${n} + ${tambah} = ${n + tambah} orang.`, `Waktu:\n${rantai(`\\frac{${n * (d - k)}}{${n + tambah}}`, `${sisa}`)} ${satuan}.`],
+        jebakan: `Waktu yang sudah dikerjakan harus dikurangkan sebelum membagi dengan jumlah ${orang} baru.`,
         caraCepat: `${n} × ${d - k} = (${n + tambah}) × t.`,
       },
     });
   }
   return null;
-}, (s) => { const [d, n, k, t] = angkaDari(teksStem(s)); return cocokKunci(s, (n * (d - k)) / (n + t)); });
+}, (s) => { const [d, n, k, t] = angkaDari(teksStem(s)); return cocokKunci(s, (n * (d - k)) / (n + t)); }, { cerita: CERITA_PEKERJA });
 
-/** PK-073 Aritmatika sosial: diskon bertingkat dan untung. */
-const diskon = famili('pk-diskon', 'PK-073', 2000, (r, seed) => {
+/**
+ * Kerangka cerita PK-073 diskon bertingkat. Kalimat soal memuat tepat satu harga (Rp) dan dua persen (potongan pertama lalu
+ * kedua); urutan harga terhadap persen boleh berbeda karena pemeriksa membaca harga dari "Rp" dan persen dari "%".
+ * `pot`: sebutan potongan; `nilai`: yang dipotong (harga, biaya, tarif); `tanya`: baris Ditanyakan; `bayar`: sebutan
+ * singkat nilai akhir untuk alasan pengecoh; `barang`: pilihan isi `b` di kalimat soal.
+ */
+type CeritaDiskon = Kerangka & { barang: readonly string[]; pot: string; nilai: string; tanya: string; bayar: string; soal: (b: string, h: string, d1: number, d2: number) => string };
+const CERITA_DISKON: CeritaDiskon[] = [
+  { id: 'asli', barang: ['tas', 'sepatu', 'jaket', 'kemeja', 'kipas angin'], pot: 'diskon', nilai: 'harga', tanya: 'harga yang harus dibayar.', bayar: 'harga bayar', soal: (b, h, d1, d2) => `Sebuah ${b} berharga ${h}. Toko memberikan diskon ${d1}% lalu diskon tambahan ${d2}% dari harga setelah diskon pertama. Harga yang harus dibayar adalah ....` },
+  { id: 'anggota', barang: ['sepasang sepatu lari', 'sebuah raket bulu tangkis', 'sebuah matras yoga', 'sebuah bola basket'], pot: 'diskon', nilai: 'harga', tanya: 'uang yang dibayar anggota.', bayar: 'uang yang dibayar', soal: (b, h, d1, d2) => `Toko alat olahraga memberi diskon ${d1}% untuk semua barang, dan pemegang kartu anggota mendapat diskon lagi ${d2}% dari harga setelah diskon pertama. Seorang anggota membeli ${b} yang berlabel harga ${h}. Uang yang ia bayar adalah ....` },
+  { id: 'daring', barang: ['blender', 'setrika uap', 'penanak nasi', 'pengering rambut'], pot: 'potongan', nilai: 'harga', tanya: 'harga yang dibayar pemakai kupon.', bayar: 'harga bayar', soal: (b, h, d1, d2) => `Sebuah toko daring menjual ${b} seharga ${h}. Saat promo, harga itu dipotong ${d1}%, dan pemakai kupon belanja mendapat potongan lagi ${d2}% dari harga promo. Harga yang dibayar pemakai kupon adalah ....` },
+  { id: 'obral', barang: ['jaket', 'gaun', 'kemeja batik', 'tas kulit'], pot: 'diskon', nilai: 'harga', tanya: 'harga pada hari terakhir obral.', bayar: 'harga bayar', soal: (b, h, d1, d2) => `Menjelang akhir tahun, sebuah butik mengobral semua koleksinya dengan diskon ${d1}%, dan pada hari terakhir harga obral itu dipotong lagi ${d2}%. Harga ${b} yang semula ${h} jika dibeli pada hari terakhir adalah ....` },
+  { id: 'kursus', barang: ['bahasa Inggris', 'menjahit', 'pemrograman dasar', 'gitar', 'fotografi'], pot: 'potongan', nilai: 'biaya', tanya: 'biaya kursus pelajar yang mendaftar pada gelombang pertama.', bayar: 'biaya yang dibayar', soal: (b, h, d1, d2) => `Biaya kursus ${b} per semester adalah ${h}. Pendaftar gelombang pertama mendapat potongan ${d1}%, dan pendaftar yang berstatus pelajar mendapat potongan lagi ${d2}% dari biaya setelah potongan itu. Biaya kursus bagi pelajar yang mendaftar pada gelombang pertama adalah ....` },
+  { id: 'penginapan', barang: ['kamar standar', 'kamar keluarga', 'pondok kayu'], pot: 'potongan', nilai: 'tarif', tanya: 'tarif satu malam pada hari kerja bagi tamu langganan.', bayar: 'tarif yang dibayar', soal: (b, h, d1, d2) => `Sebuah penginapan memasang tarif ${h} per malam untuk ${b}. Pada hari kerja tarif itu dipotong ${d1}%, dan tamu langganan mendapat potongan lagi ${d2}% dari tarif hari kerja. Tarif satu malam pada hari kerja bagi tamu langganan adalah ....` },
+];
+
+/** PK-073 Aritmatika sosial: diskon bertingkat (kerangka cerita CERITA_DISKON). */
+const diskon = famili('pk-diskon', 'PK-073', 2000, (r, seed, g) => {
   const harga = r.int(8, 40) * 25000, d1 = r.pick([10, 20, 25, 30, 40]), d2 = r.pick([5, 10, 20]);
   const bayar = harga * (1 - d1 / 100) * (1 - d2 / 100);
   if (!Number.isInteger(bayar)) return null;
-  const barang = r.pick(['tas', 'sepatu', 'jaket', 'kemeja', 'kipas angin']);
+  const barang = r.pick(g.barang);
+  const { pot, nilai } = g;
   return soalAngka(r, {
     barisId: 'PK-073', famili: 'pk-diskon', seed, tingkat: 'sedang', kunci: bayar, tampil: rp,
-    stem: [p(`Sebuah ${barang} berharga ${rp(harga)}. Toko memberikan diskon ${d1}% lalu diskon tambahan ${d2}% dari harga setelah diskon pertama. Harga yang harus dibayar adalah ....`)],
+    stem: [p(g.soal(barang, rp(harga), d1, d2))],
     salah: [
-      { n: harga * (1 - (d1 + d2) / 100), alasan: `kedua diskon dijumlahkan menjadi ${d1 + d2}%` },
-      { n: harga * (1 - d1 / 100), alasan: 'diskon tambahan tidak dihitung' },
-      { n: harga * (d1 / 100) * (1 - d2 / 100), alasan: 'yang dihitung besar potongannya, bukan harga bayar' },
-      { n: harga * (1 - d1 / 100) - harga * d2 / 100, alasan: 'diskon kedua dihitung dari harga awal' },
+      { n: harga * (1 - (d1 + d2) / 100), alasan: `kedua ${pot} dijumlahkan menjadi ${d1 + d2}%` },
+      { n: harga * (1 - d1 / 100), alasan: `${pot} tambahan tidak dihitung` },
+      { n: harga * (d1 / 100) * (1 - d2 / 100), alasan: `yang dihitung besar potongannya, bukan ${g.bayar}` },
+      { n: harga * (1 - d1 / 100) - harga * d2 / 100, alasan: `${pot} kedua dihitung dari ${nilai} awal` },
     ],
     pembahasan: {
-      konsep: 'Diskon bertingkat dihitung berurutan: diskon kedua berlaku pada harga setelah diskon pertama.',
-      kataKunci: `diskon ${d1}%, diskon tambahan ${d2}% dari harga setelah diskon pertama.`,
-      diketahui: [`Harga awal ${rp(harga)}.`, `Diskon ${d1}%, lalu diskon tambahan ${d2}% dari harga setelah diskon pertama.`], ditanya: 'harga yang harus dibayar.',
-      langkah: [`Setelah diskon ${d1}%: ${rp(harga)} × ${100 - d1}% = ${rp(harga * (1 - d1 / 100))}.`, `Setelah diskon ${d2}%: ${rp(harga * (1 - d1 / 100))} × ${100 - d2}% = ${rp(bayar)}.`],
-      jebakan: `Diskon ${d1}% + ${d2}% tidak sama dengan diskon ${d1 + d2}%.`,
-      caraCepat: `Kalikan harga dengan ${(100 - d1) / 100} lalu ${(100 - d2) / 100}.`,
+      konsep: `${kap(pot)} bertingkat dihitung berurutan: ${pot} kedua berlaku pada ${nilai} setelah ${pot} pertama.`,
+      kataKunci: `${pot} ${d1}%, ${pot} tambahan ${d2}% dari ${nilai} setelah ${pot} pertama.`,
+      diketahui: [`${kap(nilai)} awal ${rp(harga)}.`, `${kap(pot)} ${d1}%, lalu ${pot} tambahan ${d2}% dari ${nilai} setelah ${pot} pertama.`], ditanya: g.tanya,
+      langkah: [`Setelah ${pot} ${d1}%: ${rp(harga)} × ${100 - d1}% = ${rp(harga * (1 - d1 / 100))}.`, `Setelah ${pot} ${d2}%: ${rp(harga * (1 - d1 / 100))} × ${100 - d2}% = ${rp(bayar)}.`],
+      jebakan: `${kap(pot)} ${d1}% + ${d2}% tidak sama dengan ${pot} ${d1 + d2}%.`,
+      caraCepat: `Kalikan ${nilai} dengan ${(100 - d1) / 100} lalu ${(100 - d2) / 100}.`,
     },
   });
-}, (s) => { const [h, d1, d2] = angkaDari(teksStem(s)); return cocokKunci(s, h * (1 - d1 / 100) * (1 - d2 / 100)); });
+}, (s) => {
+  const t = teksStem(s);
+  const h = angkaDari(t.match(/Rp[\d.]+/)![0])[0];
+  const [d1, d2] = [...t.matchAll(/(\d+)%/g)].map((x) => Number(x[1]));
+  return cocokKunci(s, h * (1 - d1 / 100) * (1 - d2 / 100));
+}, { cerita: CERITA_DISKON });
 
-/** PK-073 Aritmatika sosial: persentase untung (bisa tabel Benar/Salah). */
-const untung = famili('pk-untung', 'PK-073', 1500, (r, seed) => {
+/**
+ * Kerangka cerita PK-073 persentase untung. Angka di soal (kalimat dan tabel) muncul berurutan: banyak barang n, harga atau
+ * biaya per barang, biaya tetap, harga jual per barang; `jualDulu` bila harga jual ditulis tepat setelah n. Pemeriksa membaca
+ * urutan ini, jadi jangan menulis angka lain. `biaya`: sebutan biaya tetap; `pokok`: sebutan biaya per barang; `satuan`:
+ * satuan per barang di pembahasan; `tahu`: baris Diketahui pertama; `tanya`: kalimat pertanyaan bentuk pilihan ganda.
+ * `o` adalah sapaan orang (selalu diambil agar angka soal kerangka 'asli' tidak berubah) dan boleh tidak dipakai.
+ */
+type DataUntung = { o: string; b: string; n: number; beli: string; angkut: string; jual: string };
+type CeritaUntung = Kerangka & {
+  barang: readonly string[]; satuan: string; biaya: string; pokok: string; jualDulu?: boolean; tanya: string;
+  tahu: (d: DataUntung) => string; soal: (d: DataUntung) => Blok[];
+};
+const CERITA_UNTUNG: CeritaUntung[] = [
+  {
+    id: 'asli', barang: ['kipas angin', 'payung', 'lampu meja', 'botol minum'], satuan: 'buah', biaya: 'biaya angkut', pokok: 'harga beli', tanya: 'Persentase keuntungan terhadap modal adalah ....',
+    tahu: (d) => `${d.n} ${d.b} dibeli ${d.beli} per buah, biaya angkut ${d.angkut}.`,
+    soal: (d) => [p(`${d.o} membeli ${d.n} ${d.b} seharga ${d.beli} per buah dengan biaya angkut total ${d.angkut}. Semua ${d.b} terjual seharga ${d.jual} per buah.`)],
+  },
+  {
+    id: 'bazar', barang: ['kaus', 'topi', 'tas kain'], satuan: 'buah', biaya: 'sewa stan', pokok: 'harga pesan', tanya: 'Persentase keuntungan pengurus OSIS terhadap modal adalah ....',
+    tahu: (d) => `${d.n} ${d.b} bersablon dipesan ${d.beli} per buah, sewa stan ${d.angkut}.`,
+    soal: (d) => [p(`Untuk bazar sekolah, pengurus OSIS memesan ${d.n} ${d.b} bersablon seharga ${d.beli} per buah dan membayar sewa stan ${d.angkut}. Seluruh ${d.b} itu habis terjual dengan harga ${d.jual} per buah.`)],
+  },
+  {
+    id: 'kue', barang: ['kue tart', 'bolu gulung', 'kue lapis'], satuan: 'kue', biaya: 'biaya gas dan listrik', pokok: 'biaya bahan', tanya: 'Persentase keuntungan usaha itu terhadap modal adalah ....',
+    tahu: (d) => `${d.n} ${d.b} dengan biaya bahan ${d.beli} per kue, biaya gas dan listrik ${d.angkut}.`,
+    soal: (d) => [p(`Sebuah usaha rumahan membuat ${d.n} ${d.b} dengan biaya bahan ${d.beli} per kue. Biaya gas dan listrik untuk seluruh pembuatan ${d.angkut}. Semua ${d.b} laku dengan harga ${d.jual} per kue.`)],
+  },
+  {
+    id: 'tanaman', barang: ['anggrek', 'monstera', 'aglonema', 'kaktus hias'], satuan: 'pot', biaya: 'biaya pupuk dan media tanam', pokok: 'harga beli', tanya: 'Persentase keuntungan penjual itu terhadap modal adalah ....',
+    tahu: (d) => `${d.n} pot ${d.b} dibeli ${d.beli} per pot, pupuk dan media tanam ${d.angkut}.`,
+    soal: (d) => [p(`Seorang penjual tanaman hias membeli ${d.n} pot ${d.b} seharga ${d.beli} per pot, lalu menghabiskan ${d.angkut} untuk pupuk dan media tanam seluruh pot. Setelah dirawat, semua ${d.b} terjual ${d.jual} per pot.`)],
+  },
+  {
+    id: 'daring', barang: ['tas selempang', 'dompet kulit', 'jam dinding', 'kotak bekal'], satuan: 'buah', biaya: 'biaya iklan', pokok: 'harga beli', tanya: 'Persentase keuntungan terhadap modal adalah ....',
+    tahu: (d) => `${d.n} ${d.b} dibeli ${d.beli} per buah, biaya iklan ${d.angkut}.`,
+    soal: (d) => [p(`Melalui toko daringnya, ${d.o} menjual ${d.n} ${d.b} yang ia beli dari pemasok seharga ${d.beli} per buah. Ia juga membayar iklan di media sosial sebesar ${d.angkut}. Semua ${d.b} habis terjual ${d.jual} per buah.`)],
+  },
+  {
+    id: 'seragam', barang: ['seragam olahraga', 'seragam pramuka'], satuan: 'setel', biaya: 'biaya pembuatan pola bordir', pokok: 'harga pesan', tanya: 'Persentase keuntungan koperasi terhadap modal adalah ....',
+    tahu: (d) => `${d.n} setel ${d.b} dipesan ${d.beli} per setel, pola bordir ${d.angkut}.`,
+    soal: (d) => [p(`Koperasi sekolah memesan ${d.n} setel ${d.b} seharga ${d.beli} per setel. Pola bordir logo sekolah dibuat sekali untuk seluruh pesanan dengan biaya ${d.angkut}. Semua ${d.b} dijual kepada siswa seharga ${d.jual} per setel.`)],
+  },
+  {
+    id: 'pameran', barang: ['keranjang anyaman', 'tas rotan', 'lampu bambu', 'tempat tisu kayu'], satuan: 'buah', biaya: 'biaya pendaftaran pameran', pokok: 'biaya pembuatan', tanya: 'Persentase keuntungan perajin itu terhadap modal adalah ....',
+    tahu: (d) => `${d.n} ${d.b}, biaya pembuatan ${d.beli} per buah, pendaftaran pameran ${d.angkut}.`,
+    soal: (d) => [p(`Seorang perajin membawa ${d.n} ${d.b} buatannya ke pameran kerajinan. Biaya pembuatan setiap ${d.b} ${d.beli}, dan biaya pendaftaran pameran ${d.angkut}. Seluruh ${d.b} terjual dengan harga ${d.jual} per buah.`)],
+  },
+  {
+    id: 'bingkisan', barang: ['buah', 'makanan ringan', 'perlengkapan mandi', 'teh dan kopi'], satuan: 'paket', biaya: 'biaya kemasan', pokok: 'harga isi paket', tanya: 'Persentase keuntungan usaha itu terhadap modal adalah ....',
+    tahu: (d) => `${d.n} paket, isi ${d.beli} per paket, kemasan ${d.angkut}.`,
+    soal: (d) => [p(`Sebuah usaha kecil menyusun ${d.n} paket bingkisan ${d.b}. Isi setiap paket dibeli seharga ${d.beli}, sedangkan kardus, pita, dan kartu ucapan untuk semua paket menghabiskan ${d.angkut}. Semua paket terjual ${d.jual} per paket.`)],
+  },
+  {
+    id: 'tabel', barang: ['sepatu'], satuan: 'pasang', biaya: 'biaya cuci dan semir', pokok: 'harga beli', tanya: 'Persentase keuntungan terhadap modal adalah ....',
+    tahu: (d) => `${d.n} pasang sepatu bekas dibeli ${d.beli} per pasang, biaya cuci dan semir ${d.angkut}.`,
+    soal: (d) => [
+      p(`${d.o} membeli sepatu bekas layak pakai, mencuci dan menyemirnya, lalu menjualnya kembali. Catatan usahanya bulan lalu disajikan pada tabel berikut.`),
+      { t: 'tabel', baris: [['Keterangan', 'Nilai'], ['Sepatu yang dibeli dan semuanya terjual', `${d.n} pasang`], ['Harga beli per pasang', d.beli], ['Biaya cuci dan semir seluruh sepatu', d.angkut], ['Harga jual per pasang', d.jual]] },
+    ],
+  },
+  {
+    id: 'jasa-titip', barang: ['kue kering', 'cokelat', 'keripik buah'], satuan: 'kotak', biaya: 'ongkos perjalanan', pokok: 'harga beli', tanya: 'Persentase keuntungan jasa titip itu terhadap modal adalah ....',
+    tahu: (d) => `${d.n} kotak ${d.b} dibeli ${d.beli} per kotak, ongkos perjalanan ${d.angkut}.`,
+    soal: (d) => [p(`${d.o} membuka jasa titip oleh-oleh. Ia membelikan ${d.n} kotak ${d.b} pesanan pelanggan seharga ${d.beli} per kotak, sedangkan ongkos perjalanannya ${d.angkut}. Semua pesanan itu ia jual kepada pemesan seharga ${d.jual} per kotak.`)],
+  },
+  {
+    id: 'cetak', barang: ['cerita anak', 'resep masakan', 'kumpulan puisi', 'panduan berkebun'], satuan: 'eksemplar', biaya: 'biaya desain sampul', pokok: 'biaya cetak', tanya: 'Persentase keuntungan penerbit itu terhadap modal adalah ....',
+    tahu: (d) => `${d.n} eksemplar, biaya cetak ${d.beli} per eksemplar, desain sampul ${d.angkut}.`,
+    soal: (d) => [p(`Sebuah penerbit kecil mencetak ${d.n} eksemplar buku ${d.b} dengan biaya cetak ${d.beli} per eksemplar. Desain sampulnya dibayar sekali sebesar ${d.angkut}. Semua buku itu habis terjual ${d.jual} per eksemplar.`)],
+  },
+  {
+    id: 'pasar-malam', barang: ['mainan robot', 'boneka', 'lampu hias', 'jam tangan anak'], satuan: 'buah', biaya: 'sewa lapak', pokok: 'harga beli', jualDulu: true, tanya: 'Persentase keuntungan terhadap modal adalah ....',
+    tahu: (d) => `${d.n} ${d.b} dibeli ${d.beli} per buah, sewa lapak ${d.angkut}.`,
+    soal: (d) => [p(`Dalam satu malam berjualan di pasar malam, ${d.o} menjual habis ${d.n} ${d.b} seharga ${d.jual} per buah. ${kap(d.b)} itu dibeli dari grosir seharga ${d.beli} per buah, dan sewa lapaknya ${d.angkut}.`)],
+  },
+  {
+    id: 'ikan', barang: ['ikan tongkol', 'ikan kembung', 'ikan kakap', 'ikan tenggiri'], satuan: 'kg', biaya: 'biaya es batu', pokok: 'harga beli', tanya: 'Persentase keuntungan pedagang itu terhadap modal adalah ....',
+    tahu: (d) => `${d.n} kg ${d.b} dibeli ${d.beli} per kg, es batu ${d.angkut}.`,
+    soal: (d) => [p(`Seorang pedagang membeli ${d.n} kg ${d.b} di tempat pelelangan seharga ${d.beli} per kg. Agar tetap segar, ia membeli es batu seharga ${d.angkut} untuk seluruh ikan. Semua ${d.b} terjual ${d.jual} per kg.`)],
+  },
+];
+
+/** PK-073 Aritmatika sosial: persentase untung (bisa tabel Benar/Salah; kerangka cerita CERITA_UNTUNG). */
+const untung = famili('pk-untung', 'PK-073', 1500, (r, seed, g) => {
   // Pilih persentase untung yang rapi lebih dulu, lalu cari harga jual per buah yang bulat.
   let n = 0, beli = 0, angkut = 0, jual = 0, modal = 0, hasil = 0, laba = 0, persen = 0;
   for (let i = 0; i < 60 && !jual; i++) {
@@ -169,34 +315,38 @@ const untung = famili('pk-untung', 'PK-073', 1500, (r, seed) => {
     if (Number.isInteger(hasil / n) && (hasil / n) % 500 === 0) jual = hasil / n;
   }
   if (!jual) return null;
-  const barang = r.pick(['kipas angin', 'payung', 'lampu meja', 'botol minum']);
-  const stem = [p(`${sapaan(r)} membeli ${n} ${barang} seharga ${rp(beli)} per buah dengan biaya angkut total ${rp(angkut)}. Semua ${barang} terjual seharga ${rp(jual)} per buah.`)];
+  const barang = r.pick(g.barang);
+  const data: DataUntung = { o: sapaan(r), b: barang, n, beli: rp(beli), angkut: rp(angkut), jual: rp(jual) };
+  const stem = g.soal(data);
+  const { biaya, satuan } = g;
+  const diketahui = [g.tahu(data), `Harga jual ${rp(jual)} per ${satuan}.`];
   if (pilihBentuk(r, 0, 0.4) === 'bs') {
     return soalBS(r, {
       barisId: 'PK-073', famili: 'pk-untung', seed, tingkat: 'sedang',
       stem: [...stem, p('Tentukan Benar atau Salah untuk setiap pernyataan berikut.')],
       pernyataan: [
         { teks: `Modal seluruhnya ${rp(modal)}.`, benar: true, alasan: `modal = ${n} × ${rp(beli)} + ${rp(angkut)} = ${rp(modal)}` },
-        { teks: `Keuntungan Pak ${'X'} sebesar ${rp(n * (jual - beli))}.`.replace("Pak X", 'yang diperoleh'), benar: false, alasan: `keuntungan = ${rp(hasil)} − ${rp(modal)} = ${rp(laba)}; biaya angkut ikut mengurangi` },
+        { teks: `Keuntungan yang diperoleh sebesar ${rp(n * (jual - beli))}.`, benar: false, alasan: `keuntungan = ${rp(hasil)} − ${rp(modal)} = ${rp(laba)}; ${biaya} ikut mengurangi` },
         { teks: `Persentase keuntungan terhadap modal ${fmt(persen)}%.`, benar: true, alasan: `${rp(laba)} ÷ ${rp(modal)} × 100% = ${fmt(persen)}%` },
         { teks: `Hasil penjualan seluruhnya ${rp(hasil + n * 1000)}.`, benar: false, alasan: `hasil penjualan = ${n} × ${rp(jual)} = ${rp(hasil)}` },
       ],
-      pembahasan: { konsep: 'Modal mencakup harga beli dan biaya lain; keuntungan = hasil penjualan − modal; persentase untung dihitung terhadap modal.', diketahui: [`${n} ${barang} dibeli ${rp(beli)} per buah, biaya angkut ${rp(angkut)}.`, `Harga jual ${rp(jual)} per buah.`], ditanya: 'kebenaran setiap pernyataan.', langkah: [`Modal = ${n} × ${rp(beli)} + ${rp(angkut)} = ${rp(n * beli)} + ${rp(angkut)} = ${rp(modal)}.`, `Hasil penjualan = ${n} × ${rp(jual)} = ${rp(hasil)}.`, `Untung = ${rp(hasil)} − ${rp(modal)} = ${rp(laba)}, yaitu ${rp(laba)} ÷ ${rp(modal)} × 100% = ${fmt(persen)}% dari modal.`], jebakan: 'Biaya angkut sering terlupa sehingga modal terlalu kecil.' },
+      pembahasan: { konsep: `Modal mencakup ${g.pokok} dan biaya lain; keuntungan = hasil penjualan − modal; persentase untung dihitung terhadap modal.`, diketahui, ditanya: 'kebenaran setiap pernyataan.', langkah: [`Modal = ${n} × ${rp(beli)} + ${rp(angkut)} = ${rp(n * beli)} + ${rp(angkut)} = ${rp(modal)}.`, `Hasil penjualan = ${n} × ${rp(jual)} = ${rp(hasil)}.`, `Untung = ${rp(hasil)} − ${rp(modal)} = ${rp(laba)}, yaitu ${rp(laba)} ÷ ${rp(modal)} × 100% = ${fmt(persen)}% dari modal.`], jebakan: `${kap(biaya)} sering terlupa sehingga modal terlalu kecil.` },
     });
   }
   return soalAngka(r, {
     barisId: 'PK-073', famili: 'pk-untung', seed, tingkat: 'sedang', kunci: persen, tampil: (x) => fmt(x) + '%',
-    stem: [...stem, p('Persentase keuntungan Pak terhadap modal adalah ....'.replace('Pak ', ''))],
+    stem: [...stem, p(g.tanya)],
     salah: [
-      { n: (n * (jual - beli)) / (n * beli) * 100, alasan: 'biaya angkut tidak dimasukkan ke modal' },
+      { n: (n * (jual - beli)) / (n * beli) * 100, alasan: `${biaya} tidak dimasukkan ke modal` },
       { n: (laba / hasil) * 100, alasan: 'persentase dihitung terhadap hasil penjualan' },
       { n: laba / 1000, alasan: 'yang dihitung nominal keuntungan, bukan persentase' },
       { n: ((jual - beli) / beli) * 100 + 1, alasan: 'tidak sesuai dengan modal yang sebenarnya' },
     ],
-    pembahasan: { konsep: 'Persentase untung = untung ÷ modal × 100%, dengan modal mencakup biaya angkut.', diketahui: [`${n} ${barang} dibeli ${rp(beli)} per buah, biaya angkut ${rp(angkut)}.`, `Harga jual ${rp(jual)} per buah.`], ditanya: 'persentase keuntungan terhadap modal.', langkah: [`Modal = ${n} × ${rp(beli)} + ${rp(angkut)} = ${rp(modal)}.`, `Hasil penjualan = ${n} × ${rp(jual)} = ${rp(hasil)}.`, `Untung = ${rp(laba)}, persentase = ${rp(laba)} ÷ ${rp(modal)} × 100% = ${fmt(persen)}%.`], jebakan: 'Persentase dihitung terhadap modal, bukan terhadap hasil penjualan.' },
+    pembahasan: { konsep: `Persentase untung = untung ÷ modal × 100%, dengan modal mencakup ${biaya}.`, diketahui, ditanya: 'persentase keuntungan terhadap modal.', langkah: [`Modal = ${n} × ${rp(beli)} + ${rp(angkut)} = ${rp(modal)}.`, `Hasil penjualan = ${n} × ${rp(jual)} = ${rp(hasil)}.`, `Untung = ${rp(laba)}, persentase = ${rp(laba)} ÷ ${rp(modal)} × 100% = ${fmt(persen)}%.`], jebakan: 'Persentase dihitung terhadap modal, bukan terhadap hasil penjualan.' },
   });
 }, (s) => {
-  const [n, beli, angkut, jual] = angkaDari(teksStem(s));
+  const x = angkaDari(teksStem(s));
+  const [n, beli, angkut, jual] = CERITA_UNTUNG.find((g) => g.id === s.asal.cerita)?.jualDulu ? [x[0], x[2], x[3], x[1]] : x;
   const modal = n * beli + angkut, hasil = n * jual, laba = hasil - modal;
   if (s.bentuk !== 'bs') return cocokKunci(s, (laba / modal) * 100);
   for (const [i, t] of (s.pernyataan ?? []).entries()) {
@@ -205,490 +355,6 @@ const untung = famili('pk-untung', 'PK-073', 1500, (r, seed) => {
     if ((s.kunci as string[])[i] !== (benar ? 'Benar' : 'Salah')) return `pernyataan ${i + 1} kunci salah`;
   }
   return null;
-});
+}, { cerita: CERITA_UNTUNG });
 
-/** PK-074 SPLDV: harga dua barang. */
-const spldv = famili('pk-spldv', 'PK-074', 3000, (r, seed) => {
-  const x = r.int(2, 15) * 500, y = r.int(2, 15) * 500;
-  const [a, b, c, d] = [r.int(1, 4), r.int(1, 4), r.int(1, 4), r.int(1, 4)];
-  if (a * d - b * c === 0 || x === y) return null;
-  const [benda1, benda2] = r.pick([['pulpen', 'buku tulis'], ['roti', 'susu kotak'], ['penggaris', 'map plastik'], ['donat', 'teh botol']]);
-  // Kombinasi yang ditanyakan tidak boleh sebanding dengan salah satu pembelian yang diketahui; QC 2 nomor 5 menanyakan
-  // ulang harga yang sudah tertulis di soal sehingga tidak menguji SPLDV.
-  const sebanding = (u: number, v: number, s1: number, s2: number) => u * s2 === v * s1;
-  const pilihan = [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [2, 3], [3, 2], [3, 1], [1, 3]].filter(([u, v]) => !sebanding(u, v, a, b) && !sebanding(u, v, c, d));
-  const [pu, pv] = r.pick(pilihan);
-  const kunci = pu * x + pv * y;
-  const nama1 = r.pick(NAMA), nama2 = r.pick(NAMA.filter((n2) => n2 !== nama1));
-  const teksTanya = `Harga ${pu ? `${pu} ${benda1}` : ''}${pu && pv ? ' dan ' : ''}${pv ? `${pv} ${benda2}` : ''}`;
-  const T1 = a * x + b * y, T2 = c * x + d * y;
-  const xx = (k: number) => (k === 1 ? 'x' : `${k}x`), yy = (k: number) => (k === 1 ? 'y' : `${k}y`);
-  return soalAngka(r, {
-    barisId: 'PK-074', famili: 'pk-spldv', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.25), kunci, tampil: rp,
-    stem: [p(`${nama1} membeli ${a} ${benda1} dan ${b} ${benda2} seharga ${rp(T1)}. ${nama2} membeli ${c} ${benda1} dan ${d} ${benda2} seharga ${rp(T2)}. ${teksTanya} adalah ....`)],
-    salah: [
-      { n: pu * y + pv * x, alasan: `harga ${benda1} dan ${benda2} tertukar` },
-      { n: ((T1 + T2) / (a + b + c + d)) * (pu + pv), alasan: 'semua barang dianggap berharga sama' },
-      { n: pu * x + pv * y + 500 * (pu + pv), alasan: 'eliminasi keliru pada salah satu persamaan' },
-      { n: Math.abs(T1 - T2), alasan: 'selisih kedua total dianggap jawaban' },
-      { n: x + y, alasan: `yang dihitung harga 1 ${benda1} dan 1 ${benda2}` },
-    ].filter((o) => Number.isInteger(o.n) && o.n > 0),
-    pembahasan: {
-      konsep: 'Sistem persamaan linear dua variabel diselesaikan dengan eliminasi lalu substitusi; kedua persamaan harus dipakai.',
-      diketahui: [`Misalkan harga 1 ${benda1} = x dan harga 1 ${benda2} = y.`, `${m(`${xx(a)} + ${yy(b)} = ${T1}`)}`, `${m(`${xx(c)} + ${yy(d)} = ${T2}`)}`], ditanya: `nilai ${m(`${pu ? xx(pu) : ''}${pu && pv ? ' + ' : ''}${pv ? yy(pv) : ''}`)}.`,
-      langkah: [`Samakan koefisien y: kalikan persamaan pertama dengan ${d} dan persamaan kedua dengan ${b}.\n${m(`${xx(a * d)} + ${yy(b * d)} = ${T1 * d}`)}\n${m(`${xx(b * c)} + ${yy(b * d)} = ${T2 * b}`)}`,
-        `Kurangkan kedua persamaan:\n${rantai(`${a * d - b * c}x = ${T1 * d - T2 * b}`)}\n${rantai(`x = ${x}`)}`,
-        `Substitusi ke persamaan pertama:\n${rantai(`${a}(${x}) + ${yy(b)} = ${T1}`)}\n${rantai(`${yy(b)} = ${T1 - a * x}`)}${b === 1 ? '' : `\n${rantai(`y = ${y}`)}`}`,
-        `Yang ditanyakan:\n${rantai(`${pu ? `${pu}(${x})` : ''}${pu && pv ? ' + ' : ''}${pv ? `${pv}(${y})` : ''}`, `${kunci}`)}, jadi ${rp(kunci)}.`],
-      jebakan: 'Jumlah harga yang ditanyakan tidak sama dengan salah satu pembelian yang diketahui, jadi x dan y harus dicari lebih dulu.',
-      caraCepat: 'Samakan koefisien salah satu variabel lalu kurangkan kedua persamaan.',
-    },
-  });
-}, (s) => {
-  const t = teksStem(s);
-  const [A, B, T1, Cc, D, T2] = angkaDari(t);
-  const det = A * D - B * Cc;
-  const x = (T1 * D - B * T2) / det, y = (A * T2 - T1 * Cc) / det;
-  const benda1 = /membeli \d+ (.+?) dan \d+ (.+?) seharga/.exec(t)![1];
-  const tanya = /\. Harga (.+) adalah/.exec(t)![1];
-  let pu = 0, pv = 0;
-  for (const bag of tanya.split(' dan ')) { const mm = /^(\d+) (.+)$/.exec(bag)!; if (mm[2] === benda1) pu = Number(mm[1]); else pv = Number(mm[1]); }
-  if ((pu === A && pv === B) || (pu === Cc && pv === D)) return 'yang ditanyakan sama dengan pembelian yang diketahui';
-  return cocokKunci(s, pu * x + pv * y);
-});
-
-/** PK-075 Eksponen dan logaritma. */
-const logaritma = famili('pk-log', 'PK-075', 800, (r, seed) => {
-  const b = r.pick([2, 3, 5]);
-  const [e1, e2, e3] = [r.int(1, 5), r.int(1, 5), r.int(0, 4)];
-  const [x, y, z] = [b ** e1 * r.pick([1]), b ** e2, b ** e3];
-  const kunci = e1 + e2 - e3;
-  return soalAngka(r, {
-    barisId: 'PK-075', famili: 'pk-log', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.3), kunci,
-    stem: [p(`Nilai dari ${m(`{}^{${b}}\\log ${x} + {}^{${b}}\\log ${y} - {}^{${b}}\\log ${z}`)} adalah ....`)],
-    salah: [
-      { n: e1 + e2 + e3, alasan: 'logaritma terakhir dijumlahkan, bukan dikurangkan' },
-      { n: Math.log(x + y - z) / Math.log(b), alasan: 'numerus dijumlahkan langsung' },
-      { n: e1 * e2 - e3, alasan: 'sifat penjumlahan logaritma dianggap perkalian hasil' },
-      { n: kunci + 1, alasan: 'salah menentukan pangkat salah satu numerus' },
-    ].filter((o) => Number.isInteger(o.n)),
-    pembahasan: {
-      konsep: `${m('{}^{a}\\log b + {}^{a}\\log c = {}^{a}\\log (bc)')} dan ${m('{}^{a}\\log a^n = n')}.`,
-      diketahui: [m(`{}^{${b}}\\log ${x} + {}^{${b}}\\log ${y} - {}^{${b}}\\log ${z}`)], ditanya: 'nilai bentuk logaritma tersebut.',
-      langkah: [`${m(`{}^{${b}}\\log ${x} = ${e1}`)}, ${m(`{}^{${b}}\\log ${y} = ${e2}`)}, ${m(`{}^{${b}}\\log ${z} = ${e3}`)}.`, `Hasil = ${e1} + ${e2} − ${e3} = ${kunci}.`],
-      caraCepat: `Ubah setiap numerus menjadi pangkat ${b}.`,
-    },
-  });
-}, (s) => {
-  const t = teksStem(s).match(/\$(.*)\$/)![1];
-  const parts = [...t.matchAll(/\{\}\^\{(\d+)\}\\log (\d+)/g)].map((q) => Math.round(Math.log(Number(q[2])) / Math.log(Number(q[1]))));
-  return cocokKunci(s, parts[0] + parts[1] - parts[2]);
-});
-
-/** PK-076 Relasi dan fungsi: fungsi linear dari dua nilai. */
-const fungsiLinear = famili('pk-fungsi-linear', 'PK-076', 3000, (r, seed) => {
-  const a = r.pick([-4, -3, -2, 2, 3, 4, 5, 6]), b = r.int(-10, 15);
-  const [p1, p2, t] = r.shuffle([-3, -2, -1, 1, 2, 3, 4, 5, 6, 7]).slice(0, 3);
-  const f = (x: number) => a * x + b;
-  return soalAngka(r, {
-    barisId: 'PK-076', famili: 'pk-fungsi-linear', seed, tingkat: 'mudah', bentuk: pilihBentuk(r, 0.3), kunci: f(t),
-    stem: [p(`Fungsi linear ${m('f')} memenuhi ${m(`f(${p1}) = ${f(p1)}`)} dan ${m(`f(${p2}) = ${f(p2)}`)}. Nilai ${m(`f(${t})`)} adalah ....`)],
-    salah: [
-      { n: a * t - b, alasan: 'tanda konstanta terbalik' },
-      { n: b * t + a, alasan: 'gradien dan konstanta tertukar' },
-      { n: f(t) + a, alasan: 'gradien dihitung dari selisih yang keliru' },
-      { n: f(p1) + f(p2) - t, alasan: 'nilai fungsi tidak dihitung dari rumus' },
-    ],
-    pembahasan: {
-      konsep: 'Fungsi linear berbentuk f(x) = ax + b; gradien a = selisih nilai fungsi ÷ selisih x.',
-      diketahui: [`${m(`f(${p1}) = ${f(p1)}`)} dan ${m(`f(${p2}) = ${f(p2)}`)}.`], ditanya: `nilai ${m(`f(${t})`)}.`,
-      langkah: [rantai(`a = \\frac{${f(p2)} - (${f(p1)})}{${p2} - (${p1})}`, `\\frac{${f(p2) - f(p1)}}{${p2 - p1}}`, `${a}`), rantai(`b = ${f(p1)} - (${a})(${p1})`, `${b}`), rantai(`f(${t}) = (${a})(${t}) + (${b})`, `${f(t)}`)],
-      jebakan: 'Urutan pengurangan pada pembilang dan penyebut harus sama.',
-    },
-  });
-}, (s) => {
-  const n = angkaDari(teksStem(s));
-  const [x1, y1, x2, y2, t] = n;
-  const a = (y2 - y1) / (x2 - x1);
-  return cocokKunci(s, a * t + (y1 - a * x1));
-});
-
-/** PK-077 Fungsi invers dan komposisi. */
-const invers = famili('pk-invers', 'PK-077', 2000, (r, seed) => {
-  const a = r.pick([2, 3, 4, 5]), b = r.int(-9, 12), c = r.pick([2, 3]), d = r.int(-5, 6);
-  // (f∘g)(x) = a(cx + d) + b; invers di titik k memberi x bulat
-  const x0 = r.int(-4, 8);
-  const k = a * (c * x0 + d) + b;
-  return soalAngka(r, {
-    barisId: 'PK-077', famili: 'pk-invers', seed, tingkat: r.pick(['sedang', 'sulit'] as const), bentuk: pilihBentuk(r, 0.2), kunci: x0,
-    stem: [p(`Diketahui ${m(`f(x) = ${a}x ${b < 0 ? '- ' + -b : '+ ' + b}`)} dan ${m(`g(x) = ${c}x ${d < 0 ? '- ' + -d : '+ ' + d}`)}. Nilai ${m(`(f \\circ g)^{-1}(${k})`)} adalah ....`)],
-    salah: [
-      { n: (k - b) / a, alasan: 'hanya invers f yang dihitung' },
-      { n: a * (c * k + d) + b, alasan: 'yang dihitung (f ∘ g)(k), bukan inversnya' },
-      { n: ((k - d) / c - b) / a, alasan: 'urutan invers komposisi terbalik' },
-      { n: x0 + 1, alasan: 'salah menyelesaikan persamaan linear' },
-    ].filter((o) => Number.isInteger(o.n)),
-    pembahasan: {
-      konsep: '(f ∘ g)⁻¹(k) adalah nilai x yang memenuhi (f ∘ g)(x) = k.',
-      diketahui: [`${m(`f(x) = ${a}x ${b < 0 ? '- ' + -b : '+ ' + b}`)} dan ${m(`g(x) = ${c}x ${d < 0 ? '- ' + -d : '+ ' + d}`)}.`], ditanya: `nilai ${m(`(f \\circ g)^{-1}(${k})`)}.`,
-      langkah: [`(f ∘ g)(x) = ${a}(${c}x ${d < 0 ? '− ' + -d : '+ ' + d}) ${b < 0 ? '− ' + -b : '+ ' + b} = ${a * c}x ${a * d + b < 0 ? '− ' + -(a * d + b) : '+ ' + (a * d + b)}.`, `${a * c}x ${a * d + b < 0 ? '− ' + -(a * d + b) : '+ ' + (a * d + b)} = ${k} sehingga x = ${x0}.`],
-      jebakan: 'Invers komposisi tidak sama dengan komposisi invers dengan urutan yang sama.',
-      caraCepat: 'Selesaikan (f ∘ g)(x) = k tanpa mencari rumus invers.',
-    },
-  });
-}, (s) => {
-  const t = teksStem(s);
-  const f = t.match(/f\(x\) = (\d+)x ([+-]) (\d+)/)!, g = t.match(/g\(x\) = (\d+)x ([+-]) (\d+)/)!;
-  const k = Number(t.match(/\^\{-1\}\((-?\d+)\)/)![1]);
-  const [a, b, c, d] = [Number(f[1]), (f[2] === '-' ? -1 : 1) * Number(f[3]), Number(g[1]), (g[2] === '-' ? -1 : 1) * Number(g[3])];
-  return cocokKunci(s, ((k - b) / a - d) / c);
-});
-
-/** PK-078 Pola dan barisan aritmetika. */
-const barisan = famili('pk-barisan', 'PK-078', 3000, (r, seed) => {
-  const a = r.int(-10, 20), b = r.pick([-5, -4, -3, -2, 2, 3, 4, 5, 6, 7]);
-  const [p1, p2] = r.shuffle([2, 3, 4, 5, 6, 7, 8]).slice(0, 2).sort((x, y) => x - y);
-  const n = r.int(10, 25);
-  const U = (k: number) => a + (k - 1) * b;
-  const tanya = r.pick(['U', 'S'] as const);
-  const kunci = tanya === 'U' ? U(n) : (n / 2) * (2 * a + (n - 1) * b);
-  return soalAngka(r, {
-    barisId: 'PK-078', famili: 'pk-barisan', seed, tingkat: tanya === 'S' ? 'sedang' : 'mudah', bentuk: pilihBentuk(r, 0.3), kunci,
-    stem: [p(`Pada sebuah barisan aritmetika, suku ke-${p1} adalah ${U(p1)} dan suku ke-${p2} adalah ${U(p2)}. ${tanya === 'U' ? `Suku ke-${n}` : `Jumlah ${n} suku pertama`} barisan tersebut adalah ....`)],
-    salah: tanya === 'U'
-      ? [{ n: a + n * b, alasan: 'rumus suku ke-n memakai n, bukan (n − 1)' }, { n: U(n) - b * 2, alasan: 'beda dihitung keliru' }, { n: (n / 2) * (2 * a + (n - 1) * b), alasan: 'yang dihitung jumlah n suku' }, { n: U(p2) * Math.round(n / p2), alasan: 'suku dikalikan secara sebanding' }]
-      : [{ n: U(n), alasan: 'yang dihitung suku ke-n, bukan jumlahnya' }, { n: (n / 2) * (a + (n - 1) * b), alasan: 'suku pertama tidak dikalikan 2 pada rumus' }, { n: n * (2 * a + (n - 1) * b), alasan: 'faktor n/2 tertulis n' }, { n: (n / 2) * (2 * a + n * b), alasan: 'memakai n, bukan (n − 1)' }],
-    pembahasan: {
-      konsep: 'Uₙ = a + (n − 1)b dan Sₙ = n/2 (2a + (n − 1)b).',
-      diketahui: [`${m(`U_{${p1}} = ${U(p1)}`)} dan ${m(`U_{${p2}} = ${U(p2)}`)}.`], ditanya: tanya === 'U' ? `${m(`U_{${n}}`)}.` : `${m(`S_{${n}}`)}.`,
-      langkah: [`Beda b = (${U(p2)} − ${U(p1)}) ÷ (${p2} − ${p1}) = ${b}.`, `Suku pertama a = ${U(p1)} − (${p1} − 1)(${b}) = ${a}.`, tanya === 'U' ? `U${n} = ${a} + ${n - 1}(${b}) = ${kunci}.` : `S${n} = ${n}/2 × (2(${a}) + ${n - 1}(${b})) = ${kunci}.`],
-      jebakan: 'Beda dicari dari selisih suku dibagi selisih nomor suku.',
-    },
-  });
-}, (s) => {
-  const t = teksStem(s);
-  const n = angkaDari(t);
-  const [p1, u1, p2, u2, k] = n;
-  const b = (u2 - u1) / (p2 - p1), a = u1 - (p1 - 1) * b;
-  return cocokKunci(s, /Jumlah/.test(t) ? (k / 2) * (2 * a + (k - 1) * b) : a + (k - 1) * b);
-});
-
-/** PK-079 Geometri: segitiga siku-siku (tripel Pythagoras). */
-const pythagoras = famili('pk-pythagoras', 'PK-079', 400, (r, seed) => {
-  const [x, y, z] = r.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]]);
-  const k = r.int(1, 4);
-  const [a, b, c] = [x * k, y * k, z * k];
-  const tanya = r.pick(['tinggi', 'keliling', 'luas'] as const);
-  const kunci = tanya === 'tinggi' ? (a * b) / c : tanya === 'keliling' ? a + b + c : (a * b) / 2;
-  // Nilai tak bulat ditulis sebagai pecahan eksak, bukan desimal yang dibulatkan.
-  const tampil = (n: number) => (Number.isInteger(n) ? fmt(n) : m(pecahan(Math.round(n * c * 2), c * 2))) + (tanya === 'luas' ? ' cm²' : ' cm');
-  return soalAngka(r, {
-    barisId: 'PK-079', famili: 'pk-pythagoras', seed, tingkat: tanya === 'tinggi' ? 'sulit' : 'sedang', kunci, tampil,
-    stem: [bangunSegitigaSiku({ titik: ['P', 'Q', 'R'], tegak: `${a} cm`, alas: `${b} cm` }), p(`Segitiga PQR siku-siku di Q dengan PQ = ${a} cm dan QR = ${b} cm. ${tanya === 'tinggi' ? 'Panjang garis tinggi dari Q ke sisi PR' : tanya === 'keliling' ? 'Keliling segitiga PQR' : 'Luas segitiga PQR'} adalah ....`)],
-    salah: [
-      { n: c, alasan: 'yang dihitung panjang sisi miring PR' },
-      { n: a * b, alasan: 'hasil kali sisi tegak tidak dibagi' },
-      { n: tanya === 'tinggi' ? (a + b) / 2 : a + b, alasan: 'sisi miring tidak dihitung atau dirata-rata' },
-      { n: tanya === 'luas' ? (a * c) / 2 : (a * b) / (2 * c), alasan: 'alas dan tinggi tidak saling tegak lurus' },
-    ],
-    pembahasan: {
-      konsep: 'Teorema Pythagoras: PR² = PQ² + QR². Luas segitiga siku-siku = ½ × kedua sisi tegak; tinggi ke sisi miring = (PQ × QR) ÷ PR.',
-      diketahui: [`Segitiga PQR siku-siku di Q, PQ = ${a} cm, QR = ${b} cm.`], ditanya: tanya === 'tinggi' ? 'panjang garis tinggi dari Q ke PR.' : tanya === 'keliling' ? 'keliling segitiga PQR.' : 'luas segitiga PQR.',
-      langkah: [rantai(`PR = \\sqrt{${a}^{2} + ${b}^{2}}`, `\\sqrt{${a * a} + ${b * b}}`, `\\sqrt{${c * c}}`, `${c}\\text{ cm}`), tanya === 'tinggi' ? `Tinggi ke PR = (${a} × ${b}) ÷ ${c} = ${tampil(kunci)}.`: tanya === 'keliling' ? `Keliling = ${a} + ${b} + ${c} = ${kunci} cm.` : `Luas = ½ × ${a} × ${b} = ${kunci} cm².`],
-      caraCepat: `Kenali tripel ${x}-${y}-${z} dikali ${k}.`,
-    },
-  });
-}, (s) => {
-  const [a, b] = angkaDari(teksStem(s));
-  const c = Math.hypot(a, b), t = teksStem(s);
-  return cocokKunci(s, /tinggi/.test(t) ? (a * b) / c : /Keliling/.test(t) ? a + b + c : (a * b) / 2);
-});
-
-/** PK-080 Bangun ruang: balok dan kubus. */
-const balok = famili('pk-balok', 'PK-080', 2000, (r, seed) => {
-  const [pj, lb, tg] = [r.int(3, 15), r.int(2, 12), r.int(2, 10)];
-  const tanya = r.pick(['volume', 'luas', 'rusuk'] as const);
-  const kunci = tanya === 'volume' ? pj * lb * tg : tanya === 'luas' ? 2 * (pj * lb + pj * tg + lb * tg) : 4 * (pj + lb + tg);
-  const satuan = tanya === 'volume' ? ' cm³' : tanya === 'luas' ? ' cm²' : ' cm';
-  const wadah = r.pick(['kotak kado', 'akuarium tanpa tutup', 'kardus', 'balok kayu']);
-  return soalAngka(r, {
-    barisId: 'PK-080', famili: 'pk-balok', seed, tingkat: 'mudah', bentuk: pilihBentuk(r, 0.3), kunci, tampil: (n) => fmt(n) + satuan,
-    stem: [bangunBalok({ panjang: `${pj} cm`, lebar: `${lb} cm`, tinggi: `${tg} cm` }), p(`Sebuah ${wadah === 'akuarium tanpa tutup' ? 'balok' : wadah} berbentuk balok berukuran panjang ${pj} cm, lebar ${lb} cm, dan tinggi ${tg} cm. ${tanya === 'volume' ? 'Volume balok tersebut' : tanya === 'luas' ? 'Luas seluruh permukaan balok tersebut' : 'Panjang seluruh rusuk balok tersebut'} adalah ....`)],
-    salah: [
-      { n: pj * lb * tg, alasan: 'yang dihitung volume' }, { n: 2 * (pj * lb + pj * tg + lb * tg), alasan: 'yang dihitung luas permukaan' },
-      { n: pj * lb + pj * tg + lb * tg, alasan: 'luas setiap pasang sisi hanya dihitung satu kali' }, { n: pj + lb + tg, alasan: 'setiap jenis rusuk hanya dihitung satu kali' },
-      { n: 4 * (pj + lb + tg), alasan: 'yang dihitung panjang seluruh rusuk' }, { n: 2 * (pj * lb + pj * tg), alasan: 'sepasang sisi terlewat' },
-    ],
-    pembahasan: { konsep: 'Volume balok = p × l × t; luas permukaan = 2(pl + pt + lt); panjang rusuk = 4(p + l + t).', diketahui: [`Panjang ${pj} cm, lebar ${lb} cm, tinggi ${tg} cm.`], ditanya: tanya === 'volume' ? 'volume balok.' : tanya === 'luas' ? 'luas permukaan balok.' : 'panjang seluruh rusuk balok.', langkah: [tanya === 'volume' ? `V = ${pj} × ${lb} × ${tg} = ${kunci} cm³.` : tanya === 'luas' ? `L = 2(${pj * lb} + ${pj * tg} + ${lb * tg}) = ${kunci} cm².` : `Panjang rusuk = 4(${pj} + ${lb} + ${tg}) = ${kunci} cm.`] },
-  });
-}, (s) => {
-  const [a, b, c] = angkaDari(teksStem(s)); const t = teksStem(s);
-  return cocokKunci(s, /Volume/.test(t) ? a * b * c : /Luas/.test(t) ? 2 * (a * b + a * c + b * c) : 4 * (a + b + c));
-});
-
-/** PK-081 Garis dan sudut: dua garis sejajar dipotong transversal. */
-const sudut = famili('pk-sudut', 'PK-081', 3000, (r, seed) => {
-  for (let i = 0; i < 40; i++) {
-    const jenis = r.pick(['dalam sepihak', 'sehadap', 'dalam berseberangan'] as const);
-    const [a1, a2] = [r.int(2, 5), r.int(1, 4)];
-    const x = r.int(10, 40);
-    const s1 = a1 * x + r.int(-10, 20);
-    const s2 = jenis === 'dalam sepihak' ? 180 - s1 : s1;
-    const b1 = s1 - a1 * x, b2 = s2 - a2 * x;
-    if (s1 <= 10 || s2 <= 10 || s1 >= 170 || a1 === a2) continue;
-    const ek = (a: number, b: number) => `${a}x ${b < 0 ? '- ' + -b : '+ ' + b}`;
-    return soalAngka(r, {
-      barisId: 'PK-081', famili: 'pk-sudut', seed, tingkat: 'mudah', bentuk: pilihBentuk(r, 0.3), kunci: x,
-      stem: [bangunGarisSejajar({ sudut1: `(${ek(a1, b1)})°`, sudut2: `(${ek(a2, b2)})°`, jenis }), p(`Garis k dan garis l sejajar dan dipotong oleh garis m. Dua sudut ${jenis} yang terbentuk berukuran ${m(`(${ek(a1, b1)})^{\\circ}`)} dan ${m(`(${ek(a2, b2)})^{\\circ}`)}. Nilai x adalah ....`)],
-      salah: [
-        { n: jenis === 'dalam sepihak' ? (b2 - b1) / (a1 - a2) : (180 - b1 - b2) / (a1 + a2), alasan: jenis === 'dalam sepihak' ? 'kedua sudut dianggap sama besar' : 'kedua sudut dianggap berpelurus' },
-        { n: x + 5, alasan: 'salah memindahkan konstanta' }, { n: s1, alasan: 'yang dihitung besar sudut, bukan x' }, { n: x - 5, alasan: 'salah tanda saat menyelesaikan persamaan' },
-      ].filter((o) => Number.isInteger(o.n) && o.n > 0),
-      pembahasan: { konsep: 'Pada dua garis sejajar: sudut sehadap dan dalam berseberangan sama besar; sudut dalam sepihak berjumlah 180°.', diketahui: [`Garis k ∥ l dipotong garis m.`, `Sudut ${jenis}: ${m(`(${ek(a1, b1)})^{\\circ}`)} dan ${m(`(${ek(a2, b2)})^{\\circ}`)}.`], ditanya: `nilai ${m('x')}.`,
-        langkah: [jenis === 'dalam sepihak' ? `${rantai(`(${ek(a1, b1)}) + (${ek(a2, b2)}) = 180`)}\n${rantai(`${a1 + a2}x ${b1 + b2 < 0 ? '- ' + -(b1 + b2) : '+ ' + (b1 + b2)} = 180`)}\n${rantai(`${a1 + a2}x = ${180 - b1 - b2}`)}\n${rantai(`x = ${x}`)}` : `${rantai(`${ek(a1, b1)} = ${ek(a2, b2)}`)}\n${rantai(`${a1 - a2}x = ${b2 - b1}`)}\n${rantai(`x = ${x}`)}`, `Pengecekan: kedua sudut ${s1}° dan ${s2}°.`], jebakan: 'Bedakan sudut dalam sepihak (berpelurus) dengan sudut sehadap/berseberangan (sama besar).' },
-    });
-  }
-  return null;
-}, (s) => {
-  const t = teksStem(s);
-  const e = [...t.matchAll(/\((\d+)x ([+-]) (\d+)\)/g)].map((q) => [Number(q[1]), (q[2] === '-' ? -1 : 1) * Number(q[3])]);
-  const [[a1, b1], [a2, b2]] = e;
-  const x = /sepihak/.test(t) ? (180 - b1 - b2) / (a1 + a2) : (b2 - b1) / (a1 - a2);
-  return cocokKunci(s, x);
-});
-
-/** PK-082 Trigonometri: perbandingan dan kuadran. */
-const trigonometri = famili('pk-trigono', 'PK-082', 600, (r, seed) => {
-  const [x, y, z] = r.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
-  const kuadran = r.pick([1, 2, 3, 4]);
-  const dikenal = r.pick(['sin', 'cos'] as const);
-  const sx = [1, -1, -1, 1][kuadran - 1], sy = [1, 1, -1, -1][kuadran - 1];
-  const sin = (sy * y) / z, cos = (sx * x) / z, tan = (sy * y) / (sx * x);
-  const tanya = r.pick(['cos + tan', 'sin × cos', 'sin - cos'] as const);
-  const hasil = tanya === 'cos + tan' ? (dikenal === 'sin' ? cos + tan : sin + tan) : tanya === 'sin × cos' ? sin * cos : sin - cos;
-  const den = tanya === 'cos + tan' ? z * x : tanya === 'sin × cos' ? z * z : z;
-  const num = Math.round(hasil * den);
-  const fr = (a: number, b: number) => m(pecahan(a, b));
-  const sudutTxt = ['lancip', 'tumpul', 'di kuadran III', 'di kuadran IV'][kuadran - 1];
-  const kenal = dikenal === 'sin' ? `${m('\\sin \\theta')} = ${fr(sy * y, z)}` : `${m('\\cos \\theta')} = ${fr(sx * x, z)}`;
-  const tanyaTxt = tanya === 'cos + tan' ? (dikenal === 'sin' ? m('\\cos \\theta + \\tan \\theta') : m('\\sin \\theta + \\tan \\theta')) : tanya === 'sin × cos' ? m('\\sin \\theta \\cos \\theta') : m('\\sin \\theta - \\cos \\theta');
-  const salahTanda = tanya === 'cos + tan' ? (dikenal === 'sin' ? -cos + tan : -sin + tan) : tanya === 'sin × cos' ? -sin * cos : sin + cos;
-  const opsi = [{ n: num, d: den }, { n: Math.round(salahTanda * den), d: den, alasan: 'tanda salah satu perbandingan tidak disesuaikan dengan kuadran' },
-    { n: Math.round(Math.abs(hasil) * den) * (num < 0 ? 1 : -1), d: den, alasan: 'tanda hasil akhir terbalik' },
-    { n: Math.round((x + y) / z * den), d: den, alasan: 'semua perbandingan dianggap positif dan dijumlahkan' },
-    { n: Math.round(((y * x) / (z * z) + 1) * den), d: den, alasan: 'nilai tidak diperoleh dari perbandingan yang benar' },
-    { n: Math.round(-(x + y) / z * den), d: den, alasan: 'semua perbandingan dianggap negatif' },
-    { n: Math.round(hasil * den) + den, d: den, alasan: 'nilai 1 ikut terjumlah karena identitas sin² + cos² salah dipakai' },
-    { n: Math.round(hasil * den) * 2, d: den, alasan: 'hasil dikalikan dua' }];
-  const pengecoh = opsi.slice(1).filter((o, i, xs) => pecahan(o.n, o.d) !== pecahan(num, den) && xs.findIndex((q) => pecahan(q.n, q.d) === pecahan(o.n, o.d)) === i).map((o) => ({ teks: fr(o.n, o.d), alasan: o.alasan }));
-  if (pengecoh.length < 4) return null;
-  return soalPG(r, {
-    barisId: 'PK-082', famili: 'pk-trigono', seed, tingkat: kuadran > 1 ? 'sulit' : 'sedang', kunci: fr(num, den), pengecoh: pengecoh.slice(0, 4),
-    stem: [p(`Diketahui ${kenal} dengan sudut θ ${sudutTxt}. Nilai ${tanyaTxt} adalah ....`)],
-    pembahasan: {
-      konsep: 'Perbandingan trigonometri dari segitiga acuan; tanda ditentukan kuadran: kuadran I semua positif, II hanya sin, III hanya tan, IV hanya cos.',
-      diketahui: [`${kenal}, sudut θ ${sudutTxt}.`], ditanya: `nilai ${tanyaTxt}.`,
-      langkah: [`Segitiga acuan bersisi ${x}, ${y}, ${z}.`, `Pada sudut ${sudutTxt}: sin θ = ${fr(sy * y, z)}, cos θ = ${fr(sx * x, z)}, tan θ = ${fr(sy * y, sx * x)}.`, `${tanyaTxt} = ${fr(num, den)}.`],
-      jebakan: 'Nilai perbandingan benar tetapi tandanya salah karena kuadran diabaikan.',
-    },
-  });
-}, (s) => {
-  const t = teksStem(s);
-  const fr = t.match(/\\(sin|cos) \\theta\$ = \$(-?)\\frac\{(\d+)\}\{(\d+)\}/)!;
-  const kuad = /lancip/.test(t) ? 1 : /tumpul/.test(t) ? 2 : /III/.test(t) ? 3 : 4;
-  const v = (fr[2] ? -1 : 1) * Number(fr[3]) / Number(fr[4]);
-  const lain = Math.sqrt(1 - v * v);
-  const sx = [1, -1, -1, 1][kuad - 1], sy = [1, 1, -1, -1][kuad - 1];
-  const sin = fr[1] === 'sin' ? v : sy * lain, cos = fr[1] === 'cos' ? v : sx * lain, tan = sin / cos;
-  const tanya = t.match(/Nilai \$(.*?)\$/)![1];
-  const h = tanya.includes('\\cos \\theta + \\tan') ? cos + tan : tanya.includes('\\sin \\theta + \\tan') ? sin + tan : tanya.includes('\\sin \\theta \\cos') ? sin * cos : sin - cos;
-  const nilai = nilaiLatex(s.opsi![s.kunci as number]);
-  return Math.abs(nilai - h) < 1e-9 ? null : `kunci ${nilai} ≠ ${h}`;
-});
-
-/** PK-082 Trigonometri: sudut elevasi/depresi dengan sudut istimewa. */
-const elevasi = famili('pk-elevasi', 'PK-082', 300, (r, seed) => {
-  const t = r.pick([10, 12, 15, 20, 24, 30, 36, 40, 45, 50, 60]);
-  const [s1, s2] = r.pick([[30, 60], [30, 45], [45, 60]]);
-  // jarak mendatar = t / tan(sudut); hasil dalam bentuk a√3 atau a(√3−1) dst.
-  const jarak = (s: number) => (s === 30 ? `${t}\\sqrt{3}` : s === 45 ? `${t}` : `\\frac{${t}}{3}\\sqrt{3}`);
-  const nilai = (s: number) => t / Math.tan((s * Math.PI) / 180);
-  const kunciN = nilai(s1) - nilai(s2);
-  const bentuk = (s1 === 30 && s2 === 60) ? `\\frac{${2 * t}}{3}\\sqrt{3}` : s1 === 30 && s2 === 45 ? `${t}(\\sqrt{3} - 1)` : `${t}\\left(1 - \\frac{1}{3}\\sqrt{3}\\right)`;
-  const pengecoh = [
-    { teks: m(jarak(s1) + '\\text{ m}'), alasan: `itu jarak titik bersudut depresi ${s1}° ke kaki menara` },
-    { teks: m(jarak(s2) + '\\text{ m}'), alasan: `itu jarak titik bersudut depresi ${s2}° ke kaki menara` },
-    { teks: m((s1 === 30 && s2 === 60 ? `\\frac{${4 * t}}{3}\\sqrt{3}` : s1 === 30 && s2 === 45 ? `${t}(\\sqrt{3} + 1)` : `${t}\\left(1 + \\frac{1}{3}\\sqrt{3}\\right)`) + '\\text{ m}'), alasan: 'kedua titik dianggap berada di sisi berlawanan' },
-    { teks: m(`${t}\\sqrt{2}\\text{ m}`), alasan: 'nilai tangen sudut tertukar dengan sinus atau kosinus' },
-  ];
-  return soalPG(r, {
-    barisId: 'PK-082', famili: 'pk-elevasi', seed, tingkat: 'sulit', kunci: m(bentuk + '\\text{ m}'), pengecoh,
-    stem: [p(`Dari puncak menara setinggi ${t} m, titik A dan B di tanah terlihat segaris dengan kaki menara dan berada pada sisi yang sama. Sudut depresi ke titik A adalah ${s1}° dan ke titik B adalah ${s2}°. Jarak AB adalah ....`)],
-    pembahasan: { konsep: 'Jarak mendatar = tinggi ÷ tan(sudut depresi); sudut depresi sama dengan sudut elevasi dari titik di tanah.', diketahui: [`Tinggi menara ${t} m.`, `Sudut depresi ke A ${s1}° dan ke B ${s2}°, A dan B sepihak.`], ditanya: 'jarak AB.', langkah: [`Jarak ke A = ${t} ÷ tan ${s1}° = ${m(jarak(s1))} m.`, `Jarak ke B = ${t} ÷ tan ${s2}° = ${m(jarak(s2))} m.`, `AB = selisihnya = ${m(bentuk)} m ≈ ${fmt(kunciN)} m.`], jebakan: 'Titik di sisi yang sama: jaraknya dikurangkan, bukan dijumlahkan.' },
-  });
-}, (s) => {
-  const [t, s1, s2] = angkaDari(teksStem(s));
-  const harus = t / Math.tan((s1 * Math.PI) / 180) - t / Math.tan((s2 * Math.PI) / 180);
-  const nilai = nilaiLatex(s.opsi![s.kunci as number]);
-  return Math.abs(nilai - harus) < 1e-6 ? null : `kunci ${nilai} ≠ ${harus}`;
-});
-
-/** PK-083 Statistika: frekuensi yang belum diketahui dari rata-rata. */
-const rataan = famili('pk-rataan', 'PK-083', 3000, (r, seed) => {
-  for (let i = 0; i < 40; i++) {
-    const nilai = [r.int(4, 6), 0, 0, 0].map((v, k, a) => (k ? a[0] + k : v));
-    const f = [r.int(2, 6), 0, r.int(2, 8), r.int(1, 5)];
-    const x = r.int(2, 9);
-    f[1] = x;
-    const total = f.reduce((a, b) => a + b, 0), jumlah = f.reduce((a, b, k) => a + b * nilai[k], 0);
-    const rata = jumlah / total;
-    // Rata-rata sama dengan nilai berfrekuensi x membuat persamaan berlaku untuk semua x (soal ambigu).
-    if (Math.abs(Math.round(rata * 100) - rata * 100) > 1e-6 || rata === nilai[1]) continue;
-    return soalAngka(r, {
-      barisId: 'PK-083', famili: 'pk-rataan', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.4), kunci: x,
-      stem: [p('Tabel berikut menunjukkan distribusi frekuensi nilai ulangan sekelompok siswa.'), { t: 'tabel', baris: [['Nilai', ...nilai.map(String)], ['Frekuensi', String(f[0]), 'x', String(f[2]), String(f[3])]] },
-        p(`Jika rata-rata nilai tersebut adalah ${fmt(rata)}, nilai x adalah ....`)],
-      salah: [{ n: x + 1, alasan: 'x tidak dimasukkan ke jumlah frekuensi' }, { n: x - 1, alasan: 'salah menghitung jumlah hasil kali' }, { n: Math.round(rata), alasan: 'rata-rata dianggap sama dengan x' }, { n: x + 2, alasan: 'pembagi hanya memakai frekuensi yang diketahui' }],
-      pembahasan: { konsep: 'Rata-rata data berfrekuensi = Σ(nilai × frekuensi) ÷ Σfrekuensi.', diketahui: [`Nilai ${nilai.join(', ')} dengan frekuensi ${f[0]}, x, ${f[2]}, ${f[3]}.`, `Rata-rata ${fmt(rata)}.`], ditanya: `nilai ${m('x')}.`,
-        langkah: [`Σ(nilai × frekuensi) = ${f[0] * nilai[0]} + ${nilai[1]}x + ${f[2] * nilai[2]} + ${f[3] * nilai[3]} = ${f[0] * nilai[0] + f[2] * nilai[2] + f[3] * nilai[3]} + ${nilai[1]}x; Σf = ${f[0] + f[2] + f[3]} + x.`,
-          `${rantai(`\\frac{${f[0] * nilai[0] + f[2] * nilai[2] + f[3] * nilai[3]} + ${nilai[1]}x}{${f[0] + f[2] + f[3]} + x} = ${String(rata).replace('.', '{,}')}`)}\n${rantai(`${f[0] * nilai[0] + f[2] * nilai[2] + f[3] * nilai[3]} + ${nilai[1]}x = ${String(rata * (f[0] + f[2] + f[3])).replace('.', '{,}')} + ${String(rata).replace('.', '{,}')}x`)}\n${rantai(`${String(Math.round((nilai[1] - rata) * 100) / 100).replace('.', '{,}')}x = ${String(Math.round((rata * (f[0] + f[2] + f[3]) - (f[0] * nilai[0] + f[2] * nilai[2] + f[3] * nilai[3])) * 100) / 100).replace('.', '{,}')}`)}\n${rantai(`x = ${x}`)}`], jebakan: 'x juga harus masuk ke jumlah frekuensi.' },
-    });
-  }
-  return null;
-}, (s) => {
-  const tab = s.stem.find((b) => b.t === 'tabel') as { baris: string[][] };
-  const nilai = tab.baris[0].slice(1).map(Number), f = tab.baris[1].slice(1);
-  const rata = angkaDari((s.stem[s.stem.length - 1] as { teks: string }).teks)[0];
-  const k = f.findIndex((v) => v === 'x');
-  let tetap = 0, n = 0;
-  f.forEach((v, i) => { if (i !== k) { tetap += Number(v) * nilai[i]; n += Number(v); } });
-  return cocokKunci(s, (rata * n - tetap) / (nilai[k] - rata));
-});
-
-/** PK-084 Interpretasi data: tabel dua deret, pernyataan Benar/Salah. */
-const tabelData = famili('pk-tabel', 'PK-084', 5000, (r, seed) => {
-  const tahun = [2021, 2022, 2023, 2024];
-  const a = [r.int(8, 15) * 10]; const b = [r.int(10, 16) * 10];
-  for (let i = 1; i < 4; i++) { a.push(a[i - 1] + r.int(1, 4) * 10); b.push(b[i - 1] + r.int(0, 2) * 10); }
-  const [x, y, narasi, kolom] = r.pick([['Wisata alam', 'Wisata budaya', 'jumlah pengunjung (dalam ribu orang) pada dua tempat wisata', 'Tempat'], ['Toko A', 'Toko B', 'banyak barang yang terjual (unit) di dua toko', 'Toko'], ['Kelas X', 'Kelas XI', 'jumlah siswa kelas X dan kelas XI (orang)', 'Kelas']]);
-  const naik = (s: number[], i: number) => ((s[i] - s[i - 1]) / s[i - 1]) * 100;
-  const rataA = a.reduce((p2, q) => p2 + q, 0) / 4, rataB = b.reduce((p2, q) => p2 + q, 0) / 4;
-  const pertama = tahun.find((_, i) => a[i] > b[i]);
-  const kandidat = [
-    { teks: `Rata-rata ${x} per tahun lebih tinggi daripada ${y}.`, benar: rataA > rataB, alasan: `rata-rata ${x} = (${a.join(' + ')}) ÷ 4 = ${fmt(rataA)}, sedangkan ${y} = (${b.join(' + ')}) ÷ 4 = ${fmt(rataB)}` },
-    { teks: `Kenaikan persentase ${x} dari 2021 ke 2022 lebih besar daripada kenaikan persentase ${y} pada periode yang sama.`, benar: naik(a, 1) > naik(b, 1), alasan: `${x}: (${a[1]} − ${a[0]}) ÷ ${a[0]} × 100% = ${fmt(naik(a, 1))}%, sedangkan ${y}: (${b[1]} − ${b[0]}) ÷ ${b[0]} × 100% = ${fmt(naik(b, 1))}%` },
-    { teks: `Total ${x} dan ${y} pada 2024 adalah ${a[3] + b[3]}.`, benar: true, alasan: `${a[3]} + ${b[3]} = ${a[3] + b[3]}` },
-    { teks: `${x} pertama kali melampaui ${y} pada tahun ${pertama ?? 2024}.`, benar: pertama !== undefined, alasan: `bandingkan per tahun: ${tahun.map((t, i) => `${t} ${a[i]} ${a[i] > b[i] ? '>' : a[i] === b[i] ? '=' : '<'} ${b[i]}`).join('; ')}; ${pertama ? `yang pertama kali lebih besar adalah ${pertama}` : `${x} tidak pernah melampaui ${y}`}` },
-    { teks: `Selisih ${x} dan ${y} pada 2023 adalah ${Math.abs(a[2] - b[2]) + 10}.`, benar: false, alasan: `selisihnya |${a[2]} − ${b[2]}| = ${Math.abs(a[2] - b[2])}` },
-  ];
-  return soalBS(r, {
-    barisId: 'PK-084', famili: 'pk-tabel', seed, tingkat: 'hots',
-    stem: [p(`Tabel berikut menunjukkan ${narasi} selama empat tahun.`), { t: 'tabel', baris: [[kolom, ...tahun.map(String)], [x, ...a.map(String)], [y, ...b.map(String)]] }, p('Tentukan Benar atau Salah untuk setiap pernyataan berikut.')],
-    pernyataan: r.shuffle(kandidat).slice(0, 4),
-    pembahasan: { konsep: 'Interpretasi tabel: membaca nilai, selisih, persentase perubahan, dan rata-rata.', diketahui: [`${kap1(narasi)} 2021–2024: ${x} ${a.join(', ')}; ${y} ${b.join(', ')}.`], ditanya: 'kebenaran setiap pernyataan.', langkah: [`Jumlah dan rata-rata: ${x} ${a.reduce((p2, q) => p2 + q, 0)} ÷ 4 = ${fmt(rataA)}; ${y} ${b.reduce((p2, q) => p2 + q, 0)} ÷ 4 = ${fmt(rataB)}.`, `Kenaikan 2021→2022: ${x} ${a[1] - a[0]} dari ${a[0]} (${fmt(naik(a, 1))}%); ${y} ${b[1] - b[0]} dari ${b[0]} (${fmt(naik(b, 1))}%).`, `Selisih 2023: |${a[2]} − ${b[2]}| = ${Math.abs(a[2] - b[2])}; total 2024: ${a[3]} + ${b[3]} = ${a[3] + b[3]}.`], caraCepat: 'Hitung sekali jumlah setiap baris, selisih per tahun, dan kenaikan 2021→2022, lalu cocokkan dengan setiap pernyataan.', jebakan: 'Kenaikan persentase berbeda dengan kenaikan nominal.' },
-  });
-}, (s) => {
-  const tab = s.stem.find((b) => b.t === 'tabel') as { baris: string[][] };
-  const a = tab.baris[1].slice(1).map(Number), b = tab.baris[2].slice(1).map(Number), x = tab.baris[1][0], y = tab.baris[2][0];
-  for (const [i, t] of (s.pernyataan ?? []).entries()) {
-    let benar: boolean | null = null;
-    if (t.startsWith('Rata-rata')) benar = a.reduce((p2, q) => p2 + q, 0) > b.reduce((p2, q) => p2 + q, 0);
-    else if (t.startsWith('Kenaikan')) benar = (a[1] - a[0]) / a[0] > (b[1] - b[0]) / b[0];
-    else if (t.startsWith('Total')) benar = angkaDari(t).pop() === a[3] + b[3];
-    else if (t.includes('pertama kali')) { const th = angkaDari(t).pop()!; const k = th - 2021; benar = a[k] > b[k] && a.slice(0, k).every((v, j) => v <= b[j]); }
-    else if (t.startsWith('Selisih')) benar = angkaDari(t).pop() === Math.abs(a[2] - b[2]);
-    void x; void y;
-    if (benar === null) return 'pernyataan tidak dikenali';
-    if ((s.kunci as string[])[i] !== (benar ? 'Benar' : 'Salah')) return `pernyataan ${i + 1} kunci salah`;
-  }
-  return null;
-});
-
-/** PK-085 Peluang: dua bola sekaligus. */
-const peluangBola = famili('pk-bola', 'PK-085', 300, (r, seed) => {
-  const mr = r.int(3, 8), bi = r.int(2, 7), tanya = r.pick(['sewarna', 'berbeda'] as const);
-  const n = mr + bi, total = C(n, 2), sew = C(mr, 2) + C(bi, 2), beda = mr * bi;
-  const kunci = tanya === 'sewarna' ? sew : beda;
-  const fr = (a: number) => m(pecahan(a, total));
-  const pengecoh = [{ teks: fr(tanya === 'sewarna' ? beda : sew), alasan: tanya === 'sewarna' ? 'yang dihitung peluang berbeda warna' : 'yang dihitung peluang sewarna' }, { teks: fr(C(mr, 2)), alasan: 'hanya dua bola merah yang dihitung' }, { teks: fr(C(bi, 2)), alasan: 'hanya dua bola biru yang dihitung' }, { teks: m(pecahan(mr, n)), alasan: 'yang dihitung peluang satu bola merah' },
-    { teks: m(pecahan(tanya === 'sewarna' ? mr * mr + bi * bi : 2 * mr * bi, n * n)), alasan: 'pengambilan dianggap dengan pengembalian' }, { teks: m(pecahan(kunci, n * (n - 1))), alasan: 'ruang sampel dihitung sebagai permutasi' }]
-    .filter((o, i, xs) => o.teks !== fr(kunci) && xs.findIndex((q) => q.teks === o.teks) === i).slice(0, 4);
-  if (pengecoh.length < 4) return null;
-  return soalPG(r, {
-    barisId: 'PK-085', famili: 'pk-bola', seed, tingkat: 'mudah', kunci: fr(kunci), pengecoh,
-    stem: [p(`Sebuah kantong berisi ${mr} bola merah dan ${bi} bola biru. Dua bola diambil sekaligus secara acak. Peluang terambil dua bola ${tanya === 'sewarna' ? 'sewarna' : 'berbeda warna'} adalah ....`)],
-    pembahasan: { konsep: 'Peluang = banyak kejadian ÷ banyak ruang sampel; pengambilan sekaligus memakai kombinasi.', diketahui: [`${mr} bola merah dan ${bi} bola biru; dua bola diambil sekaligus.`], ditanya: `peluang terambil dua bola ${tanya === 'sewarna' ? 'sewarna' : 'berbeda warna'}.`, langkah: [`n(S) = C(${n}, 2) = ${total}.`, tanya === 'sewarna' ? `Sewarna = C(${mr},2) + C(${bi},2) = ${C(mr, 2)} + ${C(bi, 2)} = ${sew}.` : `Berbeda warna = ${mr} × ${bi} = ${beda}.`, `Peluang = ${fr(kunci)}.`], jebakan: '"Sewarna" mencakup dua merah atau dua biru.' },
-  });
-}, (s) => {
-  const [mr, bi] = angkaDari(teksStem(s)); const n = mr + bi;
-  const harus = (/sewarna/.test(teksStem(s)) ? C(mr, 2) + C(bi, 2) : mr * bi) / C(n, 2);
-  const k = s.opsi![s.kunci as number].match(/\\frac\{(\d+)\}\{(\d+)\}/)!;
-  return Math.abs(Number(k[1]) / Number(k[2]) - harus) < 1e-9 ? null : 'peluang salah';
-});
-
-/** PK-086 Aturan pencacahan: bilangan genap dari angka berbeda. */
-const susunAngka = famili('pk-susun-angka', 'PK-086', 500, (r, seed) => {
-  const angka = r.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, r.int(5, 7)).sort((a, b) => a - b);
-  const digit = r.pick([3, 4]);
-  if (!angka.some((d) => d % 2 === 0)) return null;
-  let n = 0;
-  const cari = (pakai: number[]) => {
-    if (pakai.length === digit) { if (pakai[0] !== 0 && pakai[digit - 1] % 2 === 0) n++; return; }
-    for (const d of angka) if (!pakai.includes(d)) cari([...pakai, d]);
-  };
-  cari([]);
-  const semua = P(angka.length, digit) - (angka.includes(0) ? P(angka.length - 1, digit - 1) : 0);
-  return soalAngka(r, {
-    barisId: 'PK-086', famili: 'pk-susun-angka', seed, tingkat: angka.includes(0) ? 'sulit' : 'sedang', bentuk: pilihBentuk(r, 0.3), kunci: n,
-    stem: [p(`Dari angka-angka ${angka.join(', ')} akan disusun bilangan genap ${digit} angka dengan angka-angka berbeda. Banyak bilangan yang dapat dibentuk adalah ....`)],
-    salah: [{ n: semua, alasan: 'syarat genap diabaikan' }, { n: P(angka.length, digit) / 2, alasan: 'dianggap separuh susunan bernilai genap' }, { n: angka.filter((d) => d % 2 === 0).length * P(angka.length - 1, digit - 1), alasan: 'angka 0 di depan tidak dikeluarkan' }, { n: n + digit, alasan: 'kasus angka satuan tidak dipisah' }],
-    pembahasan: { konsep: 'Aturan perkalian: isi posisi yang paling dibatasi lebih dulu (satuan genap, ribuan/ratusan bukan 0), pisahkan kasus bila pembatasnya saling memengaruhi.', diketahui: [`Angka yang tersedia: ${angka.join(', ')}.`, `Bilangan genap ${digit} angka, angka-angkanya berbeda.`], ditanya: 'banyak bilangan yang dapat dibentuk.', langkah: angka.includes(0)
-      ? [`Kasus satuan 0: ${Array.from({ length: digit - 1 }, (_, i) => angka.length - 1 - i).join(' × ')} = ${P(angka.length - 1, digit - 1)}.`, `Kasus satuan genap selain 0 (${angka.filter((d) => d % 2 === 0 && d !== 0).length} pilihan): ${angka.filter((d) => d % 2 === 0 && d !== 0).length} × ${[angka.length - 2, ...Array.from({ length: digit - 2 }, (_, i) => angka.length - 2 - i)].join(' × ')} = ${n - P(angka.length - 1, digit - 1)}.`, `Total = ${P(angka.length - 1, digit - 1)} + ${n - P(angka.length - 1, digit - 1)} = ${n}.`]
-      : [`Satuan genap: ${angka.filter((d) => d % 2 === 0).length} pilihan.`, `Posisi lain: ${Array.from({ length: digit - 1 }, (_, i) => angka.length - 1 - i).join(' × ')} = ${P(angka.length - 1, digit - 1)}.`, `Total = ${angka.filter((d) => d % 2 === 0).length} × ${P(angka.length - 1, digit - 1)} = ${n}.`], jebakan: 'Angka 0 tidak boleh di posisi depan, dan bila 0 dipakai di satuan pilihan depan bertambah satu.' },
-  });
-}, (s) => {
-  const t = teksStem(s);
-  const angka = t.match(/angka-angka ([\d, ]+) akan/)![1].split(',').map(Number);
-  const digit = Number(t.match(/genap (\d) angka/)![1]);
-  let n = 0;
-  const cari = (pakai: number[]) => { if (pakai.length === digit) { if (pakai[0] !== 0 && pakai[digit - 1] % 2 === 0) n++; return; } for (const d of angka) if (!pakai.includes(d)) cari([...pakai, d]); };
-  cari([]);
-  return cocokKunci(s, n);
-});
-
-/** PK-087 Permutasi: berjajar dengan dua orang bersebelahan / tidak, atau melingkar. */
-const permutasi = famili('pk-permutasi', 'PK-087', 60, (r, seed) => {
-  const n = r.int(5, 8), jenis = r.pick(['baris-sebelah', 'baris-tidak', 'lingkar-tidak'] as const);
-  const [a, b] = r.shuffle(NAMA).slice(0, 2);
-  const kunci = jenis === 'baris-sebelah' ? 2 * faktorialN(n - 1) : jenis === 'baris-tidak' ? faktorialN(n) - 2 * faktorialN(n - 1) : faktorialN(n - 1) - 2 * faktorialN(n - 2);
-  return soalAngka(r, {
-    barisId: 'PK-087', famili: 'pk-permutasi', seed, tingkat: jenis === 'lingkar-tidak' ? 'sulit' : 'sedang', bentuk: pilihBentuk(r, 0.4), kunci,
-    stem: [p(`${n} orang, termasuk ${a} dan ${b}, akan ${jenis.startsWith('lingkar') ? 'duduk mengelilingi meja bundar' : 'berdiri berjajar untuk difoto'}. Banyak susunan agar ${a} dan ${b} ${jenis === 'baris-sebelah' ? 'selalu bersebelahan' : 'tidak bersebelahan'} adalah ....`)],
-    salah: [{ n: jenis.startsWith('lingkar') ? faktorialN(n - 1) : faktorialN(n), alasan: 'syarat bersebelahan diabaikan' }, { n: jenis === 'baris-sebelah' ? faktorialN(n - 1) : faktorialN(n) - faktorialN(n - 1), alasan: 'susunan di dalam pasangan tidak dikalikan 2' }, { n: jenis.startsWith('lingkar') ? faktorialN(n) - 2 * faktorialN(n - 1) : 2 * faktorialN(n - 1), alasan: jenis.startsWith('lingkar') ? 'dihitung sebagai susunan berjajar' : 'yang dihitung susunan bersebelahan' }, { n: kunci + faktorialN(n - 2), alasan: 'komplemen dihitung keliru' }],
-    pembahasan: { diketahui: [`${n} orang, termasuk ${a} dan ${b}.`, jenis.startsWith('lingkar') ? 'Duduk mengelilingi meja bundar.' : 'Berdiri berjajar.'], ditanya: `banyak susunan agar ${a} dan ${b} ${jenis === 'baris-sebelah' ? 'selalu bersebelahan' : 'tidak bersebelahan'}.`, konsep: jenis.startsWith('lingkar') ? 'Permutasi siklis n objek = (n − 1)!; syarat tidak bersebelahan dihitung dengan komplemen.' : 'Permutasi n objek berjajar = n!; dua orang bersebelahan dianggap satu kesatuan (dikali 2).', langkah: [jenis === 'baris-sebelah' ? `Satukan ${a}–${b}: ${n - 1}! × 2 = ${kunci}.` : jenis === 'baris-tidak' ? `${n}! − 2 × ${n - 1}! = ${faktorialN(n)} − ${2 * faktorialN(n - 1)} = ${kunci}.` : `(${n} − 1)! − 2 × (${n} − 2)! = ${faktorialN(n - 1)} − ${2 * faktorialN(n - 2)} = ${kunci}.`] },
-  });
-}, (s) => {
-  const t = teksStem(s); const n = angkaDari(t)[0];
-  const k = /bundar/.test(t) ? faktorialN(n - 1) - 2 * faktorialN(n - 2) : /selalu bersebelahan/.test(t) ? 2 * faktorialN(n - 1) : faktorialN(n) - 2 * faktorialN(n - 1);
-  return cocokKunci(s, k);
-});
-function faktorialN(n: number): number { let h = 1; for (let i = 2; i <= n; i++) h *= i; return h; }
-
-/** PK-088 Kombinasi: panitia dengan syarat minimal. */
-const kombinasi = famili('pk-kombinasi', 'PK-088', 400, (r, seed) => {
-  const pria = r.int(4, 8), wanita = r.int(3, 7), k = r.int(3, 5), min = r.int(1, Math.min(3, k - 1));
-  if (wanita < min) return null;
-  let n = 0; for (let w = min; w <= Math.min(k, wanita); w++) n += C(wanita, w) * C(pria, k - w);
-  return soalAngka(r, {
-    barisId: 'PK-088', famili: 'pk-kombinasi', seed, tingkat: min > 1 ? 'sulit' : 'sedang', bentuk: pilihBentuk(r, 0.2), kunci: n,
-    stem: [p(`Sebuah panitia beranggotakan ${k} orang akan dipilih dari ${pria} pria dan ${wanita} wanita. Jika panitia harus memuat sedikitnya ${min} wanita, banyak cara memilih panitia adalah ....`)],
-    salah: [{ n: C(pria + wanita, k), alasan: 'syarat sedikitnya wanita diabaikan' }, { n: C(wanita, min) * C(pria, k - min), alasan: 'hanya kasus tepat ' + min + ' wanita yang dihitung' }, { n: C(wanita, min) * C(pria + wanita - min, k - min), alasan: 'cara "pilih dulu yang wajib" menghitung ganda' }, { n: P(pria + wanita, k) / k, alasan: 'urutan dianggap berpengaruh' }],
-    pembahasan: { konsep: 'Kombinasi C(n, r); syarat "sedikitnya" dihitung per kasus banyak wanita lalu dijumlahkan.', diketahui: [`${pria} pria dan ${wanita} wanita.`, `Panitia ${k} orang dengan sedikitnya ${min} wanita.`], ditanya: 'banyak cara memilih panitia.', langkah: Array.from({ length: Math.min(k, wanita) - min + 1 }, (_, i) => `${min + i} wanita: C(${wanita},${min + i}) × C(${pria},${k - min - i}) = ${C(wanita, min + i) * C(pria, k - min - i)}.`).concat([`Total = ${n}.`]), jebakan: 'Memilih wanita wajib lebih dulu lalu sisanya bebas menghasilkan hitungan ganda.' },
-  });
-}, (s) => {
-  const [k, pria, wanita, min] = angkaDari(teksStem(s));
-  let n = 0; for (let w = min; w <= Math.min(k, wanita); w++) n += C(wanita, w) * C(pria, k - w);
-  return cocokKunci(s, n);
-});
-
-export const FAMILI_PK: Famili[] = [operasi, ...FAMILI_PK_HOTS, ...FAMILI_PK_BARU, kpkLampu, fpbBagi, pekerja, diskon, untung, spldv, logaritma, fungsiLinear, invers, barisan, pythagoras, balok, sudut, trigonometri, elevasi, rataan, tabelData, peluangBola, susunAngka, permutasi, kombinasi];
+export const FAMILI_PK: Famili[] = [operasi, ...FAMILI_PK_HOTS, ...FAMILI_PK_BARU, kpkLampu, fpbBagi, pekerja, diskon, untung, ...FAMILI_PK_ALJABAR, ...FAMILI_PK_RUANG, ...FAMILI_PK_DATA];

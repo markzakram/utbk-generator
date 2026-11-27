@@ -99,7 +99,7 @@ export function PanelMutu({ soal: s }: { soal: Soal }) {
   const asal: [string, string][] = s.sumber === 'bank'
     ? [['Sumber', `Bank ACC · ${s.subtes} Paket ${s.asal.paket} no. ${s.asal.nomor}`], ['Berkas', s.asal.berkas ?? '—'], ['Guru', s.asal.guru || '—'], ['Materi', s.asal.subbabDiisi ? `Kosong di dokumen; subbab diisi dari isi soal (${s.asal.subbabDiisi}), perlu dicek` : s.asal.materiAsli || '—']]
     : s.sumber === 'variasi'
-      ? [['Sumber', 'Variasi lokal'], ['Famili', s.asal.famili ?? '—'], ['Seed', s.asal.seed ?? '—']]
+      ? [['Sumber', 'Variasi lokal'], ['Famili', s.asal.famili ?? '—'], ...(s.asal.cerita ? [['Kerangka cerita', s.asal.cerita] as [string, string]] : []), ['Seed', s.asal.seed ?? '—']]
       : [['Sumber', `AI · ${s.asal.model ?? '—'}${s.asal.effort ? ' · effort ' + s.asal.effort : ''}`], ...(s.asal.ranah ? [['Ranah', s.asal.ranah] as [string, string]] : []),
         ...(s.asal.tema ? [['Topik', s.asal.tema] as [string, string]] : []), ['Sumber teks', 'Ilustratif; tokoh dan data rekaan'], ['Telaah', `${s.telaah?.status ?? 'draf'}${s.telaah?.oleh ? ' · ' + s.telaah.oleh : ''}`]];
   return (

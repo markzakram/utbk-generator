@@ -150,8 +150,17 @@ export function perbaikiBacaan(paket: Soal[][], unit: UnitTO[], dipakai: Set<str
  * Isi TO subtes soal tunggal (PU, PK): soal HOTS lebih dulu sampai standar terpenuhi, lalu sisanya dengan memperhatikan
  * bentuk soal, prioritas sumber, dan agar satu famili tidak terpakai dua kali dalam satu paket.
  */
-export function isiTunggal(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, sudah: Soal[][], acak: Acak): UnitTO[][] {
+/**
+ * `kerangka` (lib/variasi/skenario.ts kerangkaSoal): calon yang kerangka ceritanya sudah dipakai TO sebelumnya atau nomor lain
+ * di TO yang sama diberi skor rendah, jadi TO berikutnya memakai cerita lain bila ada. Penaltinya (−10) di bawah penalti
+ * kelebihan bentuk (−15) dan HOTS (−30): standar bentuk dan HOTS tetap didahulukan, kerangka yang masih terulang ditukar
+ * sesudahnya oleh sebarStandar dengan calon berbentuk dan bertingkat sama. `kerangkaAwal`: kerangka yang sudah
+ * dipakai batch lama (mode --lanjut).
+ */
+export function isiTunggal(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, sudah: Soal[][], acak: Acak, kerangka?: (s: Soal) => string | null, kerangkaAwal: Iterable<string> = []): UnitTO[][] {
   const pakai = new Set<string>();
+  const pakaiK = new Set<string>(kerangkaAwal);
+  const kunciK = (u: UnitTO) => (kerangka ? kerangka(u.soal[0]) : null);
   const menurutBaris = new Map<string, UnitTO[]>();
   for (const u of unit) { const k = u.soal[0].barisId; if (!menurutBaris.has(k)) menurutBaris.set(k, []); menurutBaris.get(k)!.push(u); }
   const famili = (u: UnitTO) => u.soal[0].asal.famili;
@@ -159,13 +168,14 @@ export function isiTunggal(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, s
     let terbaik: { pilih: UnitTO[]; nilai: number } | null = null;
     const posisi = [...q].flatMap(([k, n]) => Array.from({ length: Math.max(0, n) }, () => k));
     for (let c = 0; c < 24; c++) {
-      const pilih: UnitTO[] = [], lokal = new Set<string>(), fam = new Set<string>();
+      const pilih: UnitTO[] = [], lokal = new Set<string>(), fam = new Set<string>(), kLokal = new Set<string>();
       const h = hitung(sudah[i]);
-      const ambil = (u: UnitTO) => { pilih.push(u); lokal.add(u.id); const f = famili(u); if (f) fam.add(f); const x = hitung(u.soal); h.hots += x.hots; h.bs += x.bs; h.isian += x.isian; };
+      const ambil = (u: UnitTO) => { pilih.push(u); lokal.add(u.id); const f = famili(u); if (f) fam.add(f); const kk = kunciK(u); if (kk) kLokal.add(kk); const x = hitung(u.soal); h.hots += x.hots; h.bs += x.bs; h.isian += x.isian; };
+      const ulangK = (u: UnitTO) => { const kk = kunciK(u); return !!kk && (pakaiK.has(kk) || kLokal.has(kk)); };
       const bebas = (k: string) => (menurutBaris.get(k) ?? []).filter((u) => !pakai.has(u.id) && !lokal.has(u.id));
       const skor = (u: UnitTO) => {
         const s = u.soal[0], f = famili(u);
-        return -12 * u.urut + (f && fam.has(f) ? -8 : 2)
+        return -12 * u.urut + (f && fam.has(f) ? -8 : 2) + (ulangK(u) ? -10 : 0)
           + (s.tingkat === 'hots' ? (h.hots < std.hots ? 6 : -30) : 0)
           + (s.bentuk === 'bs' ? (h.bs < std.bs ? 15 : -15) : s.bentuk === 'isian' ? (h.isian < std.isian ? 15 : -15) : 0);
       };
@@ -188,10 +198,12 @@ export function isiTunggal(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, s
       }
       const isi = pilih.flatMap((u) => u.soal);
       const fams = pilih.map(famili).filter(Boolean);
-      const nilai = (posisi.length - isi.length) * 1000 + selisih([...sudah[i], ...isi], std) + 2 * (fams.length - new Set(fams).size) + 0.2 * pilih.reduce((a, u) => a + u.urut, 0);
+      const ks = pilih.map(kunciK).filter((x): x is string => !!x);
+      const ulang = ks.filter((x) => pakaiK.has(x)).length + ks.length - new Set(ks).size;
+      const nilai = (posisi.length - isi.length) * 1000 + selisih([...sudah[i], ...isi], std) + 2 * (fams.length - new Set(fams).size) + 3 * ulang + 0.2 * pilih.reduce((a, u) => a + u.urut, 0);
       if (!terbaik || nilai < terbaik.nilai) terbaik = { pilih, nilai };
     }
-    for (const u of terbaik?.pilih ?? []) pakai.add(u.id);
+    for (const u of terbaik?.pilih ?? []) { pakai.add(u.id); const kk = kunciK(u); if (kk) pakaiK.add(kk); }
     return terbaik?.pilih ?? [];
   });
   // TO yang HOTS-nya masih kurang menukar soal nonHOTS dengan soal HOTS subbab sama yang belum terpakai TO mana pun.

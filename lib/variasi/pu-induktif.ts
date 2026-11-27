@@ -210,3 +210,19 @@ const kuantor = famili('pu-kuantor', 'PU-006', 1500, (r, seed) => {
 });
 
 export const FAMILI_PU_INDUKTIF: Famili[] = [kriteria, kuantor];
+
+/**
+ * Skenario soal PU-006 dari famili: kelompok kuantor (mis. penerima bonus akhir tahun) atau ranah aturan kriteria (mis. relawan
+ * tanggap bencana). Nama, premis kedua, pernyataan, dan angka batas berganti, tetapi skenarionya sama dan terbaca berulang.
+ */
+export function skenarioPU006(s: Pick<Soal, 'stem' | 'asal'>): string | null {
+  if (s.asal?.famili === 'pu-kuantor') {
+    const t = teksStem(s as Soal), i = KELOMPOK.findIndex(([a]) => t.includes(`Semua ${a} adalah`));
+    return i >= 0 ? `kuantor-${i}` : null;
+  }
+  if (s.asal?.famili === 'pu-kriteria') {
+    const t = teksStem(s as Soal), i = RANAH.findIndex((r) => t.includes(r.pembuka.replace(/:$/, '')));
+    return i >= 0 ? `kriteria-${i}` : null;
+  }
+  return null;
+}

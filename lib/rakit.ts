@@ -4,7 +4,7 @@ import { kumpulanCalon, urutSumber } from './pool';
 import { rng } from './rng';
 import { RAGAM_TO, STANDAR, blokTO } from './standar';
 import { sidikIsi } from './variasi/famili';
-import { konteksCerita } from './variasi/pu';
+import { kerangkaSoal, skenarioSoal } from './variasi/skenario';
 import { SUBTES, type Batch, type Kekurangan, type Paket, type Pengaturan, type Soal, type Stimulus, type Subtes } from './types';
 
 export function pengaturanAwal(profil: Pengaturan['profil'] = '10to5latsol'): Pengaturan {
@@ -207,11 +207,33 @@ function sebarGlobal(unit: Unit[], paket: Paket[], sisa: Kebutuhan[], ulangLatso
 }
 
 /**
+ * Buang unit yang skenario cerita logikanya sudah dipakai, lalu sisakan satu unit per skenario (untuk latsol dan perakitan
+ * tanpa standar). Kerangka cerita hitungan bersifat lunak: unit yang kerangkanya sudah dipakai (atau sudah muncul lebih dulu
+ * di daftar) tidak dibuang, hanya ditempatkan sesudah unit bersumber sama yang kerangkanya belum dipakai.
+ */
+function saringSkenario<T extends Unit>(unit: T[], skenario: Set<string>, kerangka: Set<string>): T[] {
+  const lihat = new Set(skenario), lihatK = new Set(kerangka);
+  return unit.flatMap((u) => {
+    const k = skenarioSoal(u.soal[0]);
+    if (k) {
+      if (lihat.has(k)) return [];
+      lihat.add(k);
+      return [u];
+    }
+    const c = kerangkaSoal(u.soal[0]);
+    if (!c) return [u];
+    if (lihatK.has(c)) return [{ ...u, urut: u.urut + 0.5 }];
+    lihatK.add(c);
+    return [u];
+  });
+}
+
+/**
  * Perakitan menurut standar akademik. TO diisi lebih dulu: subtes berbacaan hanya menerima bacaan utuh dengan banyak soal
  * yang tepat, subtes soal tunggal memperhatikan kuota HOTS dan bentuk. Yang belum terpakai masuk latsol, tempat bacaan boleh
  * dipakai sebagian karena latsol belum punya pola baku. Pada mode cadangan, soal bank hanya menambal sesudah soal baru.
  */
-function sebarStandar(subtes: Subtes, unit: Unit[], paket: Paket[], sisa: Kebutuhan[], ulangLatsol: boolean, acak: Acak, peringkat: Record<Soal['sumber'], number>): Soal[][] {
+function sebarStandar(subtes: Subtes, unit: Unit[], paket: Paket[], sisa: Kebutuhan[], ulangLatsol: boolean, acak: Acak, peringkat: Record<Soal['sumber'], number>, kerangkaLama: Set<string>): Soal[][] {
   const std = STANDAR[subtes];
   const ambil: Soal[][] = paket.map(() => []);
   const iTO = paket.flatMap((pk, i) => (pk.jenis === 'to' ? [i] : [])), iLatsol = paket.flatMap((pk, i) => (pk.jenis === 'latsol' ? [i] : []));
@@ -236,7 +258,7 @@ function sebarStandar(subtes: Subtes, unit: Unit[], paket: Paket[], sisa: Kebutu
     const tahapBank = tahap.some(bank);
     const kuota = iTO.map((i, k) => new Map([...sisa[i]].map(([id, n]) => [id, n - (tahapBank ? 0 : cadang[k].get(id) ?? 0)] as [string, number])));
     const sudah = iTO.map((i) => ambil[i]);
-    const hasil = std.pola ? tutupSemua(calon, kuota, std, sudah, acak) : isiTunggal(calon, kuota, std, sudah, acak);
+    const hasil = std.pola ? tutupSemua(calon, kuota, std, sudah, acak) : isiTunggal(calon, kuota, std, sudah, acak, kerangkaSoal, kerangkaLama);
     hasil.forEach((us, k) => {
       const i = iTO[k];
       for (const u of us) {
@@ -251,28 +273,34 @@ function sebarStandar(subtes: Subtes, unit: Unit[], paket: Paket[], sisa: Kebutu
     perbaikiBacaan(paketTO, unit.filter(layak), dipakai, std);
     iTO.forEach((i, k) => { ambil[i] = paketTO[k]; });
   }
-  // Dua soal logika bercerita sama (klausa dan premis sama) tidak boleh berada dalam satu TO: tukar dengan calon lain yang
-  // subbab, bentuk, dan tingkatnya sama. Soal yang dilepas kembali ke stok latsol.
+  // Skenario cerita (cerita logika, narasi silogisme, kelompok kuantor, ranah kriteria; lib/variasi/skenario.ts) hanya dipakai
+  // sekali di seluruh batch, termasuk antar-TO: peserta yang mengerjakan TO berurutan tidak boleh membaca premis yang sama lagi.
+  // Kerangka cerita soal hitungan (famili + kerangka, kerangkaSoal) juga dihindari terulang. Soal yang skenario atau
+  // kerangkanya sudah dipakai ditukar dengan calon bersubbab, bentuk, dan tingkat sama yang belum dipakai. Bila tidak ada,
+  // nomor skenario logika dibiarkan kurang agar rencana AI menulis soal baru, sedangkan kerangka hitungan boleh terulang.
+  const skenario = new Set<string>(), kerangka = new Set<string>(kerangkaLama);
+  const sudahDipakai = (s: Soal) => { const k = skenarioSoal(s); if (k) return skenario.has(k); const c = kerangkaSoal(s); return !!c && kerangka.has(c); };
+  const catat = (s: Soal) => { const k = skenarioSoal(s); if (k) skenario.add(k); const c = kerangkaSoal(s); if (c) kerangka.add(c); };
   if (!std.pola) iTO.forEach((i) => {
-    const ada = new Set<string>();
-    ambil[i] = ambil[i].map((s) => {
-      const k = konteksCerita(s);
-      if (!k || !ada.has(k)) { if (k) ada.add(k); return s; }
+    const hasil: Soal[] = [];
+    for (const s of ambil[i]) {
+      if (!sudahDipakai(s)) { catat(s); hasil.push(s); continue; }
       const ganti = acak(unit.filter((u) => layak(u) && !dipakai.has(u.id))).find((u) => {
-        const x = u.soal[0], kx = konteksCerita(x);
-        return x.barisId === s.barisId && x.bentuk === s.bentuk && x.tingkat === s.tingkat && (!kx || !ada.has(kx));
+        const x = u.soal[0];
+        return x.barisId === s.barisId && x.bentuk === s.bentuk && x.tingkat === s.tingkat && !sudahDipakai(x);
       });
-      if (!ganti) return s;
+      if (!ganti && !skenarioSoal(s)) { catat(s); hasil.push(s); continue; }
       const lama = unit.find((u) => u.soal[0].id === s.id);
       if (lama) dipakai.delete(lama.id);
+      if (!ganti) { sisa[i].set(s.barisId, (sisa[i].get(s.barisId) ?? 0) + 1); continue; }
       dipakai.add(ganti.id);
-      const kx = konteksCerita(ganti.soal[0]);
-      if (kx) ada.add(kx);
-      return ganti.soal[0];
-    });
+      catat(ganti.soal[0]);
+      hasil.push(ganti.soal[0]);
+    }
+    ambil[i] = hasil;
   });
   const sisaLatsol = iLatsol.map((i) => sisa[i]);
-  sebarGlobal(unit.filter((u) => !dipakai.has(u.id)), iLatsol.map((i) => paket[i]), sisaLatsol, false, acak, peringkat).forEach((a, k) => ambil[iLatsol[k]].push(...a));
+  sebarGlobal(saringSkenario(unit.filter((u) => !dipakai.has(u.id)), skenario, kerangka), iLatsol.map((i) => paket[i]), sisaLatsol, false, acak, peringkat).forEach((a, k) => ambil[iLatsol[k]].push(...a));
   if (ulangLatsol) ulangDiLatsol(unit, paket, sisa, ambil);
   return ambil;
 }
@@ -291,7 +319,6 @@ function urutkan(xs: Soal[]): Soal[] {
 }
 
 export function rakit(p: Pengaturan, catatan = 'Paket dibuat'): Batch {
-  const r = rng(p.seed + '|rakit');
   const paket: Paket[] = [
     ...Array.from({ length: p.to }, (_, i) => ({ id: `TO ${i + 1}`, jenis: 'to' as const, nomor: i + 1, subtes: {} as Record<Subtes, string[]> })),
     ...Array.from({ length: p.latsol }, (_, i) => ({ id: `Latsol ${i + 1}`, jenis: 'latsol' as const, nomor: i + 1, subtes: {} as Record<Subtes, string[]> })),
@@ -299,14 +326,20 @@ export function rakit(p: Pengaturan, catatan = 'Paket dibuat'): Batch {
   const kekurangan: Kekurangan[] = [];
   const soalBatch: Record<string, Soal> = {};
   const stimulusBatch: Record<string, Stimulus> = {};
+  const lama = (awal: string) => new Set((p.kecualikan ?? []).filter((x) => x.startsWith(awal)).map((x) => x.slice(awal.length)));
+  // Mode --lanjut: skenario logika batch lama tidak dipakai lagi; kerangka hitungan batch lama dihindari bila ada pilihan lain.
+  const skenarioLama = lama('skenario:'), kerangkaLama = lama('kerangka:');
   for (const subtes of p.subtes) {
+    // Pengacak sendiri per subtes: perubahan cara satu subtes dirakit (mis. aturan skenario PU) tidak menggeser hasil subtes lain.
+    const r = rng(`${p.seed}|rakit|${subtes}`);
     const calon = kumpulanCalon(p, subtes);
-    const unit = buatUnit(calon.soal, r.shuffle, urutSumber(p));
+    // Skenario yang sudah dipakai batch lama (mode --lanjut, `skenario:<kunci>` di kecualikan) tidak dipakai lagi.
+    const unit = buatUnit(calon.soal, r.shuffle, urutSumber(p)).filter((u) => !u.soal.some((s) => skenarioLama.has(skenarioSoal(s) ?? '')));
     const sebaran = p.latsol ? sebaranLatsol(subtes, p.latsol, p.latsolBlok) : [];
     const sisa: Kebutuhan[] = paket.map((pk) => new Map(pk.jenis === 'to'
       ? barisSubtes(subtes).filter((b) => b.kuotaTO > 0).map((b) => [b.id, b.kuotaTO] as [string, number])
       : Object.entries(sebaran[pk.nomor - 1] ?? {})));
-    const ambil = p.standar ? sebarStandar(subtes, unit, paket, sisa, p.ulangLatsol, r.shuffle, urutSumber(p)) : sebarGlobal(unit, paket, sisa, p.ulangLatsol, r.shuffle, urutSumber(p));
+    const ambil = p.standar ? sebarStandar(subtes, unit, paket, sisa, p.ulangLatsol, r.shuffle, urutSumber(p), kerangkaLama) : sebarGlobal(saringSkenario(unit, new Set(), kerangkaLama), paket, sisa, p.ulangLatsol, r.shuffle, urutSumber(p));
     paket.forEach((pk, i) => {
       for (const [barisId, n] of sisa[i]) if (n > 0) kekurangan.push({ paketId: pk.id, subtes, barisId, kurang: n });
       const urut = urutkan(p.standar ? ratakanKunci(ambil[i], r.shuffle) : ambil[i]);
@@ -324,9 +357,15 @@ export function rakit(p: Pengaturan, catatan = 'Paket dibuat'): Batch {
   };
 }
 
-/** Id soal, id bacaan, dan sidik variasi di sebuah batch: isi yang tidak boleh terulang di TO berikutnya. */
+/**
+ * Id soal, id bacaan, sidik variasi, skenario cerita, dan kerangka cerita di sebuah batch: isi yang tidak boleh (kerangka:
+ * sebaiknya tidak) terulang di TO berikutnya.
+ */
 export const isiBatch = (b: Batch): string[] =>
-  [...new Set([...Object.values(b.soal).flatMap((s) => [s.id, s.sidik, sidikIsi(s), ...(s.stimulusId ? [s.stimulusId] : [])]), ...Object.keys(b.stimulus)])];
+  [...new Set([...Object.values(b.soal).flatMap((s) => {
+    const k = skenarioSoal(s), c = kerangkaSoal(s);
+    return [s.id, s.sidik, sidikIsi(s), ...(s.stimulusId ? [s.stimulusId] : []), ...(k ? ['skenario:' + k] : []), ...(c ? ['kerangka:' + c] : [])];
+  }), ...Object.keys(b.stimulus)])];
 
 /**
  * Tambah `p.to` TO dan `p.latsol` latsol ke batch yang sudah dikirim ke tim tanpa mengubah paket lamanya. Soal, bacaan, dan

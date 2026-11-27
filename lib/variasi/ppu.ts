@@ -1,5 +1,5 @@
-import type { Soal } from '../types';
-import { famili, p, soalPG, type Famili } from './famili';
+import type { Blok, Soal } from '../types';
+import { famili, p, soalPG, type Famili, type Kerangka } from './famili';
 
 const kap = (t: string) => t[0].toUpperCase() + t.slice(1);
 
@@ -25,6 +25,48 @@ const P_INGKAR = ['ma', 'no', 'ra', 'zi'], P_TANYA = ['ke', 'pa', 'tu', 'he'], I
 const BAHASA = ['Ravena', 'Tukari', 'Selom', 'Wanaru', 'Odipa', 'Mirasi', 'Kelavu', 'Nusari'];
 const URUTAN: ('S' | 'V' | 'O')[][] = [['S', 'O', 'V'], ['V', 'S', 'O'], ['V', 'O', 'S'], ['O', 'S', 'V'], ['O', 'V', 'S']];
 
+/**
+ * Kerangka cerita PPU-047: latar pembuka, ranah kosakata, kalimat pertanyaan, dan cara contoh disajikan (`tabel`: tabel dua
+ * kolom; tanpa itu: kalimat bernomor). 'asli' memilih acak dari TEMA. Pertanyaan memuat tepat satu kutipan, yaitu kalimat
+ * Indonesia yang harus diterjemahkan (dibaca pemeriksa); selain pada 'asli', titik akhir kalimat itu dibuang karena kutipan berada di tengah kalimat. Setiap gabungan pelaku, kegiatan, dan benda dalam satu tema harus wajar.
+ */
+type CeritaPPU = Kerangka & { tema: readonly { s: string[]; v: string[]; o: string[] }[]; pembuka: (nama: string) => string; tanya: (kalimat: string, nama: string) => string; tabel?: boolean; konsep?: string };
+const CERITA_PPU: CeritaPPU[] = [
+  { id: 'asli', tema: TEMA, pembuka: (nama) => `Dalam bahasa ${nama} berlaku tata bahasa yang tetap. Diketahui terjemahan kalimat-kalimat berikut.`, tanya: (x, nama) => `Bagaimana cara mengatakan "${x}" dalam bahasa ${nama}?` },
+  {
+    id: 'prasasti', tema: [{ s: ['raja', 'penjaga', 'petani'], v: ['membangun', 'menjaga', 'memperbaiki'], o: ['gerbang', 'menara', 'jembatan'] }],
+    pembuka: (nama) => `Dalam sebuah novel petualangan, seorang arkeolog menemukan lempeng batu berbahasa ${nama} kuno. Di sampingnya terpahat terjemahan beberapa kalimat berikut.`,
+    tanya: (x, nama) => `Menurut kaidah tersebut, kalimat "${x}" ditulis dalam bahasa ${nama} sebagai ....`,
+  },
+  {
+    id: 'gim', tema: [{ s: ['penjelajah', 'penyihir', 'pedagang'], v: ['mencari', 'membawa', 'menukar'], o: ['peta', 'kunci', 'lentera'] }],
+    pembuka: (nama) => `Para tokoh sebuah gim petualangan bercakap dengan bahasa ${nama}. Pemain mendapat daftar kalimat beserta artinya sebagai berikut.`,
+    tanya: (x, nama) => `Kalimat bahasa ${nama} yang tepat untuk menyampaikan "${x}" adalah ....`,
+  },
+  {
+    id: 'stasiun', tabel: true, tema: [{ s: ['masinis', 'kondektur', 'porter'], v: ['memeriksa', 'mendorong', 'mengangkat'], o: ['koper', 'troli', 'gerobak'] }],
+    pembuka: (nama) => `Petugas stasiun di sebuah negeri rekaan menulis papan pengumuman dalam bahasa ${nama}. Tabel berikut memuat beberapa kalimat pengumuman beserta terjemahannya.`,
+    tanya: (x, nama) => `Terjemahan "${x}" ke dalam bahasa ${nama} adalah ....`,
+    konsep: 'Bandingkan baris-baris tabel yang memuat kata yang sama untuk menemukan arti setiap kata, lalu temukan penanda tata bahasa (partikel dan imbuhan) serta urutan kata.',
+  },
+  {
+    id: 'robot', tema: [{ s: ['barista', 'pelayan', 'pelanggan'], v: ['menyajikan', 'membawa', 'memesan'], o: ['roti', 'jus', 'salad'] }],
+    pembuka: (nama) => `Tim robotika sebuah sekolah memprogram robot kafe agar mencatat setiap kejadian dalam bahasa ${nama}. Berikut beberapa catatan robot itu beserta artinya.`,
+    tanya: (x, nama) => `Agar robot dapat mencatat "${x}", catatan yang benar dalam bahasa ${nama} adalah ....`,
+  },
+  {
+    id: 'satwa', tabel: true, tema: [{ s: ['pawang', 'penjaga', 'pengunjung'], v: ['memandikan', 'memotret', 'mengamati'], o: ['gajah', 'unta', 'rusa'] }],
+    pembuka: (nama) => `Pengelola sebuah kebun satwa dalam film animasi menulis laporan harian dalam bahasa ${nama}. Tabel berikut memuat beberapa kalimat laporan dan terjemahannya.`,
+    tanya: (x, nama) => `Bagaimana kalimat "${x}" ditulis dalam bahasa ${nama}?`,
+    konsep: 'Bandingkan baris-baris tabel yang memuat kata yang sama untuk menemukan arti setiap kata, lalu temukan penanda tata bahasa (partikel dan imbuhan) serta urutan kata.',
+  },
+  {
+    id: 'astronomi', tema: [{ s: ['astronom', 'siswa', 'pembina'], v: ['mengamati', 'memotret', 'mencatat'], o: ['bintang', 'planet', 'komet'] }],
+    pembuka: (nama) => `Klub astronomi sebuah sekolah menyusun bahasa sandi ${nama} untuk buku catatan pengamatan. Setiap kalimat sandi mengikuti kaidah yang sama, seperti contoh berikut.`,
+    tanya: (x) => `Kalimat "${x}" ditulis dalam bahasa sandi itu sebagai ....`,
+  },
+];
+
 type Imbuhan = { teks: string; letak: 'awalan' | 'akhiran' };
 type Tata = { urut: ('S' | 'V' | 'O')[]; ingkar: 'awal' | 'sebelum-V'; tanya: 'awal' | 'akhir'; pIngkar: string; pTanya: string; lampau: Imbuhan; jamak: Imbuhan };
 type Kal = { s: string; v: string; o: string; lalu: boolean; banyak: boolean; tidak: boolean; tanya: boolean };
@@ -42,8 +84,8 @@ function asing(k: Kal, t: Tata, kamus: Record<string, string>) {
   return kap(kata.join(' '));
 }
 
-const bahasaBuatan = famili('ppu-bahasa-buatan', 'PPU-047', 5000, (r, seed) => {
-  const tema = r.pick(TEMA);
+const bahasaBuatan = famili('ppu-bahasa-buatan', 'PPU-047', 5000, (r, seed, g) => {
+  const tema = r.pick(g.tema);
   const [s1, s2] = r.shuffle(tema.s), [v1, v2] = r.shuffle(tema.v), [o1, o2] = r.shuffle(tema.o);
   const pakai = new Set<string>();
   const kata = () => { for (;;) { const w = r.pick(SUKU) + r.pick(SUKU); if (!pakai.has(w)) { pakai.add(w); return w; } } };
@@ -76,13 +118,14 @@ const bahasaBuatan = famili('ppu-bahasa-buatan', 'PPU-047', 5000, (r, seed) => {
   ];
   const pengecoh = r.shuffle(calon.filter((c, i, a) => c.teks !== kunci && a.findIndex((x) => x.teks === c.teks) === i)).slice(0, 4);
   const nama = r.pick(BAHASA);
+  const sajian: Blok[] = g.tabel
+    ? [{ t: 'tabel', baris: [['Bahasa Indonesia', `Bahasa ${nama}`], ...contoh.map((c) => [indo(c), asing(c, tata, kamus)])] }]
+    : contoh.map((c, i) => p(`(${i + 1}) ${indo(c)} = "${asing(c, tata, kamus)}"`));
   const soal = soalPG(r, {
     barisId: 'PPU-047', famili: 'ppu-bahasa-buatan', seed, tingkat: Object.keys(ciri).length === 3 ? 'sulit' : 'sedang', kunci, pengecoh,
-    stem: [p(`Dalam bahasa ${nama} berlaku tata bahasa yang tetap. Diketahui terjemahan kalimat-kalimat berikut.`),
-      ...contoh.map((c, i) => p(`(${i + 1}) ${indo(c)} = "${asing(c, tata, kamus)}"`)),
-      p(`Bagaimana cara mengatakan "${indo(tanya)}" dalam bahasa ${nama}?`)],
+    stem: [p(g.pembuka(nama)), ...sajian, p(g.tanya(g.id === 'asli' ? indo(tanya) : indo(tanya).replace(/\.$/, ''), nama))],
     pembahasan: {
-      konsep: 'Bandingkan kalimat-kalimat yang memuat kata yang sama untuk menemukan arti setiap kata, lalu temukan penanda tata bahasa (partikel dan imbuhan) serta urutan kata.',
+      konsep: g.konsep ?? 'Bandingkan kalimat-kalimat yang memuat kata yang sama untuk menemukan arti setiap kata, lalu temukan penanda tata bahasa (partikel dan imbuhan) serta urutan kata.',
       kataKunci: 'kata yang berulang, partikel, imbuhan, urutan kata',
       langkah: [
         `Arti kata: ${[s1, s2, v1, v2, o1, o2].map((w) => `${kamus[w]} = ${w}`).join(', ')}.`,
@@ -96,7 +139,7 @@ const bahasaBuatan = famili('ppu-bahasa-buatan', 'PPU-047', 5000, (r, seed) => {
   });
   // Mutu: soal dipakai hanya bila pemecah independen menemukan tepat satu terjemahan.
   return soal && periksaBahasa(soal) === null ? soal : null;
-}, periksaBahasa);
+}, periksaBahasa, { cerita: CERITA_PPU });
 
 /** Urai kalimat Indonesia contoh: pelaku, kegiatan, benda, dan cirinya. */
 function uraiIndo(x: string): Kal | null {
@@ -113,10 +156,15 @@ function uraiIndo(x: string): Kal | null {
  * kamus dan imbuhan dari contoh, membuang yang tidak konsisten, lalu menerjemahkan kalimat yang ditanyakan.
  */
 function periksaBahasa(s: Soal): string | null {
-  const baris = s.stem.map((b) => (b.t === 'p' ? b.teks : ''));
-  const contoh = baris.map((x) => /^\(\d\) (.+) = "(.+)"$/.exec(x)).filter((m): m is RegExpExecArray => !!m)
-    .map((m) => ({ k: uraiIndo(m[1]), t: m[2].toLowerCase().replace(/[?.]$/, '').split(' ') }));
-  const ditanya = /mengatakan "(.+?)"/.exec(baris[baris.length - 1]);
+  // Contoh berupa kalimat bernomor "(1) Indonesia = "asing"" atau baris tabel [Indonesia, asing] (baris pertama judul kolom).
+  const pasangan: [string, string][] = [];
+  for (const b of s.stem) {
+    if (b.t === 'p') { const m = /^\(\d\) (.+) = "(.+)"$/.exec(b.teks); if (m) pasangan.push([m[1], m[2]]); }
+    else if (b.t === 'tabel') for (const r of b.baris.slice(1)) pasangan.push([r[0], r[1]]);
+  }
+  const contoh = pasangan.map(([i, a]) => ({ k: uraiIndo(i), t: a.toLowerCase().replace(/[?.]$/, '').split(' ') }));
+  const akhir = s.stem[s.stem.length - 1];
+  const ditanya = akhir?.t === 'p' ? /"(.+?)"/.exec(akhir.teks) : null;
   const target = ditanya ? uraiIndo(ditanya[1]) : null;
   if (contoh.length < 3 || contoh.some((c) => !c.k) || !target) return 'kalimat tidak terbaca';
   const hasil = new Set<string>();

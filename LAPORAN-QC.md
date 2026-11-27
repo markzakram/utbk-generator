@@ -5,7 +5,7 @@
 | **M0 Fondasi** | Next.js 16 + TS, skema data, parser mapping | `verify:mapping`, typecheck, build | 676 cek lulus. 160 soal/195 menit per TO; profil 1.950 dan 960 soal tepat |
 | **M1 Impor bank** | 39 dari 39 dokumen diunduh (.docx/teks Drive; 5 berupa dokumen asli guru pengganti salinan yang tidak dibagikan), OMML → LaTeX, parser soal | `verify:impor` | 8.424 cek lulus (4 Nov 2026). 1.070 soal, 182 stimulus, 0 duplikat; 1 soal tanpa tingkat kesulitan dan 11 soal tanpa materi di dokumen sumber PK Dhiyah; rumus terbawa ≥97% per dokumen (persamaan kosong tidak dihitung) |
 | **M2 Perakit + web + ekspor** | perakit per subbab (kelompok stimulus utuh), ganti nomor, sunting, 7 layar gaya B, ekspor | `verify:rakit`, `verify:ekspor`, uji browser | 103 cek perakit lulus. Uji browser: matriks, ganti nomor, sunting, ZIP, ponsel 375 px, 0 error konsol |
-| **M3 Variasi lokal** | 85 famili PK/PM/PU/PPU + pemeriksa independen (5 Nov 2026: + 14 famili bernalar dan bervisual; 16 Nov 2026: + 9 famili dari QC 2, + 1 dari QC 4) | `verify:famili` (80 seed/famili) | 26.504 cek lulus (16 Nov 2026, setelah QC 4); kunci yang sengaja dirusak terdeteksi 100%. Kapasitas menutup seluruh kebutuhan (tanpa bank) PK, PM, PU non-induktif, PU-006, dan PPU-047 |
+| **M3 Variasi lokal** | 85 famili PK/PM/PU/PPU + pemeriksa independen (5 Nov 2026: + 14 famili bernalar dan bervisual; 16 Nov 2026: + 9 famili dari QC 2, + 1 dari QC 4; 27 Nov 2026: 561 kerangka cerita di 63 famili) | `verify:famili` (80 seed/famili) | 26.504 cek lulus (16 Nov 2026, setelah QC 4); kunci yang sengaja dirusak terdeteksi 100%. Kapasitas menutup seluruh kebutuhan (tanpa bank) PK, PM, PU non-induktif, PU-006, dan PPU-047 |
 | **M4 Pengisi AI** | rencana, prompt, skema JSON, QC otomatis, CLI, jalur manual, layar Telaah | `verify:ai` (model tiruan), uji browser | 485 cek lulus (16 Nov 2026), termasuk uji dari stok kosong sampai paket penuh. QC menolak opsi tertebak, salinan bank, B/S seragam, penjawab buta salah, subbab asing, dan pelanggaran standar akademik |
 | **M5 Produksi** | batch akhir + ekspor | audit + `verify:ekspor` | Belum ACC; lihat bagian QC tim akademik. Sebelum standar diterapkan, 4 Nov 2026, tanpa soal bank. 10 TO + 5 Latsol: **1.950/1.950** (1.167 AI + 783 variasi), audit lulus dengan 1 peringatan (Latsol 1: kunci A 20 dari 61 soal pg, sedikit di atas batas 32%), 4.225 cek ekspor (`output/batch-20261104061605-UTBK-2027`). 6 TO: **960/960** (581 AI + 379 variasi), audit lulus tanpa peringatan, 2.056 cek ekspor (`output/batch-20261104061615-UTBK-2027-6TO`) |
 
@@ -389,6 +389,119 @@ Sebelumnya TO 3 punya 5 Table dan 3 Short Answer, TO 4 punya 3 Table, dan TO 9 p
 - Hasilnya, bentuk LBI sesuai di 10/10 TO. Audit lulus dengan 10 peringatan; tiga peringatan bentuk LBI hilang.
 - Seluruh `verify` lulus (`verify:rakit` 122, `verify:rumus` 84.464, `verify:ai` 485), dan `verify:ekspor` lolos 4.469 cek untuk versi 2.
 - Pemakaian token: penulis 0,12 juta dan penjawab buta 0,07 juta.
+
+## Skenario cerita PU tidak berulang · 27 November 2026 (versi 3)
+
+Hasilnya `output/batch-20261127075021-PILOT-7` (versi 3). Hanya PU yang berubah; TO 1 tetap identik, subtes lain dan sebaran kunci tidak berubah.
+
+**Laporan pengguna.** Saat mencoba generate 4 TO, premis PU di TO 1 dan TO 4 sama, hanya urutan pernyataan di tabel yang berbeda (famili `pu-kuantor`, "penerima bonus akhir tahun"). Pemeriksaan batch v2 menunjukkan masalah yang sama dan lebih luas:
+
+| Famili | Soal di v2 | Skenario berbeda |
+|---|---|---|
+| Logika (modus ponens/tollens, anteseden, konsekuen, rantai fakta, berantai) | 72 | 12 cerita, tiap cerita dipakai 6–8 kali |
+| `pu-silogisme` | 22 | 6 narasi (mis. "Perpustakaan daerah…" di 7 paket) |
+| `pu-kuantor` | 13 | 7 |
+| `pu-kriteria` | 9 | 4 |
+
+Total 87 soal memakai skenario yang sudah muncul di paket lain.
+
+**Penyebab.** Famili variasi itu hanya punya sedikit skenario. Pemeriksa kembar menolak soal yang isinya sama persis, jadi skenario sama dengan nama, premis kedua, pilihan pernyataan, atau angka batas berbeda lolos sebagai soal baru. Perakit hanya melarang cerita logika yang sama dalam satu TO, bukan antar-TO, dan `pu-kuantor`/`pu-kriteria` tidak terbaca sebagai cerita.
+
+**Perbaikan kode.**
+- `skenarioSoal` (`lib/variasi/skenario.ts`): pengenal skenario untuk cerita logika, narasi silogisme, kelompok kuantor, dan ranah kriteria.
+- Perakit (`sebarStandar`): satu skenario hanya dipakai sekali per batch, termasuk latsol. Bila tidak ada pengganti bersubbab, bentuk, dan tingkat sama, nomor itu dibiarkan kurang agar rencana AI menulis soal baru, bukan diisi cerita yang sama. Mode `--lanjut` juga tidak memakai skenario batch lama (`isiBatch` memuat `skenario:<kunci>`).
+- Audit: skenario yang muncul lagi di nomor atau paket lain menjadi galat. Batch v2 kini tercatat 87 galat skenario.
+- Perakit memakai pengacak sendiri per subtes, sehingga perubahan cara satu subtes dirakit tidak menggeser hasil subtes lain.
+- `verify:rakit` mendapat 4 cek: batch baru tanpa skenario berulang, audit bersih, audit menolak skenario sama dengan nama tokoh berganti, dan lanjutan tidak mengulang skenario.
+
+**Soal pengganti.**
+- 87 nomor di TO 2–10 dan latsol: 3 diganti soal variasi berskenario baru dari stok, 84 ditulis baru (PU-009 16, PU-010 10, PU-011 10, PU-012 20, PU-014 10, PU-015 10, PU-006 8).
+- Tugas dibuat dengan `ai sesi --kelompok` untuk slot persis yang diganti, dengan huruf kunci sama dengan soal lama. Penulis mendapat lampiran daftar 33 skenario variasi yang dilarang. Tidak ada soal baru yang memakai frasa skenario terlarang.
+- 10 penulis paralel; banyak skenario yang bertabrakan antarpenulis diganti setelah dicek dengan skrip daftar topik.
+- Penjawab buta (4 subagen) menandai 2 soal PU-014 ambigu: kalimat "ketentuan tidak menyebut cara lain" bisa dibaca sebagai "hanya jika". Kalimat itu diubah menjadi "tidak menjelaskan apakah ada cara lain", lalu diuji ulang dan cocok dengan kunci.
+- Ke-84 soal disetujui otomatis. Stok AI kini 2.647 soal.
+
+**Hasil.** 18 cerita logika yang tersisa di batch masing-masing dipakai sekali; tidak ada skenario berulang. Audit lulus tanpa galat, semua standar 10/10, sebaran kunci PU tiap paket sama dengan v2.
+
+**Pemeriksaan.** `tsc` lulus; `verify:rakit` 126 cek; `verify:ekspor` 4.469 cek untuk versi 3. Seluruh `verify` lulus: `verify:famili` 26.504, `verify:ai` 519, dan `verify:rumus` 88.806 cek.
+
+**Pemakaian token.** Sekitar 3,1 juta token subagen, di atas perkiraan awal 1,5–2 juta karena penulis berkali-kali mengganti skenario yang bertabrakan.
+- Penulis: 2,68 juta.
+- Penjawab buta: 0,43 juta.
+
+**Yang belum ditangani (selesai di versi 4).** Famili hitungan PU dan PK masih memakai cerita templat yang sama dengan angka berbeda di beberapa TO (mis. `pu-pola`, `pk-pekerja`, `pu-rata`, `pu-grafik-naik`). Soalnya berbeda, tetapi kalimat ceritanya terulang.
+
+## Kerangka cerita soal hitungan tidak berulang · 27 November 2026 (versi 4)
+
+Hasilnya `output/batch-20261127124100-PILOT-7` (versi 4). TO 1 tetap identik. Yang berubah hanya 371 soal variasi: PU dan PK di TO 2–10, serta PU, PPU, PK, dan PM di latsol. Subbab, bentuk, tingkat, dan huruf kunci setiap nomor sama dengan v3, jadi standar dan sebaran kunci tidak berubah.
+
+**Masalah.** Setelah versi 3, cerita logika tidak lagi berulang, tetapi hampir semua famili hitungan hanya punya satu kerangka cerita. Akibatnya nomor yang sama di setiap TO memuat cerita yang sama dengan angka, nama, atau barang berbeda. Contohnya:
+- PK 3 selalu "proyek … pekerja";
+- PK 20 selalu "panitia dari pria dan wanita";
+- PU 26 selalu "guru merekap nilai ulangan".
+
+Di v3, 220 dari 448 soal variasi non-logika memakai kalimat yang sama setelah angka dan nama dibuang. Bila soal yang hanya berganti barang ikut dihitung (mis. `pk-untung`), jumlahnya hampir semua.
+
+**Perbaikan kode.**
+- **Kerangka cerita per famili.** `famili(…, { cerita })` di `lib/variasi/famili.ts`. Id kerangka tersimpan di `asal.cerita` dan tampil di panel detail soal. `buatVariasi` memakai kerangka bergiliran, sehingga kumpulan calon memuat semua kerangka.
+- **63 dari 85 famili kini punya 4–25 kerangka** (561 kerangka). Kerangka pertama, `asli`, adalah cerita lama.
+  - Kerangka lain berupa situasi berbeda dengan kalimat yang ditulis ulang.
+  - Pada soal matematika murni, kerangka berupa rumusan pertanyaan lain dalam subbab yang sama. Contohnya `pk-kpk-syarat` kini juga menanyakan banyak faktor, KPK lain, atau kode gembok.
+  - Pemeriksa independen bercabang per kerangka.
+- **Aturan lunak di perakit.** `kerangkaSoal` di `lib/variasi/skenario.ts` membentuk kunci famili + kerangka.
+  - Perakit (`isiTunggal`, `sebarStandar`) menghindari kerangka yang sudah dipakai di nomor atau paket lain.
+  - Standar HOTS dan bentuk tetap didahulukan. Bila tidak ada pengganti bersubbab, bentuk, dan tingkat sama, kerangka boleh terulang.
+  - Audit memberi peringatan untuk kerangka yang terulang. Mode `--lanjut` menghindari kerangka dari batch lama.
+- **Berkas famili dipecah** supaya bisa ditulis paralel, tanpa mengubah urutan famili. `pk.ts` dipecah menjadi `pk-aljabar.ts`, `pk-ruang.ts`, dan `pk-data.ts`; `pk-hots.ts` menjadi `pk-hots2.ts`; `pu.ts` menjadi `pu-hitung.ts`.
+- **Perapian sambil jalan:**
+  - pengecoh negatif di PM dibuang, sama seperti di PU;
+  - perbandingan seperti 2 : 2 : 2 ditolak;
+  - penulisan "1x", "+ 0", "1π", "−5 − −3", dan pecahan akar yang belum disederhanakan dirapikan;
+  - sebaran kunci `pu-kecukupan` (dulu ±50% C) dan `pk-geometri-pernyataan` (dulu 67% A) diratakan;
+  - pengecoh `pk-rata-ubah` dan `pk-remedial` yang tidak masuk akal diganti;
+  - upah per jam yang tidak wajar diganti.
+- **Pengujian baru.** `verify:famili` kini menguji setiap kerangka: bisa dibuat, lolos pemeriksa, dan kalimat awalnya berbeda dari kerangka lain. `verify:rakit` mendapat 4 cek baru:
+  - kerangka hampir tidak terulang di 10 TO dan di seluruh batch;
+  - audit memberi peringatan bila kerangka muncul lagi;
+  - mode lanjutan menghindari kerangka batch lama.
+
+**Uji perakitan baru (10 TO + 5 latsol).** Kerangka yang terulang tinggal 1 di TO dan 2 di seluruh batch (sebelumnya ±220). Standar PU dan PK tetap 10/10.
+
+**Batch v3 → v4, tanpa merakit ulang.** Paket ditelusuri berurutan, dengan TO 1 sebagai patokan. Soal yang kerangkanya sudah dipakai diganti kerangka lain dari famili yang sama, dengan bentuk, tingkat, dan huruf kunci sama.
+- 371 soal diganti, dan tidak ada kerangka yang tersisa terulang.
+- Satu-satunya pengecualian adalah dua soal bahasa buatan lama di dalam TO 1 sendiri, karena TO 1 tidak diubah.
+
+**Uji buta.** 371 soal pengganti dijawab 8 penjawab buta tanpa kunci: semuanya cocok. Tujuh soal ditandai ragu karena kalimatnya, dan masalahnya diperbaiki di famili asalnya:
+- `pu-rata`: "peserta terakhir" diubah menjadi "satu peserta lagi";
+- `pk-tabel`: "pertama kali" kini terikat pada periode di tabel;
+- `pk-pembuktian`: pertanyaan "langkah yang benar" menjadi "langkah yang bernilai sama dengan bentuk awal";
+- `pu-grafik-naik`: alasan kapasitas yang bertentangan dengan proyeksi dihapus;
+- `pu-dua-skema`: semua kerangka, termasuk `asli`, kini menegaskan pembayaran sekaligus dalam satu transaksi;
+- `pu-posisi`: satu pasangan orang paling banyak mendapat satu petunjuk;
+- `pk-elevasi`: pecahan akar disederhanakan;
+- `pk-sudut`: gambar kerangka syarat-sejajar tidak lagi menyebut garisnya sejajar.
+
+Setelah perbaikan itu, 36 soal pengganti berubah. Ke-36 soal diuji ulang: semuanya cocok, dan tidak ada yang ditandai ragu.
+
+**Pemeriksaan.** `tsc` lulus. Hasil uji:
+- `verify:famili` 42.601 cek (sebelumnya 26.504);
+- `verify:rakit` 130 cek;
+- `verify:ekspor` 4.469 cek untuk versi 4;
+- seluruh `verify` lulus: `verify:mapping` 676, `verify:impor` 8.424, `verify:ai` 519, `verify:baca` 17, dan `verify:rumus` 100.153 cek.
+- `verify:ai` kini memberi batas 6 putaran (sebelumnya 4) untuk simulasi dari stok kosong. Sejak aturan skenario logika v3, menambah soal AI membuat perakit menyusun ulang, dan 1–2 nomor logika PU di latsol berpindah. Simulasi kini penuh setelah 5 putaran; putaran ke-4 dan ke-5 hanya menulis 1–2 soal.
+
+**Pemakaian token.** Sekitar 4,7 juta token subagen.
+- Penulis kerangka: 3,9 juta (11 penulis, termasuk perbaikan dari laporan dan uji buta).
+- Penjawab buta: 0,8 juta.
+
+**Berkas yang perlu diunggah ulang:**
+- SiAdu PU dan PK untuk TO 2–10;
+- SiAdu PU, PPU, PK, dan PM untuk Latsol 1–5;
+- naskah soal, naskah pembahasan, dan kunci gabungan.
+
+**Yang tersisa.**
+- 22 famili tanpa daftar kerangka dipakai paling banyak sekali per batch, atau isinya memang berbeda di setiap soal.
+- Pada batch yang lebih besar dari 10 TO + 5 latsol, famili kecil yang hanya punya 4–5 kerangka bisa terulang. Audit memberi peringatan untuk itu.
 
 ## Stok AI dan paket akhir · 4 November 2026 (sebelum standar)
 

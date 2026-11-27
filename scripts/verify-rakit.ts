@@ -4,8 +4,9 @@ import { SUBTES_BACAAN, kebutuhan } from '@/lib/mapping';
 import { persediaan } from '@/lib/pool';
 import { lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
 import { ringkasStandar } from '@/lib/standar';
-import { SUBTES, type Batch, type Pengaturan, type Subtes } from '@/lib/types';
+import { SUBTES, type Batch, type Paket, type Pengaturan, type Subtes } from '@/lib/types';
 import { sidikIsi } from '@/lib/variasi/famili';
+import { kerangkaSoal, skenarioSoal } from '@/lib/variasi/skenario';
 import { cek, selesai } from './cek';
 
 const terisi = (b: Batch) => b.paket.reduce((a, pk) => a + Object.values(pk.subtes).flat().length, 0);
@@ -138,6 +139,47 @@ cek(auditBatch(ujiKembar).galat.some((g) => g.includes('kembar isi')), 'audit: s
 const sepuluh = rakit({ ...pengaturanAwal(), latsol: 0, seed: 'KEMBAR' });
 const isiSepuluh = sepuluh.paket.flatMap((x) => Object.values(x.subtes).flat()).map((id) => sepuluh.soal[id]);
 cek(new Set(isiSepuluh.map((s) => sidikIsi(s))).size === isiSepuluh.length, `10 TO: tidak ada soal kembar isi (${isiSepuluh.length} soal)`);
+// Skenario cerita (cerita logika, narasi silogisme, kelompok kuantor, ranah kriteria) hanya sekali per batch, termasuk latsol:
+// premis yang sama tidak boleh terbaca lagi di TO lain (laporan pengguna 27 November 2026, PU-006 "penerima bonus akhir tahun").
+const penuh = rakit({ ...pengaturanAwal(), seed: 'SKENARIO' });
+const skenarioPenuh = penuh.paket.flatMap((x) => Object.values(x.subtes).flat()).map((id) => skenarioSoal(penuh.soal[id])).filter((k): k is string => !!k);
+// Soal AI didahulukan, jadi banyaknya soal variasi berskenario bergantung pada stok; yang diuji: tidak ada yang berulang.
+cek(skenarioPenuh.length > 0 && new Set(skenarioPenuh).size === skenarioPenuh.length, `10 TO + 5 latsol: skenario cerita tidak berulang (${skenarioPenuh.length} soal berskenario, ${new Set(skenarioPenuh).size} skenario)`);
+cek(auditBatch(penuh).galat.every((g) => !g.includes('skenario')), 'audit: batch baru tanpa galat skenario');
+{
+  // Soal lain berskenario sama (nama tokoh berganti) di paket lain harus ditolak audit.
+  const asal = penuh.paket.find((x) => (x.subtes.PU ?? []).some((id) => skenarioSoal(penuh.soal[id])))!;
+  const id0 = asal.subtes.PU.find((id) => skenarioSoal(penuh.soal[id]))!;
+  const s0 = penuh.soal[id0], tiruan = { ...s0, id: s0.id + '-nama', sidik: s0.sidik + '-nama', stem: JSON.parse(JSON.stringify(s0.stem).replace(/\b(Ayu|Bima|Citra|Dimas|Eka|Fajar|Gita|Hana|Irfan|Joko|Kirana|Laras|Made|Nadia|Oki|Putri|Raka|Sinta|Tono|Wulan|Yusuf|Zahra)\b/g, 'Bayu')) };
+  const pk1 = penuh.paket.find((x) => x.id !== asal.id && x.jenis === 'to')!;
+  const uji: Batch = { ...penuh, soal: { ...penuh.soal, [tiruan.id]: tiruan }, paket: penuh.paket.map((x) => (x.id === pk1.id ? { ...x, subtes: { ...x.subtes, PU: [tiruan.id, ...x.subtes.PU.slice(1)] } } : x)) };
+  cek(auditBatch(uji).galat.some((g) => g.includes('skenario cerita sama')), `audit: skenario ${skenarioSoal(s0)} yang muncul lagi di ${pk1.id} ditolak`);
+}
+const lanjutSkenario = lanjutkan(rakit({ ...pengaturanAwal(), to: 3, latsol: 0, seed: 'SKENARIO' }), { ...pengaturanAwal(), to: 3, latsol: 0, seed: 'SKENARIO' });
+const skLanjut = lanjutSkenario.paket.flatMap((x) => Object.values(x.subtes).flat()).map((id) => skenarioSoal(lanjutSkenario.soal[id])).filter((k): k is string => !!k);
+cek(new Set(skLanjut).size === skLanjut.length, `lanjutan: skenario batch lama tidak dipakai lagi (${skLanjut.length} soal berskenario)`);
+// Kerangka cerita soal hitungan (famili + kerangka, kerangkaSoal): cerita sama dengan angka, nama, atau barang berbeda tidak
+// terulang di nomor dan paket lain (laporan pengguna 27 November 2026: PK nomor 3 selalu "proyek … pekerja" di sepuluh TO).
+// Aturannya lunak, jadi yang diuji: hampir tidak ada yang terulang, dan audit memberi peringatan untuk yang terulang.
+const kerangkaDi = (b: Batch, jenis?: Paket['jenis']) => b.paket.filter((x) => !jenis || x.jenis === jenis).flatMap((x) => Object.values(x.subtes).flat()).map((id) => kerangkaSoal(b.soal[id])).filter((k): k is string => !!k);
+const ulang = (ks: string[]) => ks.length - new Set(ks).size;
+{
+  const kTO = kerangkaDi(penuh, 'to'), kSemua = kerangkaDi(penuh);
+  cek(kTO.length > 200 && ulang(kTO) <= 2, `10 TO: kerangka cerita soal hitungan hampir tidak terulang (${kTO.length} soal, ${ulang(kTO)} terulang)`);
+  cek(ulang(kSemua) <= 5, `10 TO + 5 latsol: kerangka cerita terulang paling banyak 5 (${kSemua.length} soal, ${ulang(kSemua)} terulang)`);
+  const asal = penuh.paket.find((x) => x.jenis === 'to' && (x.subtes.PK ?? []).some((id) => kerangkaSoal(penuh.soal[id])))!;
+  const id0 = asal.subtes.PK.find((id) => kerangkaSoal(penuh.soal[id]))!;
+  const s0 = penuh.soal[id0], tiruan = { ...s0, id: s0.id + '-angka', sidik: s0.sidik + '-angka', stem: JSON.parse(JSON.stringify(s0.stem).replace(/\d+/g, (x) => String(Number(x) + 1))) };
+  const pk1 = penuh.paket.find((x) => x.id !== asal.id && x.jenis === 'to')!;
+  const uji: Batch = { ...penuh, soal: { ...penuh.soal, [tiruan.id]: tiruan }, paket: penuh.paket.map((x) => (x.id === pk1.id ? { ...x, subtes: { ...x.subtes, PK: [tiruan.id, ...x.subtes.PK.slice(1)] } } : x)) };
+  cek(auditBatch(uji).peringatan.some((g) => g.includes('kerangka cerita sama') && g.includes(tiruan.id)), `audit: kerangka ${kerangkaSoal(s0)} yang muncul lagi di ${pk1.id} diberi peringatan`);
+  const lama3 = rakit({ ...pengaturanAwal(), to: 3, latsol: 0, seed: 'KERANGKA' });
+  const lanjut3 = lanjutkan(lama3, { ...pengaturanAwal(), to: 3, latsol: 0, seed: 'KERANGKA' });
+  const kLama = new Set(kerangkaDi(lama3)), kBaru = lanjut3.paket.slice(3).flatMap((x) => Object.values(x.subtes).flat()).map((id) => kerangkaSoal(lanjut3.soal[id])).filter((k): k is string => !!k);
+  const sama = kBaru.filter((k) => kLama.has(k)).length;
+  // Famili kecil hanya punya 4–5 kerangka, jadi pada 6 TO sebagian kecil boleh terulang.
+  cek(sama <= Math.ceil(kBaru.length * 0.05), `lanjutan: kerangka cerita batch lama dihindari (${sama} dari ${kBaru.length} soal TO baru memakai kerangka TO lama)`);
+}
 // Bentuk soal per TO (QC 2): famili PU dan PK membuat cukup Short Answer, dan penukaran soal/bacaan menutup selisih antar-TO.
 const std10 = ringkasStandar(sepuluh);
 for (const s of ['PU', 'PK'] as const) {
