@@ -33,14 +33,15 @@ export type Kerangka = { id: string };
  * soal (atau null bila parameter tidak layak untuk kerangka itu). Id kerangka disimpan di `asal.cerita`.
  * Kerangka dipilih dengan rng tersendiri, jadi angka soal kerangka pertama sama dengan famili tanpa daftar kerangka.
  */
-export function famili<G extends Kerangka = Kerangka>(id: string, barisId: string, kapasitas: number, bangun: (r: Rng, seed: string, g: G) => Soal | null, periksa: Famili['periksa'], opsi: { cerita?: readonly G[]; beragam?: boolean } = {}): Famili {
+export function famili<G extends Kerangka = Kerangka>(id: string, barisId: string, kapasitas: number, bangun: (r: Rng, seed: string, g: G) => Soal | null, periksa: Famili['periksa'], opsi: { cerita?: readonly G[]; beragam?: boolean; geser?: number } = {}): Famili {
   const daftar = opsi.cerita ?? [];
   if (new Set(daftar.map((g) => g.id)).size !== daftar.length) throw new Error(`${id}: id kerangka cerita kembar`);
   return {
     id, barisId, kapasitas, periksa,
     ...(daftar.length ? { cerita: daftar.length } : {}), ...(opsi.beragam ? { beragam: true } : {}),
     buat: (seed, ke) => {
-      const g = daftar.length ? daftar[ke !== undefined ? ke % daftar.length : rng(seed + '|cerita').int(0, daftar.length - 1)] : (undefined as unknown as G);
+      // `geser`: titik mulai giliran; famili yang berbagi skenario (cerita logika PU) memulai dari cerita berbeda.
+      const g = daftar.length ? daftar[ke !== undefined ? (ke + (opsi.geser ?? 0)) % daftar.length : rng(seed + '|cerita').int(0, daftar.length - 1)] : (undefined as unknown as G);
       const s = bangun(rng(seed), seed, g);
       if (s && g) s.asal.cerita = g.id;
       return s;

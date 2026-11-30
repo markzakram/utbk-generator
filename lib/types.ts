@@ -110,6 +110,11 @@ export type Pengaturan = {
    */
   latsolBlok?: boolean;
   /**
+   * Jatah soal per bab di setiap latsol mengikuti kolom Distribusi Latsol mapping (mis. PK: 3 Bilangan, 3 Aljabar, 2 Geometri,
+   * 1 Analisis Data, 1 Peluang), 30 November 2026. Kosong: batch lama, yang latsolnya dibagi bergiliran per subbab saja.
+   */
+  latsolBab?: boolean;
+  /**
    * Standar QC tim akademik pada TO (lib/standar.ts): bacaan utuh sesuai pola, HOTS dan bentuk soal sesuai kuota.
    * Kosong: batch lama yang dirakit dan diaudit tanpa standar ini.
    */

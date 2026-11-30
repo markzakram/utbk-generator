@@ -503,6 +503,103 @@ Setelah perbaikan itu, 36 soal pengganti berubah. Ke-36 soal diuji ulang: semuan
 - 22 famili tanpa daftar kerangka dipakai paling banyak sekali per batch, atau isinya memang berbeda di setiap soal.
 - Pada batch yang lebih besar dari 10 TO + 5 latsol, famili kecil yang hanya punya 4–5 kerangka bisa terulang. Audit memberi peringatan untuk itu.
 
+## Kecukupan skenario logika PU · 30 November 2026
+
+**Laporan pengguna.** Generate baru 10 TO + 5 latsol di aplikasi menghasilkan TO 10 PU 29/30, Latsol 2 PU 8/10, dan Latsol 3 PU 9/10. Kasusnya terulang persis dengan seed bawaan `UTBK-2027`. Nomor yang kosong adalah PU-006 (TO 10), PU-009 dan PU-014 (Latsol 2), serta PU-009 (Latsol 3).
+
+Penyebabnya bukan QC tim akademik; di Drive tidak ada dokumen QC baru untuk TO UTBK, dan kuota "Mapping UTBK 2027" tidak berubah. Penyebabnya adalah aturan skenario sekali per batch (versi 3) bertemu stok skenario yang pas-pasan:
+
+| Subbab | Kebutuhan | Stok AI | Skenario variasi | Keterangan |
+|---|---|---|---|---|
+| PU-006 Kesesuaian Pernyataan | 25 | 11 | 15 (8 kuantor + 7 kriteria) | kumpulan calon hanya memuat 13, jadi pasti kurang |
+| PU-009 Silogisme | 22 | 16 | 6 | kumpulan calon hanya memuat 4 |
+| PU-010, 011, 012, 014, 015 | 72 | 60 | 12 cerita logika, dipakai bersama | sisa kebutuhan tepat 12, tanpa cadangan |
+
+**Perbaikan.**
+- **Skenario dipakai bergiliran.** Cerita logika, kategori silogisme, kelompok kuantor, dan ranah kriteria kini menjadi daftar kerangka (`famili(…, { cerita })`). Keenam famili logika memulai giliran dari cerita yang berbeda (`geser`). Kumpulan calon paling sedikit sebanyak skenario famili subbab itu, jadi setiap skenario terwakili.
+- **Skenario baru ditulis dua subagen.** Hanya entri di akhir array yang ditambah, karena indeks lama adalah kunci skenario batch yang sudah dikirim.
+  - cerita logika: 12 → 24, masing-masing dengan klausa p, q, r, dan t;
+  - kategori silogisme: 6 → 12;
+  - kelompok kuantor: 8 → 13;
+  - ranah kriteria: 7 → 12.
+
+  Topiknya dicek terhadap skenario lama dan topik soal AI logika.
+- **Skenario dibagi sesudah penempatan.** Dulu latsol mengunci setiap cerita ke satu famili acak sebelum penempatan, sehingga subbab tertentu (mis. PU-015) bisa kehabisan cerita walau totalnya cukup. Kini latsol, seperti TO, menukar soal yang skenarionya terulang dengan calon bersubbab sama sesudah penempatan (`tukarBerulang`). Perakitan tanpa standar memakai cara yang sama.
+- **Kelebihan Table/Short Answer.** `isiTunggal` kini juga menukar kelebihan Table atau Short Answer di suatu TO dengan soal pilihan ganda bersubbab dan bertingkat sama; sebelumnya hanya kekurangannya yang ditutup.
+- **Pengganti setara.** Penukar kerangka hitungan tidak memakai sumber yang lebih rendah, sehingga soal bank cadangan tidak menggantikan soal baru.
+- **Kata batas kriteria.** Kini "minimal/maksimal", karena "paling tinggi/rendah" terbaca kaku untuk jumlah dan durasi ("lama acara paling tinggi 180 menit").
+- **Pengujian baru.**
+  - `verify:famili` memeriksa data skenario logika: banyak klausa sesuai banyak cerita, tanpa angka, narasi unik, dan tidak ada klausa yang termuat dalam klausa lain, karena pemeriksa mengenali klausa dari potongan teks.
+  - `verify:rakit` memeriksa bahwa generate 10 TO + 5 latsol (seed bawaan dan seed uji) mengisi PU penuh.
+
+**Hasil.** Pada 10 seed (`UTBK-2027`, `PILOT-7`, `SKENARIO`, `KERANGKA`, `COBA-1`, `COBA-2`, `TO-2027`, `SNBT-27`, `UJI-A`, `UJI-B`):
+- PU penuh di semua seed;
+- skenario terulang 0;
+- audit tanpa galat;
+- HOTS dan bentuk PU 10/10.
+
+Batch v4 yang sudah dikirim tidak berubah.
+
+**Yang tersisa (ditangani di bagian berikutnya).** Pada 3 dari 10 seed, satu TO kurang satu bacaan LBI (5 soal): `SKENARIO` 13 soal di TO 5–6, `COBA-1` di TO 9, dan `UJI-A` di TO 4. Seed bawaan `UTBK-2027` penuh.
+
+**Pemeriksaan.** `tsc` lulus, dan seluruh `verify` lulus:
+- `verify:mapping` 676 cek;
+- `verify:impor` 8.424 cek;
+- `verify:rakit` 132 cek;
+- `verify:famili` 48.779 cek;
+- `verify:ai` 505 cek;
+- `verify:baca` 17 cek;
+- `verify:rumus` 100.153 cek.
+
+**Pemakaian token.** Sekitar 0,32 juta token subagen (dua penulis skenario).
+
+## Bacaan LBI dan jatah per bab latsol · 30 November 2026
+
+### Bacaan LBI kurang di sebagian seed
+
+Pada 3 dari 10 seed, satu TO kurang satu bacaan LBI (5 soal). Stok bacaan LBI lima soal sebenarnya 120, padahal kebutuhan TO 60. Penyebabnya susunan subbab:
+- Setiap TO lebih dulu mendapat bacaan saintek (092.093.093.094.094) dan puisi (095.096.097.097.097).
+- Sisa kuota 20 soal di 14 subbab hanya bisa ditutup bacaan umum yang seluruh subbabnya ada di sisa itu: 51 dari 93 bacaan.
+- Pencarian tuntas menunjukkan dari bacaan itu paling banyak 9 TO yang bisa ditutup. Pembatasnya LBI-092: hanya 9 bacaan yang muat.
+- Seed yang penuh selama ini kebetulan memberi satu TO bacaan saintek atau puisi bersusunan lain.
+
+**Perbaikan.**
+- **8 bacaan LBI umum baru (40 soal)**, ditulis lewat sesi AI. Susunannya dirancang sebagai dua set penutup penuh, masing-masing 4 bacaan yang pas menutup sisa kuota satu TO. Dalam simulasi, kapasitas naik dari 9 menjadi minimal 11 TO.
+  - Topik: latihan evakuasi gempa di sekolah, jam belajar bersama warga, upah tenaga pemilik usaha rumahan, pemberat pemintal di permukiman kuno, pengairan basah-kering di sawah, tungku pengurang asap dapur, takarir sebahasa untuk anak, serta kerapatan udara dan lepas landas pesawat.
+  - Penjawab buta menandai satu soal ragu (LBI-098 di bacaan evakuasi: opsi kelas IV juga bisa dibela). Opsinya diganti kelas V, diuji ulang, lalu cocok.
+  - Ke-40 soal disetujui otomatis. Stok AI kini 2.687 soal.
+- **Bacaan ragam bersusunan baku didahulukan.** Setelah bacaan baru masuk, urutan acak berubah dan 5 seed malah kurang 7–8 soal. Penyebabnya, satu TO mendapat satu-satunya bacaan saintek bersusunan lain (091–095); bacaan itu memakai kuota 095, sehingga bacaan puisi tidak muat. Kini bacaan saintek dan puisi bersusunan baku (`blokTO`) dipasang lebih dulu; susunan lain hanya dipakai bila yang baku habis.
+- **Pencarian bacaan TO diperkuat.** `tutupSemua` kini:
+  - menutup ulang TO yang buntu bersama satu TO lain yang sudah penuh;
+  - meneruskan pencarian sampai 24 urutan, hanya bila masih ada TO yang buntu.
+
+### Latsol mengikuti jatah per bab mapping
+
+Laporan pengguna: latsol PK kelebihan satu soal Bilangan dan Operasi Bilangan, padahal Analisis Data tidak masuk. Mapping sheet "10 TO 5 Latsol" (kolom Distribusi Latsol) menetapkan jatah per bab untuk setiap latsol, misalnya PK 3 Bilangan, 3 Aljabar, 2 Geometri dan Pengukuran, 1 Analisis Data, 1 Peluang. Generator selama ini hanya membagi total per subbab secara bergiliran, sehingga Latsol 1 PK berisi 4 Bilangan dan 0 Analisis Data. Semua subtes melenceng dengan cara serupa.
+
+**Perbaikan.**
+- `sebaranLatsol` kini mengikuti jatah per bab (`latsolBab`, bawaan untuk batch baru). Di dalam bab, setiap latsol lebih dulu memuat subbab yang belum ada di latsol itu. PU, PK, LBI, LBE, dan PM kini pas dengan jatah per bab di kelima latsol.
+- **Mapping PPU dan PBM tidak konsisten.** Contohnya PPU Kewacanaan berjatah 0 tetapi total 4, dan PBM Penataan Gagasan 3 × 5 ≠ 16. Untuk dua subtes ini, sebaran per blok lama tetap dipakai, karena mengikuti jatah bab membuat bacaan terpakai sebagian dan latsol kurang sekitar 20 soal. Tim akademik perlu meninjau angka mapping kedua subtes itu.
+- Batch lama tanpa `latsolBab` tetap diaudit dengan sebaran lamanya, jadi batch v4 tidak berubah dan tidak bergalat. Latsol v4 masih memakai sebaran lama.
+
+**Hasil.** Pada 20 seed, 10 TO + 5 latsol semuanya penuh tanpa galat audit. Skenario logika tidak terulang. Standar PU dan PK 10/10. Untuk subtes berbacaan, standar per TO belum selalu 10/10:
+- HOTS LBI 8–9/10;
+- HOTS LBE 9/10;
+- bentuk LBI 6–10/10.
+
+Ini peringatan, bukan galat. Susunan bacaan tetap, jadi tidak selalu bisa ditukar.
+
+**Pemeriksaan.** `tsc` lulus, dan seluruh `verify` lulus:
+- `verify:mapping` 991 cek, termasuk jatah per bab setiap latsol;
+- `verify:impor` 8.424 cek;
+- `verify:rakit` 134 cek; batch baru seed bawaan, `SKENARIO`, `COBA-1`, dan `UJI-A` penuh;
+- `verify:famili` 48.779 cek;
+- `verify:ai` 505 cek;
+- `verify:baca` 17 cek;
+- `verify:rumus` 100.153 cek.
+
+**Pemakaian token.** Sekitar 1,2 juta token subagen: 4 penulis LBI 0,85 juta, dan penjawab buta 0,23 juta.
+
 ## Stok AI dan paket akhir · 4 November 2026 (sebelum standar)
 
 Bank ACC menjadi acuan saja sejak 3 November, dan soal AI ditulis di sesi Claude Code (tanpa tagihan API). Sesuai keputusan pengguna, tidak ada telaah manusia; soal lolos QC disetujui otomatis.

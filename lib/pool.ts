@@ -4,7 +4,7 @@ import { BARIS, MAPPING, barisSubtes, kebutuhan } from './mapping';
 import { tutupSemua, type UnitTO } from './pola';
 import { rng } from './rng';
 import { STANDAR, bacaanSesuai, masalahFormat, sebutLembaga, tingkatSah } from './standar';
-import { adaVariasi, buatVariasi, kapasitasVariasi } from './variasi';
+import { adaVariasi, buatVariasi, familiUntuk, kapasitasVariasi } from './variasi';
 import type { Pengaturan, Soal, Stimulus, Subtes } from './types';
 
 /** Batch lama tidak punya `pakaiBank`; batch itu dirakit dengan bank lebih dulu. */
@@ -122,7 +122,10 @@ export function kumpulanCalon(p: Pengaturan, subtes: Subtes): { soal: Soal[]; st
       const kurang = p.standar && STANDAR[subtes].pola ? (butuh[b.id] ?? 0) - b.kuotaTO * p.to : (butuh[b.id] ?? 0) - ada;
       if (!adaVariasi(b.id)) continue;
       if (kurang > 0) {
-        const hasil = buatVariasi(b.id, Math.ceil(kurang * 1.1) + 2, p.seed, sidik);
+        // Kumpulan calon paling sedikit sebanyak kerangka/skenario famili subbab ini (dipakai bergiliran), agar setiap skenario
+        // cerita logika ada calonnya: skenario hanya boleh sekali per batch, dan kumpulan kecil membuat sebagian skenario tidak terwakili.
+        const ragam = familiUntuk(b.id).reduce((a, f) => a + (f.cerita ?? 0), 0);
+        const hasil = buatVariasi(b.id, Math.max(Math.ceil(kurang * 1.1) + 2, ragam), p.seed, sidik);
         soal.push(...hasil.soal);
         Object.assign(stimulus, hasil.stimulus);
         for (const x of hasil.soal) sidik.add(x.sidik);

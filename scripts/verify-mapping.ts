@@ -1,4 +1,4 @@
-import { MAPPING, SUBTES_BACAAN, SUBTES_INFO, barisSubtes, kebutuhan, sebaranLatsol } from '@/lib/mapping';
+import { MAPPING, SUBTES_BACAAN, SUBTES_INFO, barisSubtes, jatahBabKonsisten, kebutuhan, sebaranLatsol } from '@/lib/mapping';
 import { SUBTES } from '@/lib/types';
 import { cek, selesai } from './cek';
 
@@ -17,6 +17,20 @@ for (const s of SUBTES) {
   for (const paket of blok) cek(Object.values(paket).reduce((a, b) => a + b, 0) === 10, `${s} tiap latsol per blok 10 soal`);
   cek(sebaranLatsol(s, 3, true).length === 3, `${s} pembagian per blok untuk jumlah latsol lain`);
   if (!SUBTES_BACAAN.includes(s)) cek(JSON.stringify(blok) === JSON.stringify(sebaranLatsol(s, 5)), `${s} tanpa bacaan: pembagian latsol tidak berubah`);
+  // Jatah per bab (kolom Distribusi Latsol, 30 November 2026): bila mapping konsisten, setiap latsol berisi tepat jatah bab itu.
+  const perBab = sebaranLatsol(s, 5, true, true);
+  for (const paket of perBab) cek(Object.values(paket).reduce((a, b) => a + b, 0) === 10, `${s} tiap latsol per bab 10 soal`);
+  for (const b of barisSubtes(s)) cek(perBab.reduce((a, paket) => a + (paket[b.id] ?? 0), 0) === b.latsolTotal, `${b.id} total latsol per bab = ${b.latsolTotal}`);
+  cek(jatahBabKonsisten(s, 5) === !['PPU', 'PBM'].includes(s), `${s} jatah per bab ${['PPU', 'PBM'].includes(s) ? 'tidak ' : ''}konsisten di mapping`);
+  if (jatahBabKonsisten(s, 5)) {
+    const jatah: Record<string, number> = {};
+    for (const b of barisSubtes(s)) jatah[b.bab] = (jatah[b.bab] ?? 0) + b.latsolPerPaket6;
+    perBab.forEach((paket, k) => {
+      const isi: Record<string, number> = {};
+      for (const [id, n] of Object.entries(paket)) { const bab = barisSubtes(s).find((b) => b.id === id)!.bab; isi[bab] = (isi[bab] ?? 0) + n; }
+      for (const [bab, n] of Object.entries(jatah)) cek((isi[bab] ?? 0) === n, `${s} Latsol ${k + 1} ${bab}: ${isi[bab] ?? 0} soal, jatah mapping ${n}`);
+    });
+  }
   for (const b of barisSubtes(s)) {
     cek(b.bab && b.subbab, `${b.id} punya bab dan subbab`);
     cek(b.kuotaTO >= 0 && b.latsolTotal >= 0, `${b.id} kuota tidak negatif`);

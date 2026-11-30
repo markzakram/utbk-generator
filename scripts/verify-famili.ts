@@ -4,6 +4,7 @@ import { BARIS, kebutuhan } from '@/lib/mapping';
 import { potong } from '@/lib/richtext';
 import { FAMILI } from '@/lib/variasi/daftar';
 import { NAMA, NAMA_PRIA, NAMA_WANITA, teksStem } from '@/lib/variasi/famili';
+import { masalahDataLogika } from '@/lib/variasi/pu';
 import type { Blok, Soal } from '@/lib/types';
 import { cek, selesai } from './cek';
 
@@ -80,6 +81,9 @@ for (const f of DIUJI) {
   for (let i = 0; i < awal.length; i++) for (let j = i + 1; j < awal.length; j++) cek(awal[i][1] !== awal[j][1], `${f.id}: kerangka ${awal[i][0]} dan ${awal[j][0]} berawal kalimat sama (${awal[i][1]})`);
   console.log(`  kerangka ${f.id.padEnd(22)} ${f.cerita}`);
 }
+
+// Data skenario logika PU (cerita, klausa, kategori silogisme) konsisten dan klausanya tidak saling memuat.
+for (const x of masalahDataLogika()) cek(false, `data logika: ${x}`);
 
 // Kapasitas: soal unik per subbab harus menutup seluruh kebutuhan profil 10 TO + 5 Latsol, karena bank ACC hanya acuan dan
 // tidak masuk paket (bawaan). Sejak 20 November 2026 sidik tidak menghitung urutan opsi, sehingga soal yang hanya berbeda

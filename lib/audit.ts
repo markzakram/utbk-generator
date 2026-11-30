@@ -88,7 +88,7 @@ export function auditBatch(b: Batch): HasilAudit {
       const ids = pk.subtes[subtes] ?? [];
       const target = pk.jenis === 'to'
         ? Object.fromEntries(barisSubtes(subtes).filter((x) => x.kuotaTO > 0).map((x) => [x.id, x.kuotaTO]))
-        : sebaranLatsol(subtes, b.pengaturan.latsol, b.pengaturan.latsolBlok)[pk.nomor - 1] ?? {};
+        : sebaranLatsol(subtes, b.pengaturan.latsol, b.pengaturan.latsolBlok, b.pengaturan.latsolBab)[pk.nomor - 1] ?? {};
       const kuota = pk.jenis === 'to' ? SUBTES_INFO[subtes].soalTO : SUBTES_INFO[subtes].soalLatsol;
       const kurang = b.kekurangan.filter((k) => k.paketId === pk.id && k.subtes === subtes).reduce((a, k) => a + k.kurang, 0);
       if (ids.length + kurang !== kuota) galat.push(`${pk.id} ${subtes}: ${ids.length} soal + ${kurang} kurang ≠ kuota ${kuota}`);

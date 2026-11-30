@@ -16,7 +16,8 @@ export const SUBTES_BACAAN: Subtes[] = ['PPU', 'PBM', 'LBI', 'LBE'];
  * Mapping hanya menetapkan totalnya, jadi pembagian antarpaket bebas. `blok`: pada subtes berbacaan, subbab berdampingan
  * masuk paket yang sama agar bacaan muat utuh; pembagian bergiliran membuat satu latsol memuat banyak bacaan bersoal sedikit.
  */
-export function sebaranLatsol(subtes: Subtes, jumlah: number, blok = false): Record<string, number>[] {
+export function sebaranLatsol(subtes: Subtes, jumlah: number, blok = false, bab = false): Record<string, number>[] {
+  if (bab && jatahBabKonsisten(subtes, jumlah)) return sebaranPerBab(subtes, jumlah);
   const per = SUBTES_INFO[subtes].soalLatsol;
   const baris = barisSubtes(subtes);
   const total = (b: MappingBaris) => (jumlah === 5 ? b.latsolTotal : b.latsolPerPaket6 * jumlah);
@@ -50,6 +51,71 @@ export function sebaranLatsol(subtes: Subtes, jumlah: number, blok = false): Rec
     const n = Object.values(paket).reduce((a, b) => a + b, 0);
     if (n !== per) throw new Error(`Latsol ${subtes} berisi ${n} soal, seharusnya ${per}.`);
   }
+  return hasil;
+}
+
+/**
+ * Sebaran latsol menurut jatah per bab (kolom Distribusi Latsol mapping, terisi di baris pertama tiap bab): setiap latsol
+ * berisi jatah bab itu, mis. PK 3 Bilangan, 3 Aljabar, 2 Geometri dan Pengukuran, 1 Analisis Data, 1 Peluang. Total per subbab
+ * tetap mengikuti kolom latsol (5 latsol: kolom S). Bila mapping tidak konsisten (jatah × banyak latsol ≠ total subbab babnya,
+ * mis. PBM Penataan Gagasan 3 × 5 ≠ 16), total subbab yang dipegang dan sisanya dibagi ke latsol yang paling sedikit memuat
+ * bab itu. Di dalam bab, setiap latsol lebih dulu memuat subbab yang belum ada di latsol itu dengan sisa terbanyak.
+ */
+/**
+ * Jatah per bab dapat diikuti bila jatah × banyak latsol sama dengan total subbab bab itu di setiap bab. Per 30 November 2026
+ * PPU (Kewacanaan jatah 0, total 4; Pemahaman Wacana 2 × 5 ≠ 6) dan PBM (Penataan Gagasan 3 × 5 ≠ 16, Perbaikan Gagasan
+ * 5 × 5 ≠ 24) tidak konsisten di mapping; keduanya memakai sebaran per blok, yang membuat bacaan muat utuh di latsol.
+ */
+export function jatahBabKonsisten(subtes: Subtes, jumlah: number): boolean {
+  const baris = barisSubtes(subtes);
+  const total = (b: MappingBaris) => (jumlah === 5 ? b.latsolTotal : b.latsolPerPaket6 * jumlah);
+  return [...new Set(baris.map((b) => b.bab))].every((bab) => {
+    const xs = baris.filter((b) => b.bab === bab);
+    return xs.reduce((a, b) => a + b.latsolPerPaket6, 0) * jumlah === xs.reduce((a, b) => a + total(b), 0);
+  });
+}
+
+function sebaranPerBab(subtes: Subtes, jumlah: number): Record<string, number>[] {
+  const per = SUBTES_INFO[subtes].soalLatsol;
+  const baris = barisSubtes(subtes);
+  const total = (b: MappingBaris) => (jumlah === 5 ? b.latsolTotal : b.latsolPerPaket6 * jumlah);
+  const daftarBab = [...new Set(baris.map((b) => b.bab))];
+  const dalam = (bab: string) => baris.filter((b) => b.bab === bab);
+  const unit = new Map(daftarBab.map((bab) => [bab, dalam(bab).reduce((a, b) => a + total(b), 0)]));
+  const jatah = new Map(daftarBab.map((bab) => [bab, dalam(bab).reduce((a, b) => a + b.latsolPerPaket6, 0)]));
+  const isiBab = Array.from({ length: jumlah }, () => new Map(daftarBab.map((bab) => [bab, 0])));
+  const sisaBab = new Map(unit);
+  for (const bab of daftarBab) {
+    const n = Math.min(jatah.get(bab)!, Math.floor(unit.get(bab)! / jumlah));
+    for (const m of isiBab) m.set(bab, n);
+    sisaBab.set(bab, unit.get(bab)! - n * jumlah);
+  }
+  const isi = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+  for (;;) {
+    const bab = daftarBab.filter((b) => sisaBab.get(b)! > 0).sort((a, b) => sisaBab.get(b)! - sisaBab.get(a)!)[0];
+    if (!bab) break;
+    const k = isiBab.map((_, i) => i).filter((i) => isi(isiBab[i]) < per).sort((a, b) => isiBab[a].get(bab)! - isiBab[b].get(bab)! || isi(isiBab[a]) - isi(isiBab[b]))[0];
+    if (k === undefined) throw new Error(`Latsol ${subtes}: sisa ${bab} tidak muat.`);
+    isiBab[k].set(bab, isiBab[k].get(bab)! + 1);
+    sisaBab.set(bab, sisaBab.get(bab)! - 1);
+  }
+  const sisaSub = new Map(baris.map((b) => [b.id, total(b)]));
+  const hasil: Record<string, number>[] = isiBab.map(() => ({}));
+  for (const bab of daftarBab) {
+    const ids = dalam(bab).map((b) => b.id);
+    isiBab.forEach((m, k) => {
+      for (let j = 0; j < m.get(bab)!; j++) {
+        const pilih = ids.filter((id) => sisaSub.get(id)! > 0).sort((a, b) => (hasil[k][a] ?? 0) - (hasil[k][b] ?? 0) || sisaSub.get(b)! - sisaSub.get(a)!)[0];
+        hasil[k][pilih] = (hasil[k][pilih] ?? 0) + 1;
+        sisaSub.set(pilih, sisaSub.get(pilih)! - 1);
+      }
+    });
+  }
+  for (const paket of hasil) {
+    const n = Object.values(paket).reduce((a, b) => a + b, 0);
+    if (n !== per) throw new Error(`Latsol ${subtes} berisi ${n} soal, seharusnya ${per}.`);
+  }
+  if ([...sisaSub.values()].some((n) => n !== 0)) throw new Error(`Latsol ${subtes}: total subbab tidak terbagi habis.`);
   return hasil;
 }
 

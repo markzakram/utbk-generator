@@ -18,6 +18,8 @@ const perBaris = (u: UnitTO) => { const m = new Map<string, number>(); for (cons
 /** Anggaran langkah pencarian satu putaran, dibagi rata ke semua TO; paket sedikit mendapat pencarian lebih dalam. */
 const ANGGARAN_LANGKAH = 2400;
 const PERCOBAAN_POLA = 4;
+/** Batas urutan tambahan bila sesudah PERCOBAAN_POLA masih ada TO berbacaan yang buntu (30 November 2026). */
+const PERCOBAAN_LANJUT = 24;
 
 /**
  * Cari gabungan bacaan utuh yang menutup kuota satu TO tepat, tanpa sisa. Subbab dengan calon paling sedikit diisi lebih
@@ -72,7 +74,8 @@ function tutupSatu(kuota: Kuota, calon: UnitTO[], std: StandarSubtes, sudah: Soa
  */
 export function tutupSemua(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, sudah: Soal[][], acak: Acak, percobaan = PERCOBAAN_POLA): UnitTO[][] {
   let terbaik: { hasil: UnitTO[][]; penuh: number; isi: number; nilai: number } | null = null;
-  for (let c = 0; c < percobaan; c++) {
+  // Sesudah `percobaan` urutan, pencarian diteruskan (paling banyak PERCOBAAN_LANJUT) hanya bila masih ada TO yang buntu.
+  for (let c = 0; c < percobaan || (c < PERCOBAAN_LANJUT && (terbaik?.penuh ?? 0) < kuota.length); c++) {
     const pakai = new Set<string>();
     const urutTO = acak(kuota.map((_, i) => i));
     const hasil: UnitTO[][] = kuota.map(() => []);
@@ -84,6 +87,28 @@ export function tutupSemua(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, s
       if (!t) { buntu.push(i); continue; }
       hasil[i] = t;
       for (const u of t) pakai.add(u.id);
+    }
+    // TO yang buntu ditutup ulang bersama satu TO lain yang sudah penuh: bacaan TO itu dilepas, lalu keduanya ditutup dari
+    // bacaan yang belum terpakai. Penyusunan TO satu per satu bisa menghabiskan susunan subbab yang hanya cocok untuk TO
+    // terakhir, padahal stoknya cukup (30 November 2026: LBI kurang satu bacaan di 3 dari 10 seed).
+    const anggaran = Math.max(120, Math.floor(ANGGARAN_LANGKAH / kuota.length));
+    for (let b = 0; b < buntu.length;) {
+      const i = buntu[b];
+      let pulih = false;
+      for (const k of acak(kuota.map((_, j) => j)).filter((j) => j !== i && !buntu.includes(j) && hasil[j].length)) {
+        const lepas = new Set(hasil[k].map((u) => u.id));
+        const bebas = (j: number, kecuali: Set<string>) => unit.filter((u) => (!pakai.has(u.id) || lepas.has(u.id)) && !kecuali.has(u.id) && [...perBaris(u)].every(([x, n]) => (kuota[j].get(x) ?? 0) >= n));
+        const ti = tutupSatu(kuota[i], bebas(i, new Set()), std, sudah[i], acak, anggaran);
+        if (!ti) continue;
+        const tk = tutupSatu(kuota[k], bebas(k, new Set(ti.map((u) => u.id))), std, sudah[k], acak, anggaran);
+        if (!tk) continue;
+        for (const u of hasil[k]) pakai.delete(u.id);
+        hasil[i] = ti; hasil[k] = tk;
+        for (const u of [...ti, ...tk]) pakai.add(u.id);
+        pulih = true;
+        break;
+      }
+      if (pulih) buntu.splice(b, 1); else b++;
     }
     for (const i of buntu) {
       const sisa = new Map(kuota[i]);
@@ -239,6 +264,24 @@ export function isiTunggal(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, s
           [hasil[k][m], pilih[j]] = [pilih[j], hasil[k][m]];
           break;
         }
+      }
+    });
+  }
+  // Kelebihan Table/Short Answer (30 November 2026): TO yang bentuk itu melebihi standar menukar kelebihannya dengan soal pg
+  // bersubbab dan bertingkat sama yang belum terpakai, lebih dulu yang kerangka ceritanya belum dipakai. Tanpa langkah ini,
+  // TO terakhir bisa kelebihan isian karena calon pg subbab itu sudah habis berkerangka sama.
+  for (const bentuk of ['bs', 'isian'] as const) {
+    hasil.forEach((pilih, i) => {
+      const jumlah = () => hitung([...sudah[i], ...pilih.flatMap((u) => u.soal)])[bentuk];
+      for (let j = 0; j < pilih.length && jumlah() > std[bentuk]; j++) {
+        const lama = pilih[j].soal[0];
+        if (lama.bentuk !== bentuk || pilih[j].soal.length > 1) continue;
+        const bebas = (menurutBaris.get(lama.barisId) ?? []).filter((u) => !pakai.has(u.id) && u.soal.length === 1 && u.soal[0].bentuk === 'pg' && u.urut <= pilih[j].urut && (u.soal[0].tingkat === 'hots') === (lama.tingkat === 'hots'));
+        const ganti = bebas.find((u) => { const kk = kunciK(u); return !kk || !pakaiK.has(kk); }) ?? bebas[0];
+        if (!ganti) continue;
+        pakai.delete(pilih[j].id); pakai.add(ganti.id);
+        const kk = kunciK(ganti); if (kk) pakaiK.add(kk);
+        pilih[j] = ganti;
       }
     });
   }

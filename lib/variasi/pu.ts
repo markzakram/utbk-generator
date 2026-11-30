@@ -19,6 +19,19 @@ const KLAUSA: [string, string][] = [
   ['jadwal kereta tepat waktu', 'jadwal kereta tidak tepat waktu'], ['penumpang beralih ke kereta', 'penumpang tidak beralih ke kereta'], ['kemacetan jalan tol berkurang', 'kemacetan jalan tol tidak berkurang'],
   ['panel surya terpasang', 'panel surya tidak terpasang'], ['tagihan listrik turun', 'tagihan listrik tidak turun'], ['anggaran kegiatan bertambah', 'anggaran kegiatan tidak bertambah'],
   ['festival budaya digelar', 'festival budaya tidak digelar'], ['kunjungan wisatawan naik', 'kunjungan wisatawan tidak naik'], ['pendapatan pedagang lokal bertambah', 'pendapatan pedagang lokal tidak bertambah'],
+  // Topik 13–24 (30 November 2026): skenario hanya sekali per batch, jadi dua belas cerita tidak cukup untuk 10 TO + 5 latsol.
+  ['suhu kandang terlalu panas', 'suhu kandang tidak terlalu panas'], ['nafsu makan ayam berkurang', 'nafsu makan ayam tidak berkurang'], ['produksi telur menurun', 'produksi telur tidak menurun'],
+  ['matahari bersinar terik', 'matahari tidak bersinar terik'], ['penjualan es teh meningkat', 'penjualan es teh tidak meningkat'], ['kedai menambah stok es batu', 'kedai tidak menambah stok es batu'],
+  ['angin bertiup kencang', 'angin tidak bertiup kencang'], ['acara api unggun dibatalkan', 'acara api unggun tidak dibatalkan'], ['pentas seni regu dipindahkan ke aula', 'pentas seni regu tidak dipindahkan ke aula'],
+  ['warga rutin membersihkan selokan', 'warga tidak rutin membersihkan selokan'], ['aliran selokan lancar', 'aliran selokan tidak lancar'], ['genangan di jalan kampung berkurang', 'genangan di jalan kampung tidak berkurang'],
+  ['siswa membawa bekal dari rumah', 'siswa tidak membawa bekal dari rumah'], ['pembelian jajanan di kantin berkurang', 'pembelian jajanan di kantin tidak berkurang'], ['kantin mengurangi stok gorengan', 'kantin tidak mengurangi stok gorengan'],
+  ['aplikasi mengalami gangguan', 'aplikasi tidak mengalami gangguan'], ['keluhan pengguna bertambah', 'keluhan pengguna tidak bertambah'], ['tim layanan pelanggan bekerja lembur', 'tim layanan pelanggan tidak bekerja lembur'],
+  ['mesin fotokopi utama rusak', 'mesin fotokopi utama tidak rusak'], ['pesanan cetak menumpuk', 'pesanan cetak tidak menumpuk'], ['pelanggan pindah ke kios lain', 'pelanggan tidak pindah ke kios lain'],
+  ['klien mengubah konsep iklan', 'klien tidak mengubah konsep iklan'], ['tim desain mengulang rancangan', 'tim desain tidak mengulang rancangan'], ['penayangan iklan diundur', 'penayangan iklan tidak diundur'],
+  ['pohon peneduh ditanam di sepanjang trotoar', 'pohon peneduh tidak ditanam di sepanjang trotoar'], ['suhu trotoar pada siang hari turun', 'suhu trotoar pada siang hari tidak turun'], ['jumlah pejalan kaki meningkat', 'jumlah pejalan kaki tidak meningkat'],
+  ['pompa udara akuarium mati', 'pompa udara akuarium tidak mati'], ['kadar oksigen dalam air menurun', 'kadar oksigen dalam air tidak menurun'], ['ikan sering muncul ke permukaan', 'ikan tidak sering muncul ke permukaan'],
+  ['kemarau berlangsung panjang', 'kemarau tidak berlangsung panjang'], ['air di petak tambak cepat menguap', 'air di petak tambak tidak cepat menguap'], ['produksi garam melimpah', 'produksi garam tidak melimpah'],
+  ['lereng bukit ditanami akar wangi', 'lereng bukit tidak ditanami akar wangi'], ['erosi tanah berkurang', 'erosi tanah tidak berkurang'], ['air sungai menjadi jernih', 'air sungai tidak menjadi jernih'],
 ];
 
 type Lit = { v: number; pos: boolean };
@@ -58,6 +71,18 @@ const NARASI_LOGIKA: [string, string][] = [
   ['Pemerintah provinsi meninjau dampak operasional kereta komuter baru.', 'Analis transportasi menyampaikan temuan survei kepada anggota dewan.'],
   ['Komite sebuah sekolah menengah membahas program hemat energi.', 'Bendahara komite menjelaskan perkiraan biaya berdasarkan data tahun lalu.'],
   ['Pengelola desa wisata menyusun laporan kegiatan tahunan.', 'Kepala desa menyampaikan hasil pendataan kepada perwakilan warga.'],
+  ['Sebuah peternakan ayam petelur mengevaluasi hasil kandangnya selama beberapa bulan terakhir.', 'Dokter hewan pendamping menjelaskan temuannya kepada pemilik peternakan.'],
+  ['Sebuah kedai minuman di dekat lapangan olahraga mencatat penjualan hariannya selama sebulan.', 'Pemilik kedai menjelaskan pola yang ia amati kepada karyawan barunya.'],
+  ['Gugus depan pramuka sebuah sekolah menyiapkan perkemahan akhir pekan di halaman sekolah.', 'Pembina pramuka menjelaskan rencana cadangan kepada para ketua regu.'],
+  ['Sebuah kelurahan di kawasan padat penduduk membahas genangan air yang sering muncul di permukiman.', 'Lurah menyampaikan hasil pengamatan petugas dalam musyawarah warga.'],
+  ['Pengelola kantin sebuah sekolah dasar meninjau penjualan selama satu semester.', 'Koordinator kantin menyampaikan pola belanja siswa kepada kepala sekolah.'],
+  ['Sebuah perusahaan rintisan meninjau keluhan pengguna aplikasi pemesanan makanannya.', 'Kepala tim layanan pelanggan memaparkan catatan gangguan kepada direktur perusahaan.'],
+  ['Sebuah kios fotokopi di dekat kampus kewalahan melayani pelanggan pada pekan ujian.', 'Pemilik kios menjelaskan penyebab keterlambatan kepada para pelanggan tetapnya.'],
+  ['Sebuah biro periklanan kecil menangani kampanye peluncuran produk baru untuk seorang klien.', 'Manajer proyek menjelaskan risiko jadwal kepada tim kreatif.'],
+  ['Pemerintah kota mengevaluasi hasil penataan trotoar di kawasan pertokoan.', 'Perencana tata kota memaparkan hasil kajiannya kepada para camat.'],
+  ['Pemilik sebuah toko ikan hias mendapati ikan di akuarium pajangannya tampak lemas.', 'Seorang pembudidaya ikan menjelaskan kemungkinan penyebabnya kepada pemilik toko.'],
+  ['Sebuah koperasi garam rakyat mengevaluasi hasil produksi pada akhir musim panen.', 'Ketua koperasi menjelaskan catatan produksi beberapa tahun terakhir kepada para anggotanya.'],
+  ['Sebuah komunitas pecinta lingkungan memantau sungai desa yang airnya sering keruh.', 'Ketua komunitas menyampaikan hasil pengamatan kepada pemerintah desa.'],
 ];
 /** Klausa keempat setiap kelompok, untuk syarat "atau" pada soal HOTS (QC 3 nomor 15). */
 const KLAUSA_T: [string, string][] = [
@@ -67,6 +92,12 @@ const KLAUSA_T: [string, string][] = [
   ['petani memakai benih unggul', 'petani tidak memakai benih unggul'], ['toko membuka pra-pesan', 'toko tidak membuka pra-pesan'],
   ['kunjungan imunisasi melonjak', 'kunjungan imunisasi tidak melonjak'], ['tarif tol naik', 'tarif tol tidak naik'],
   ['sekolah mengganti lampu hemat energi', 'sekolah tidak mengganti lampu hemat energi'], ['desa membuka paket homestay', 'desa tidak membuka paket homestay'],
+  ['peternak mengganti jenis pakan', 'peternak tidak mengganti jenis pakan'], ['lapangan dipakai untuk turnamen', 'lapangan tidak dipakai untuk turnamen'],
+  ['kayu bakar basah', 'kayu bakar tidak basah'], ['petugas kebersihan kelurahan dikerahkan', 'petugas kebersihan kelurahan tidak dikerahkan'],
+  ['harga jajanan di kantin naik', 'harga jajanan di kantin tidak naik'], ['tampilan aplikasi diubah', 'tampilan aplikasi tidak diubah'],
+  ['persediaan kertas habis', 'persediaan kertas tidak habis'], ['ilustrator utama sedang cuti', 'ilustrator utama tidak sedang cuti'],
+  ['kanopi dipasang di atas trotoar', 'kanopi tidak dipasang di atas trotoar'], ['suhu air akuarium terlalu tinggi', 'suhu air akuarium tidak terlalu tinggi'],
+  ['petambak memakai alas terpal', 'petambak tidak memakai alas terpal'], ['warga membangun terasering', 'warga tidak membangun terasering'],
 ];
 const PENGANTAR_JIKA = ['Menurut catatan tersebut, ', 'Selain itu, ia menegaskan bahwa ', 'Berdasarkan pengalaman yang sama, '];
 const PENGANTAR_FAKTA = ['Laporan terbaru menunjukkan bahwa ', 'Hasil pemantauan terakhir juga menyebutkan bahwa '];
@@ -95,8 +126,8 @@ export function konteksCerita(s: Pick<Soal, 'stem'>): string | null {
 const kalimatPremis = (s: Soal) => (s.stem[0] as { teks: string }).teks.split(/(?<=\.)\s+/).filter((x) => !KONTEKS_SEMUA.has(x))
   .map((x) => { const pg = PENGANTAR.find((q) => x.startsWith(q)); return pg ? kap(x.slice(pg.length)) : x; });
 
-function soalLogika(r: Rng, seed: string, barisId: string, famId: string, jenis: 'mp' | 'mt' | 'berantai' | 'anteseden' | 'konsekuen' | 'rantai-fakta'): Soal | null {
-  const mulai = r.int(0, KLAUSA.length / 3 - 1) * 3;
+function soalLogika(r: Rng, seed: string, barisId: string, famId: string, jenis: 'mp' | 'mt' | 'berantai' | 'anteseden' | 'konsekuen' | 'rantai-fakta', cerita: number): Soal | null {
+  const mulai = cerita * 3;
   const [P1, Q1, R1] = [KLAUSA[mulai], KLAUSA[mulai + 1], KLAUSA[mulai + 2]];
   const pos = (k: [string, string]) => k[0], neg = (k: [string, string]) => k[1];
   let premis: string[], kunci: string, pengecoh: { teks: string; alasan: string }[], langkah: string[], konsep: string;
@@ -205,12 +236,21 @@ function periksaLogika(s: Soal): string | null {
   return benar[0] === s.kunci ? null : `kunci ${s.kunci} ≠ opsi sah ${benar[0]}`;
 }
 
-const modusPonens = famili('pu-modus-ponens', 'PU-010', 108, (r, seed) => soalLogika(r, seed, 'PU-010', 'pu-modus-ponens', 'mp'), periksaLogika);
-const modusTollens = famili('pu-modus-tollens', 'PU-011', 108, (r, seed) => soalLogika(r, seed, 'PU-011', 'pu-modus-tollens', 'mt'), periksaLogika);
-const berantai = famili('pu-berantai', 'PU-012', 216, (r, seed) => soalLogika(r, seed, 'PU-012', 'pu-berantai', 'berantai'), periksaLogika);
-const rantaiFakta = famili('pu-rantai-fakta', 'PU-012', 216, (r, seed) => soalLogika(r, seed, 'PU-012', 'pu-rantai-fakta', 'rantai-fakta'), periksaLogika);
-const anteseden = famili('pu-anteseden', 'PU-014', 108, (r, seed) => soalLogika(r, seed, 'PU-014', 'pu-anteseden', 'anteseden'), periksaLogika);
-const konsekuen = famili('pu-konsekuen', 'PU-015', 108, (r, seed) => soalLogika(r, seed, 'PU-015', 'pu-konsekuen', 'konsekuen'), periksaLogika);
+/**
+ * Cerita logika sebagai daftar kerangka (id = kunci skenario `logika-i`). Skenario hanya boleh sekali per batch dan keenam
+ * famili logika berbagi cerita yang sama, jadi cerita dipakai bergiliran dengan titik mulai berbeda per famili: kumpulan
+ * calon setiap subbab memuat cerita yang berlainan, bukan cerita acak yang bertumpuk (30 November 2026).
+ */
+const CERITA_LOGIKA = NARASI_LOGIKA.map((_, i) => ({ id: `logika-${i}`, i }));
+type JenisLogika = Parameters<typeof soalLogika>[4];
+const famLogika = (id: string, barisId: string, kapasitas: number, jenis: JenisLogika, ke: number) =>
+  famili(id, barisId, kapasitas, (r, seed, g) => soalLogika(r, seed, barisId, id, jenis, g.i), periksaLogika, { cerita: CERITA_LOGIKA, geser: Math.floor((ke * CERITA_LOGIKA.length) / 6) });
+const modusPonens = famLogika('pu-modus-ponens', 'PU-010', 108, 'mp', 0);
+const modusTollens = famLogika('pu-modus-tollens', 'PU-011', 108, 'mt', 1);
+const berantai = famLogika('pu-berantai', 'PU-012', 216, 'berantai', 2);
+const rantaiFakta = famLogika('pu-rantai-fakta', 'PU-012', 216, 'rantai-fakta', 3);
+const anteseden = famLogika('pu-anteseden', 'PU-014', 108, 'anteseden', 4);
+const konsekuen = famLogika('pu-konsekuen', 'PU-015', 108, 'konsekuen', 5);
 
 /** PU-009 Silogisme kategoris; diperiksa dengan model diagram Venn tiga himpunan. */
 const KATEGORI: [string, string, string][] = [
@@ -220,6 +260,12 @@ const KATEGORI: [string, string, string][] = [
   ['buku koleksi langka', 'buku yang disimpan di ruang khusus', 'buku yang boleh dipinjam pulang'],
   ['atlet pelatnas', 'atlet yang menjalani tes doping', 'atlet yang berlaga di luar negeri'],
   ['produk ekspor koperasi', 'produk yang bersertifikat halal', 'produk yang dijual daring'],
+  ['mobil dinas kecamatan', 'kendaraan yang menjalani servis berkala', 'kendaraan yang dipakai ke luar kota'],
+  ['peserta kelas menjahit', 'peserta yang memiliki mesin jahit sendiri', 'peserta yang menerima pesanan seragam'],
+  ['kamar di lantai dasar asrama', 'kamar yang dilengkapi kipas angin', 'kamar yang dihuni mahasiswa baru'],
+  ['mainan edukatif di rak depan toko', 'mainan yang terbuat dari kayu', 'mainan yang memakai baterai'],
+  ['pedagang los sayur', 'pedagang yang memakai timbangan digital', 'pedagang yang menerima pembayaran nontunai'],
+  ['ponsel di meja servis', 'ponsel yang masih bergaransi', 'ponsel yang layarnya retak'],
 ];
 /** Cerita pembuka setiap kategori silogisme (QC 3: stimulus tidak langsung menyajikan premis). */
 const NARASI_SILO: [string, string][] = [
@@ -229,8 +275,33 @@ const NARASI_SILO: [string, string][] = [
   ['Perpustakaan daerah memperbarui aturan peminjaman setelah inventarisasi koleksi.', 'Pustakawan menuliskan hasil pendataan dalam catatan resmi perpustakaan.'],
   ['Komite olahraga menyiapkan laporan menjelang kejuaraan internasional.', 'Data pemeriksaan dan jadwal pertandingan atlet dirangkum oleh tim medis.'],
   ['Sebuah koperasi produsen menyusun laporan pemasaran tahunan.', 'Bagian pemasaran merangkum data produk dari beberapa saluran penjualan.'],
+  ['Kantor kecamatan memeriksa aset kendaraan menjelang akhir tahun anggaran.', 'Bagian umum merangkum data pemakaian dan perawatan kendaraan dalam satu laporan.'],
+  ['Balai latihan kerja mengevaluasi program pelatihan menjahit yang baru selesai.', 'Instruktur merangkum data peserta untuk laporan akhir pelatihan.'],
+  ['Pengelola asrama mahasiswa memeriksa kondisi kamar menjelang tahun ajaran baru.', 'Petugas asrama mencatat hasil pemeriksaan dalam buku inventaris.'],
+  ['Sebuah toko mainan menata ulang pajangan menjelang musim liburan sekolah.', 'Pramuniaga merangkum data barang pajangan dalam catatan stok toko.'],
+  ['Pengelola sebuah pasar tradisional mendata kesiapan pedagang sebelum program tera ulang timbangan.', 'Petugas pasar merangkum hasil pendataan dalam laporan bulanan.'],
+  ['Sebuah gerai servis ponsel menata antrean perbaikan pada akhir pekan.', 'Teknisi kepala merangkum data kondisi setiap ponsel dalam buku servis.'],
 ];
 const KONTEKS_SEMUA = new Set([...NARASI_LOGIKA.flat(), ...NARASI_SILO.flat(), PENUTUP_LOGIKA]);
+/**
+ * Pemeriksaan data skenario logika (dipakai verify:famili): banyak klausa sesuai banyak cerita, tidak ada angka, narasi unik,
+ * dan tidak ada klausa yang memuat klausa lain, karena pemeriksa mengenali klausa dari potongan teks premis.
+ */
+export function masalahDataLogika(): string[] {
+  const m: string[] = [];
+  if (KLAUSA.length !== NARASI_LOGIKA.length * 3) m.push(`KLAUSA ${KLAUSA.length} ≠ 3 × NARASI_LOGIKA ${NARASI_LOGIKA.length}`);
+  if (KLAUSA_T.length !== NARASI_LOGIKA.length) m.push(`KLAUSA_T ${KLAUSA_T.length} ≠ NARASI_LOGIKA ${NARASI_LOGIKA.length}`);
+  if (KATEGORI.length !== NARASI_SILO.length) m.push(`KATEGORI ${KATEGORI.length} ≠ NARASI_SILO ${NARASI_SILO.length}`);
+  const frasa = [...KLAUSA, ...KLAUSA_T].flat();
+  for (const a of frasa) for (const b of frasa) if (a !== b && b.includes(a)) m.push(`klausa "${a}" termuat dalam "${b}"`);
+  for (const k of [...KLAUSA, ...KLAUSA_T]) if (!k[1].includes('tidak') && !k[1].includes('belum')) m.push(`bentuk negatif "${k[1]}" tanpa "tidak"/"belum"`);
+  const kalimatCerita = [...NARASI_LOGIKA, ...NARASI_SILO].flat();
+  if (new Set(kalimatCerita).size !== kalimatCerita.length) m.push('ada kalimat narasi kembar');
+  if (new Set([...NARASI_LOGIKA, ...NARASI_SILO].map((n) => n[0])).size !== NARASI_LOGIKA.length + NARASI_SILO.length) m.push('ada kalimat pembuka cerita kembar');
+  for (const x of [...frasa, ...kalimatCerita]) if (/\d/.test(x)) m.push(`angka di "${x}"`);
+  for (const n of [...NARASI_LOGIKA, ...NARASI_SILO]) if (n.some((x) => !/\.$/.test(x) || /\.\s/.test(x))) m.push(`narasi harus dua kalimat utuh, masing-masing satu kalimat: "${n[0]}"`);
+  return m;
+}
 type Pern = { q: 'semua' | 'sebagian' | 'tidak' | 'sebagian-bukan'; a: number; b: number };
 const kalimat = (k: string[], x: Pern) => x.q === 'semua' ? `Semua ${k[x.a]} adalah ${k[x.b]}.` : x.q === 'sebagian' ? `Sebagian ${k[x.a]} adalah ${k[x.b]}.` : x.q === 'tidak' ? `Tidak ada ${k[x.a]} yang merupakan ${k[x.b]}.` : `Sebagian ${k[x.a]} bukan ${k[x.b]}.`;
 const POLA_SILO: { premis: Pern[]; simpul: Pern }[] = [
@@ -257,8 +328,10 @@ function sahSilo(premis: Pern[], c: Pern) {
   }
   return true;
 }
-const silogisme = famili('pu-silogisme', 'PU-009', 300, (r, seed) => {
-  const k = r.pick(KATEGORI), pl = r.pick(POLA_SILO);
+/** Kategori silogisme sebagai daftar kerangka (id = kunci skenario `silogisme-i`), dipakai bergiliran. */
+const CERITA_SILO = KATEGORI.map((_, i) => ({ id: `silogisme-${i}`, i }));
+const silogisme = famili('pu-silogisme', 'PU-009', 300, (r, seed, g) => {
+  const k = KATEGORI[g.i], pl = r.pick(POLA_SILO);
   const kandidat: Pern[] = [];
   for (const q of ['semua', 'sebagian', 'tidak', 'sebagian-bukan'] as const) for (const [a, b] of [[0, 2], [2, 0], [0, 1], [1, 0], [1, 2], [2, 1]]) kandidat.push({ q, a, b });
   const kunci = kalimat(k, pl.simpul);
@@ -289,7 +362,7 @@ const silogisme = famili('pu-silogisme', 'PU-009', 300, (r, seed) => {
   const sah = s.opsi!.map((o) => { const c = urai(o); return c && c.a >= 0 && c.b >= 0 ? sahSilo(premis as Pern[], c) : null; });
   const benar = sah.map((x, i) => (x ? i : -1)).filter((i) => i >= 0);
   return benar.length === 1 && benar[0] === s.kunci ? null : `opsi sah ${benar.join(',')} vs kunci ${s.kunci}`;
-});
+}, { cerita: CERITA_SILO });
 
 /* ============================== PU analitik ============================== */
 

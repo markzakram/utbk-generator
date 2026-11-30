@@ -146,6 +146,13 @@ const skenarioPenuh = penuh.paket.flatMap((x) => Object.values(x.subtes).flat())
 // Soal AI didahulukan, jadi banyaknya soal variasi berskenario bergantung pada stok; yang diuji: tidak ada yang berulang.
 cek(skenarioPenuh.length > 0 && new Set(skenarioPenuh).size === skenarioPenuh.length, `10 TO + 5 latsol: skenario cerita tidak berulang (${skenarioPenuh.length} soal berskenario, ${new Set(skenarioPenuh).size} skenario)`);
 cek(auditBatch(penuh).galat.every((g) => !g.includes('skenario')), 'audit: batch baru tanpa galat skenario');
+// Kecukupan skenario (30 November 2026): famili logika PU memakai skenario bergiliran dan punya cadangan, jadi generate baru
+// 10 TO + 5 latsol (seed bawaan aplikasi dan seed uji) tidak menyisakan nomor PU kosong walau skenario hanya sekali per batch.
+// Bacaan LBI (30 November 2026): stok bacaan umum yang muat di sisa kuota (sesudah bacaan saintek dan puisi) dulu hanya cukup
+// untuk 9 TO pada sebagian seed; 8 bacaan baru menambah dua set penutup penuh. Seed COBA-1 dan UJI-A dulu kurang satu bacaan.
+for (const b of [penuh, rakit(pengaturanAwal()), rakit({ ...pengaturanAwal(), seed: 'COBA-1' }), rakit({ ...pengaturanAwal(), seed: 'UJI-A' })]) {
+  cek(!b.kekurangan.length, `10 TO + 5 latsol seed ${b.seed}: semua paket penuh tanpa skenario berulang (${b.kekurangan.map((k) => `${k.paketId} ${k.barisId}`).join(', ') || 'tidak ada yang kurang'})`);
+}
 {
   // Soal lain berskenario sama (nama tokoh berganti) di paket lain harus ditolak audit.
   const asal = penuh.paket.find((x) => (x.subtes.PU ?? []).some((id) => skenarioSoal(penuh.soal[id])))!;

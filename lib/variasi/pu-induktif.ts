@@ -2,8 +2,8 @@ import type { Soal } from '../types';
 import { NAMA, angkaDari, famili, fmt, p, rp, soalBS, soalPG, teksStem, type Famili } from './famili';
 
 /**
- * PU-006 Kesesuaian pernyataan (1): aturan dengan tiga syarat berbatas dan lima calon. Batas "paling sedikit/paling
- * banyak" mencakup nilai batas, sedangkan "lebih dari/kurang dari" tidak; calon yang tepat di batas menjadi jebakan.
+ * PU-006 Kesesuaian pernyataan (1): aturan dengan tiga syarat berbatas dan lima calon. Batas "minimal/maksimal" mencakup
+ * nilai batas, sedangkan "lebih dari/kurang dari" tidak; calon yang tepat di batas menjadi jebakan.
  */
 type Syarat = { aturan: string; calon: string; arah: 'min' | 'max'; nilai: (n: number) => string; batas: [number, number, number] };
 type Ranah = { pembuka: string; subjek: string; nama: string[]; syarat: Syarat[] };
@@ -37,11 +37,42 @@ const RANAH: Ranah[] = [
     syarat: [{ aturan: 'masa keanggotaan', calon: 'masa keanggotaan', arah: 'min', nilai: (n) => `${n} bulan`, batas: [6, 24, 2] },
       { aturan: 'besar pinjaman', calon: 'pinjaman yang diajukan', arah: 'max', nilai: rp, batas: [5_000_000, 20_000_000, 1_000_000] },
       { aturan: 'simpanan yang telah dibayar', calon: 'simpanan', arah: 'min', nilai: rp, batas: [500_000, 2_000_000, 100_000] }] },
+  { pembuka: 'Petugas sanitasi kecamatan menyatakan air sumur warga layak diminum setelah dimasak apabila sumur itu memenuhi tiga syarat sekaligus:', subjek: 'Sumur',
+    nama: ['Darmo', 'Wiyono', 'Karta', 'Rusdi'].map((x) => 'Sumur Pak ' + x).concat(['Lastri', 'Sumi', 'Ningsih', 'Tarmi'].map((x) => 'Sumur Bu ' + x)),
+    syarat: [{ aturan: 'kadar besi', calon: 'kadar besi', arah: 'max', nilai: (n) => `${des(2)(n)} mg per liter`, batas: [0.3, 1, 0.05] },
+      { aturan: 'kadar zat padat terlarut', calon: 'zat padat terlarut', arah: 'max', nilai: (n) => `${n} mg per liter`, batas: [300, 500, 20] },
+      { aturan: 'jarak sumur dari tangki septik', calon: 'jarak dari tangki septik', arah: 'min', nilai: (n) => `${n} meter`, batas: [10, 15, 1] }] },
+  { pembuka: 'Pustakawan sebuah sekolah dasar memilih buku cerita bergambar untuk pojok baca kelas rendah. Buku harus memenuhi tiga syarat sekaligus:', subjek: 'Buku',
+    nama: ['Kapal Kertas Dodi', 'Payung Biru Tara', 'Rumah Pohon Lala', 'Kebun Mini Sasa', 'Sepatu Baru Kiko', 'Layang-Layang Rimba', 'Bintang di Sawah', 'Kucing Oranye Mimi'],
+    syarat: [{ aturan: 'tebal buku', calon: 'tebal', arah: 'max', nilai: (n) => `${n} halaman`, batas: [24, 48, 4] },
+      { aturan: 'ukuran huruf', calon: 'ukuran huruf', arah: 'min', nilai: (n) => `${n} poin`, batas: [14, 20, 1] },
+      { aturan: 'harga', calon: 'harga', arah: 'max', nilai: rp, batas: [35_000, 60_000, 5_000] }] },
+  { pembuka: 'Panitia kejuaraan bola basket pelajar memilih gedung olahraga sebagai tempat pertandingan apabila gedung itu memenuhi tiga syarat sekaligus:', subjek: 'Gedung olahraga',
+    nama: ['Angsana', 'Bungur', 'Cemara', 'Damar', 'Eboni', 'Gaharu', 'Jati', 'Mahoni'].map((x) => 'GOR ' + x),
+    syarat: [{ aturan: 'tinggi langit-langit', calon: 'tinggi langit-langit', arah: 'min', nilai: (n) => `${n} meter`, batas: [7, 12, 1] },
+      { aturan: 'kapasitas tribun', calon: 'kapasitas tribun', arah: 'min', nilai: (n) => `${fmt(n)} penonton`, batas: [500, 2_000, 100] },
+      { aturan: 'biaya sewa', calon: 'biaya sewa', arah: 'max', nilai: (n) => rp(n) + ' per hari', batas: [2_000_000, 5_000_000, 250_000] }] },
+  { pembuka: 'Sebuah lokapasar memberikan lencana penjual unggulan kepada toko daring yang memenuhi tiga syarat sekaligus:', subjek: 'Toko',
+    nama: ['Aruna', 'Bintang Kecil', 'Cahaya Rumah', 'Dapur Mungil', 'Embun Pagi', 'Gemintang', 'Hijau Daun', 'Kain Lawas'].map((x) => 'Toko ' + x),
+    syarat: [{ aturan: 'rata-rata penilaian pembeli', calon: 'rata-rata penilaian', arah: 'min', nilai: (n) => `${des(1)(n)} bintang`, batas: [4, 4.5, 0.1] },
+      { aturan: 'persentase pesanan terkirim tepat waktu', calon: 'pesanan tepat waktu', arah: 'min', nilai: (n) => `${n}%`, batas: [85, 95, 1] },
+      { aturan: 'persentase pesanan yang dibatalkan penjual', calon: 'pesanan dibatalkan', arah: 'max', nilai: (n) => `${des(1)(n)}%`, batas: [3, 6, 0.5] }] },
+  { pembuka: 'Pengelola taman kota mengizinkan komunitas warga memakai panggung terbuka untuk acara yang memenuhi tiga syarat sekaligus:', subjek: 'Acara',
+    nama: ['Senam Pagi Bersama', 'Lomba Mewarnai Anak', 'Bazar Barang Bekas', 'Pentas Musik Akustik', 'Kelas Melukis Terbuka', 'Pameran Tanaman Hias', 'Lomba Mendongeng', 'Pertunjukan Sulap Keluarga'],
+    syarat: [{ aturan: 'jumlah peserta', calon: 'jumlah peserta', arah: 'max', nilai: (n) => `${n} orang`, batas: [100, 300, 20] },
+      { aturan: 'lama acara', calon: 'lama acara', arah: 'max', nilai: (n) => `${n} menit`, batas: [150, 300, 30] },
+      { aturan: 'tingkat kebisingan pengeras suara', calon: 'kebisingan', arah: 'max', nilai: (n) => `${n} desibel`, batas: [60, 80, 2] }] },
 ];
-const KATA_ARAH = { min: { ya: ['paling sedikit', 'paling rendah'], tidak: ['lebih dari'] }, max: { ya: ['paling banyak', 'paling tinggi'], tidak: ['kurang dari'] } };
+/**
+ * Kata batas syarat. "Minimal/maksimal" wajar untuk semua jenis besaran (usia, jarak, lama, jumlah, kadar); "paling tinggi/
+ * rendah" sebelumnya terbaca kaku untuk jumlah dan durasi ("lama acara paling tinggi 180 menit"), 30 November 2026.
+ */
+const KATA_ARAH = { min: { ya: ['minimal'], tidak: ['lebih dari'] }, max: { ya: ['maksimal'], tidak: ['kurang dari'] } };
 
-const kriteria = famili('pu-kriteria', 'PU-006', 4000, (r, seed) => {
-  const ranah = r.pick(RANAH);
+/** Ranah kriteria dan kelompok kuantor sebagai daftar kerangka (id = kunci skenario), dipakai bergiliran (30 November 2026). */
+const CERITA_KRITERIA = RANAH.map((_, i) => ({ id: `kriteria-${i}`, i }));
+const kriteria = famili('pu-kriteria', 'PU-006', 4000, (r, seed, g) => {
+  const ranah = RANAH[g.i];
   const syarat = ranah.syarat.map((s) => {
     const [lo, hi, step] = s.batas;
     const ambang = Math.round((lo + step * r.int(0, Math.round((hi - lo) / step))) * 1000) / 1000;
@@ -77,10 +108,10 @@ const kriteria = famili('pu-kriteria', 'PU-006', 4000, (r, seed) => {
       p(tidak ? `${ranah.subjek} yang TIDAK memenuhi syarat adalah ....` : `${ranah.subjek} yang memenuhi seluruh syarat adalah ....`)],
     kunci: calon[0].nama, pengecoh: calon.slice(1).map((c) => ({ teks: c.nama, alasan: alasan(c) })),
     pembahasan: {
-      konsep: 'Calon memenuhi aturan hanya bila semua syarat terpenuhi sekaligus. "Paling sedikit" dan "paling banyak" mencakup nilai batas; "lebih dari" dan "kurang dari" tidak.',
+      konsep: 'Calon memenuhi aturan hanya bila semua syarat terpenuhi sekaligus. "Minimal" dan "maksimal" mencakup nilai batas; "lebih dari" dan "kurang dari" tidak.',
       kataKunci: syarat.map((s) => s.kata).join(', '),
       langkah: [...periksaCalon, tidak ? `Hanya ${calon[0].nama} yang gagal pada salah satu syarat.` : `Hanya ${calon[0].nama} yang memenuhi ketiga syarat.`],
-      jebakan: 'Nilai yang tepat sama dengan batas memenuhi syarat "paling sedikit/paling banyak", tetapi tidak memenuhi syarat "lebih dari/kurang dari".',
+      jebakan: 'Nilai yang tepat sama dengan batas memenuhi syarat "minimal/maksimal", tetapi tidak memenuhi syarat "lebih dari/kurang dari".',
       caraCepat: 'Periksa satu syarat untuk semua calon sekaligus, coret yang gagal, lalu lanjut ke syarat berikutnya.',
     },
   });
@@ -89,7 +120,7 @@ const kriteria = famili('pu-kriteria', 'PU-006', 4000, (r, seed) => {
   const klausa = aturanTeks.slice(aturanTeks.indexOf(', yaitu ') + 8).replace(/\.$/, '').split(/; (?:serta )?/);
   if (klausa.length !== 3) return `syarat terbaca ${klausa.length}`;
   const aturan = klausa.map((k) => ({
-    arah: /kurang dari|paling (banyak|tinggi)/.test(k) ? 'max' : 'min',
+    arah: /kurang dari|maksimal|paling (banyak|tinggi)/.test(k) ? 'max' : 'min',
     inklusif: !/(kurang|lebih) dari/.test(k),
     ambang: angkaDari(k)[0],
   }));
@@ -101,7 +132,7 @@ const kriteria = famili('pu-kriteria', 'PU-006', 4000, (r, seed) => {
   const cocok = s.opsi!.map((o, i) => (data.has(o) && pas(data.get(o)!) !== tidak ? i : -1)).filter((i) => i >= 0);
   if (cocok.length !== 1) return `calon yang cocok ${cocok.length}`;
   return cocok[0] === s.kunci ? null : `kunci ${s.kunci} ≠ ${cocok[0]}`;
-});
+}, { cerita: CERITA_KRITERIA });
 
 /**
  * PU-006 Kesesuaian pernyataan (2): premis berkuantor tentang tiga kelompok dan satu orang; peserta menilai apakah
@@ -116,12 +147,18 @@ const KELOMPOK: [string, string, string][] = [
   ['relawan tim evakuasi', 'pemegang sertifikat pertolongan pertama', 'anggota pramuka'],
   ['pemain inti tim futsal sekolah', 'siswa lulus tes kebugaran', 'siswa kelas XII'],
   ['penerima kios baru', 'anggota koperasi pasar', 'pedagang sayur'],
+  ['petugas loket terminal bus', 'lulusan pelatihan layanan pelanggan', 'penutur fasih bahasa asing'],
+  ['barista kedai kopi kampus', 'lulusan kursus seduh manual', 'mahasiswa pekerja paruh waktu'],
+  ['petugas pencacah sensus kelurahan', 'lulusan pelatihan pencacahan data', 'pengurus rukun tetangga'],
+  ['penyelam tim pemantau terumbu karang', 'pemegang sertifikat selam tingkat lanjut', 'nelayan setempat'],
+  ['penjahit gaun pesta', 'lulusan kursus menjahit tingkat mahir', 'pekerja borongan'],
 ];
 type P2 = 'sebagian' | 'tidak' | 'semua' | 'sebagian-bukan';
 const kalP2 = (t: P2, b: string, c: string) => ({ sebagian: `Sebagian ${b} adalah ${c}.`, tidak: `Tidak ada ${b} yang merupakan ${c}.`, semua: `Semua ${b} adalah ${c}.`, 'sebagian-bukan': `Sebagian ${b} bukan ${c}.` })[t];
 
-const kuantor = famili('pu-kuantor', 'PU-006', 1500, (r, seed) => {
-  const [A, B, C] = r.pick(KELOMPOK);
+const CERITA_KUANTOR = KELOMPOK.map((_, i) => ({ id: `kuantor-${i}`, i }));
+const kuantor = famili('pu-kuantor', 'PU-006', 1500, (r, seed, g) => {
+  const [A, B, C] = KELOMPOK[g.i];
   const R = r.pick(NAMA);
   const p2 = r.pick(['sebagian', 'tidak', 'semua', 'sebagian-bukan'] as const);
   const rA = r.next() < 0.75; // R anggota A; selain itu R bukan B
@@ -207,7 +244,7 @@ const kuantor = famili('pu-kuantor', 'PU-006', 1500, (r, seed) => {
   const k = s.kunci as string[];
   const beda = harus.findIndex((h, i) => h !== k[i]);
   return beda < 0 ? null : `pernyataan ${beda + 1}: kunci ${k[beda]} ≠ ${harus[beda]}`;
-});
+}, { cerita: CERITA_KUANTOR });
 
 export const FAMILI_PU_INDUKTIF: Famili[] = [kriteria, kuantor];
 
