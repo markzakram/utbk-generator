@@ -3,7 +3,7 @@ import { BARIS, SUBTES_BACAAN, barisSubtes } from './mapping';
 import { masalahLatex } from './ekspor/latex-docx';
 import { polos, potong } from './richtext';
 import { SUBTES, type Batch, type Bentuk, type Blok, type Ragam, type Soal, type Stimulus, type Subtes, type Tingkat } from './types';
-import { kunciMenonjol } from './variasi/famili';
+import { NAMA_PRIA, NAMA_WANITA, kunciMenonjol } from './variasi/famili';
 
 /**
  * Standar paket tryout dari QC tim akademik (5 November 2026), sama dengan pola dokumen guru di bank ACC.
@@ -161,7 +161,10 @@ export function bacaanSesuai(subtes: Subtes, isi: Blok[]): boolean {
  * Format soal dari QC 2 tim akademik (16 November 2026). `berat` membuat soal tidak layak dipakai (rumus rusak di SiAdu,
  * penunjuk bernomor pada PU); sisanya cukup diperbaiki pada penulisan berikutnya.
  */
-export type MasalahFormat = { kode: 'latex' | 'rumus' | 'pangkat' | 'penunjuk' | 'kunci-panjang' | 'kunci-pendek' | 'diketahui'; berat: boolean; teks: string };
+export type MasalahFormat = {
+  kode: 'latex' | 'rumus' | 'pangkat' | 'penunjuk' | 'kunci-panjang' | 'kunci-pendek' | 'diketahui' | 'artefak' | 'ilustratif' | 'sapaan' | 'negatif' | 'cara-cepat' | 'visual' | 'hots-subbab';
+  berat: boolean; teks: string;
+};
 const PERINTAH_LATEX = /\\(frac|dfrac|sqrt|times|div|cdot|circ|pi|log|sin|cos|tan|le|ge|ne|leq|geq|neq|text|left|right|oplus|otimes|theta|alpha|beta|angle|infty)(?![a-zA-Z])/;
 /** Perintah LaTeX di luar pembatas $...$ tampil sebagai teks mentah di SiAdu (QC 2 PK nomor 11). */
 export const latexTelanjang = (t: string) => PERINTAH_LATEX.test(t.replace(/\$[^$]*\$/g, ' '));
@@ -188,6 +191,29 @@ export function masalahFormat(s: Soal, stim?: Pick<Stimulus, 'isi'>): MasalahFor
   // Format "Diketahui/Ditanyakan" diminta tim untuk PK (QC 2); soal PM baru juga diminta lewat QC penulis (lib/ai/qc.ts).
   if (s.subtes === 'PK' && !(/Diketahui/.test(pemb) && /Ditanya/.test(pemb)))
     m.push({ kode: 'diketahui', berat: false, teks: 'pembahasan hitungan tanpa bagian Diketahui dan Ditanyakan' });
+  // Temuan QC tim yang dijaga sejak QC regresi 1 Desember 2026 (sebelumnya hanya diperbaiki di famili atau stok):
+  const polosSemua = teksSemua.map(polos).join(' | ');
+  // QC 5 November: opsi "19.8.799999999999955" dari pembulatan biner.
+  if (/\d[.,]\d*(?:9{6,}|0{6,}[1-9])/.test(polosSemua)) m.push({ kode: 'artefak', berat: true, teks: 'angka mentah hasil perhitungan (mis. 19.8.7999…)' });
+  // QC 3: keterangan "teks ilustratif" di bawah stimulus dihapus.
+  if (/teks ilustratif|ilustratif semata/i.test(polosSemua)) m.push({ kode: 'ilustratif', berat: true, teks: 'keterangan "teks ilustratif" harus dihapus' });
+  // QC 2 PK nomor 4: "Pak Sinta".
+  const sapaan = [...polosSemua.matchAll(/\b(Pak|Bapak|Bu|Ibu)\s+([A-Z][a-z]+)/g)].find((x) => ((x[1] === 'Pak' || x[1] === 'Bapak') ? NAMA_WANITA : NAMA_PRIA).includes(x[2]));
+  if (sapaan) m.push({ kode: 'sapaan', berat: true, teks: `sapaan tidak cocok dengan nama: ${sapaan[0]}` });
+  if (s.subtes === 'PU') {
+    // QC 3 PU nomor 26: pengecoh −21 dan −20 pada soal yang kuncinya tidak negatif.
+    const angka = (s.opsi ?? []).map((o) => polos(o).replace(/\$/g, '').trim()).map((t) => (/^[−-]?\s*[\d.,]+\s*%?$/.test(t) ? Number(t.replace(/−/g, '-').replace(/\s|%/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')) : NaN));
+    if (s.bentuk === 'pg' && typeof s.kunci === 'number' && angka.length === 5 && angka.every((v) => !Number.isNaN(v)) && angka[s.kunci] >= 0 && angka.some((v) => v < 0))
+      m.push({ kode: 'negatif', berat: false, teks: 'pengecoh negatif padahal kuncinya tidak negatif' });
+    // QC 3: setiap pembahasan PU memuat Cara Cepat.
+    if (!/Cara [Cc]epat/.test(pemb)) m.push({ kode: 'cara-cepat', berat: false, teks: 'pembahasan PU tanpa Cara Cepat' });
+  }
+  // QC 5 November: soal menyebut diagram, tetapi yang tampil bukan diagram atau tidak ada visual sama sekali.
+  const stemPolos = s.stem.map((b) => (b.t === 'p' ? polos(b.teks) : '')).join(' ');
+  const adaVisual = [...s.stem, ...(stim?.isi ?? [])].some((b) => b.t === 'gambar' || b.t === 'tabel');
+  if (/\b(diagram|grafik|gambar|bagan|denah)\b[^.?!]{0,40}\b(berikut|di bawah|di atas)/i.test(stemPolos) && !adaVisual) m.push({ kode: 'visual', berat: false, teks: 'soal menyebut diagram/grafik/gambar, tetapi tidak ada visual' });
+  // QC 2 PK nomor 13: sudut istimewa berlabel HOTS; label HOTS hanya untuk subbab yang memang memuat HOTS di dokumen guru.
+  if (s.tingkat === 'hots' && BARIS[s.barisId] && !bisaHots(s.barisId)) m.push({ kode: 'hots-subbab', berat: false, teks: 'label HOTS pada subbab yang tidak memuat HOTS' });
   return m;
 }
 

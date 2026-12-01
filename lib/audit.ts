@@ -1,6 +1,6 @@
 import { BARIS, SUBTES_INFO, barisSubtes, sebaranLatsol } from './mapping';
 import { artefakAngka } from './richtext';
-import { STANDAR, STANDAR_LATSOL, bacaanSesuai, masalahFormat, simpangLatsol } from './standar';
+import { RAGAM_TO, STANDAR, STANDAR_LATSOL, bacaanSesuai, masalahFormat, sebutLembaga, simpangLatsol } from './standar';
 import type { Batch, Soal } from './types';
 import { sidikIsi } from './variasi/famili';
 import { konteksSoal } from './variasi/konteks';
@@ -63,7 +63,8 @@ function periksaStandar(b: Batch, paketId: string, subtes: keyof typeof STANDAR,
       if (stim && !id.startsWith('BANK') && xs.find((s) => s.stimulusId === id)?.sumber === 'ai' && !bacaanSesuai(subtes, stim.isi)) galat.push(`${paketId} ${subtes}: bacaan ${id} melebihi batas panjang`);
     }
   }
-  for (const s of xs) for (const x of masalahFormat(s, s.stimulusId ? b.stimulus[s.stimulusId] : undefined)) (x.berat ? galat : peringatan).push(`${paketId} ${subtes} ${s.id}: ${x.teks}`);
+  // Ragam bacaan wajib per TO (QC 2): LBI saintek dan puisi, LBE utas forum, PM stimulus gabungan.
+  if (!kurang) for (const w of RAGAM_TO[subtes] ?? []) if (!xs.some((s) => s.stimulusId && b.stimulus[s.stimulusId]?.ragam === w.ragam)) peringatan.push(`${paketId} ${subtes}: tanpa bacaan ${w.ragam}`);
   if (kurang) return;
   const hots = xs.filter((s) => s.tingkat === 'hots').length, bs = xs.filter((s) => s.bentuk === 'bs').length, isian = xs.filter((s) => s.bentuk === 'isian').length;
   if (hots !== std.hots) peringatan.push(`${paketId} ${subtes}: HOTS ${hots}, standar ${std.hots}`);
@@ -83,6 +84,7 @@ export function auditBatch(b: Batch): HasilAudit {
   const kerangka = new Map<string, string>();
   const kunci: Record<string, number[]> = {};
   const tingkat: Record<string, number> = {};
+  const lembagaDicek = new Set<string>();
   for (const pk of b.paket) {
     kunci[pk.id] = [0, 0, 0, 0, 0];
     for (const subtes of b.pengaturan.subtes) {
@@ -143,9 +145,20 @@ export function auditBatch(b: Batch): HasilAudit {
         if (s.bentuk === 'pg' && typeof s.kunci === 'number') kunci[pk.id][s.kunci]++;
         tingkat[s.tingkat] = (tingkat[s.tingkat] ?? 0) + 1;
         if (s.sumber === 'ai' && s.telaah?.status !== 'disetujui') galat.push(`${id} soal AI belum disetujui`);
+        // Format soal (QC 2–4 dan QC regresi 1 Desember 2026) diperiksa di TO dan latsol; sebelumnya latsol tidak diperiksa.
+        if (b.pengaturan.standar) for (const x of masalahFormat(s, s.stimulusId ? b.stimulus[s.stimulusId] : undefined)) (x.berat ? galat : peringatan).push(`${pk.id} ${subtes} ${id}: ${x.teks}`);
+        // Bacaan dan soal AI harus rekaan (QC 5 November): lembaga nyata butuh sumber yang tidak dimiliki generator.
+        const stimBaru = !!s.stimulusId && !lembagaDicek.has(s.stimulusId);
+        if (s.stimulusId) lembagaDicek.add(s.stimulusId);
+        if (s.sumber === 'ai' && sebutLembaga([...(stimBaru ? b.stimulus[s.stimulusId!]?.isi ?? [] : []), ...s.stem])) peringatan.push(`${pk.id} ${subtes} ${id}: menyebut lembaga nyata`);
         if (s.label.revisi && !b.pengaturan.sertakanRevisi) galat.push(`${id} berstatus revisi padahal tidak diizinkan`);
       }
       for (const [barisId, n] of Object.entries(per)) if (n > (target[barisId] ?? 0)) galat.push(`${pk.id} ${subtes}: subbab ${barisId} ${n} soal, kuota ${target[barisId] ?? 0}`);
+      // Posisi kunci per subtes (QC 5 November: PU TO 5 3/1/12/8/1): huruf terbanyak > 40% atau ada huruf yang tidak pernah
+      // menjadi kunci. Batas paket di bawah tetap dipakai untuk seluruh paket.
+      const pg = ids.map((id) => b.soal[id]).filter((s) => s?.bentuk === 'pg' && typeof s.kunci === 'number');
+      const kSub = [0, 1, 2, 3, 4].map((h) => pg.filter((s) => s.kunci === h).length);
+      if (pg.length >= 10 && (Math.max(...kSub) > pg.length * 0.4 || (pg.length >= 15 && Math.min(...kSub) === 0))) peringatan.push(`${pk.id} ${subtes}: sebaran kunci timpang A–E ${kSub.join('/')}`);
       if (b.pengaturan.standar && pk.jenis === 'to') periksaStandar(b, pk.id, subtes, ids, kurang, galat, peringatan);
       // Standar latsol (panduan produksi F.2, QC 1 Desember 2026): 4 HOTS, minimal 1 Table dan 1 Short Answer.
       if (b.pengaturan.standar && b.pengaturan.latsolKelompok && pk.jenis === 'latsol' && !kurang) {

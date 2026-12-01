@@ -1,9 +1,10 @@
 import { auditBatch } from '@/lib/audit';
 import { gantiNomor } from '@/lib/ganti';
-import { SUBTES_BACAAN, kebutuhan, kelompokLatsol } from '@/lib/mapping';
+import { BARIS, SUBTES_BACAAN, kebutuhan, kelompokLatsol } from '@/lib/mapping';
+import { hurufAman, tukarOpsi } from '@/lib/pola';
 import { persediaan } from '@/lib/pool';
 import { isiBatch, lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
-import { ringkasStandar, simpangLatsol } from '@/lib/standar';
+import { bisaHots, masalahFormat, ringkasStandar, simpangLatsol } from '@/lib/standar';
 import { SUBTES, type Batch, type Paket, type Pengaturan, type Subtes } from '@/lib/types';
 import { kunciMenonjol, sidikIsi } from '@/lib/variasi/famili';
 import { polos } from '@/lib/richtext';
@@ -257,7 +258,62 @@ for (const s of ['PU', 'PK'] as const) {
 }
 for (const s of ['PPU', 'PBM', 'LBI', 'LBE', 'PM'] as const) {
   const r = std10.find((x) => x.subtes === s)!;
-  // Bacaan jarang bersusunan subbab sama, jadi penukaran tidak selalu menutup semua selisih: 7–10 TO (sebelum penukaran 4–5).
-  if (r.toPenuh === 10) cek(r.bentukSesuai >= 7, `10 TO ${s}: bentuk sesuai di sedikitnya 7 TO (${r.bentukSesuai}/10)`);
+  // Bacaan jarang bersusunan subbab sama, jadi penukaran tidak selalu menutup semua selisih. Sejak penutupan ulang dua TO
+  // (1 Desember 2026) umumnya 9–10 TO; sebelumnya 7–10 (sebelum penukaran 4–5).
+  if (r.toPenuh === 10) cek(r.bentukSesuai >= 9, `10 TO ${s}: bentuk sesuai di sedikitnya 9 TO (${r.bentukSesuai}/10)`);
+}
+
+// QC regresi 1 Desember 2026: temuan QC tim akademik sebelumnya (5 November, QC 2–4, 30 November, 1 Desember) diperiksa ulang
+// pada generate baru, supaya tidak muncul lagi.
+{
+  const konteksAntarTO = (b: Batch) => {
+    const pakai = new Map<string, string>(); let n = 0;
+    for (const pk of b.paket.filter((x) => x.jenis === 'to')) for (const id of pk.subtes.PU ?? []) for (const k of konteksSoal(b.soal[id])) { if (pakai.has(k) && pakai.get(k) !== pk.id) n++; if (!pakai.has(k)) pakai.set(k, pk.id); }
+    return n;
+  };
+  const FORMAT = /angka mentah|teks ilustratif|sapaan tidak cocok|pengecoh negatif|Cara Cepat|tidak ada visual|label HOTS|lembaga nyata|tanpa bacaan (saintek|puisi|forum|gabungan)/;
+  for (const b of empat) {
+    // HOTS 40% per subtes di setiap TO (QC 5 November dan 1 Desember). LBI dan LBE dulu 8–9/10 karena bacaan jarang bisa ditukar.
+    const hots = ringkasStandar(b).filter((r) => r.hotsSesuai !== r.to).map((r) => `${r.subtes} ${r.hotsSesuai}/${r.to}`);
+    cek(!hots.length, `seed ${b.seed}: HOTS sesuai standar di semua TO semua subtes (${hots.join(', ') || '10/10'})`);
+    const a = auditBatch(b);
+    // Posisi kunci per subtes (QC 5 November: PU TO 5 3/1/12/8/1); subtes berbacaan kini ikut diratakan lewat soal AI.
+    const timpang = a.peringatan.filter((x) => x.includes('sebaran kunci timpang'));
+    cek(!timpang.length, `seed ${b.seed}: posisi kunci tiap subtes tidak timpang (${timpang.join('; ') || '0'})`);
+    // Konteks stimulus PU tidak berulang antar-TO (QC 30 November dan 1 Desember).
+    cek(konteksAntarTO(b) === 0, `seed ${b.seed}: konteks stimulus PU tidak berulang antar-TO (${konteksAntarTO(b)})`);
+    const format = [...a.galat, ...a.peringatan].filter((x) => FORMAT.test(x));
+    cek(!format.length, `seed ${b.seed}: tanpa angka mentah, "teks ilustratif", sapaan keliru, pengecoh negatif PU, PU tanpa Cara Cepat, visual hilang, HOTS di subbab non-HOTS, lembaga nyata, atau TO tanpa ragam wajib (${format.slice(0, 2).join('; ') || '0'})`);
+    // Soal kembar substansi (dua soal rumput laut PU-003) tidak boleh masuk paket yang sama lagi.
+    cek(!b.soal['AI-PU-1e28f09f3327'], `seed ${b.seed}: soal kembar rumput laut yang dinonaktifkan tidak dipakai`);
+  }
+  const bawaan = ringkasStandar(empat[1]).filter((r) => r.bentukSesuai !== r.to).map((r) => `${r.subtes} ${r.bentukSesuai}/${r.to}`);
+  cek(!bawaan.length, `seed bawaan: Table dan Short Answer sesuai standar di semua TO semua subtes (${bawaan.join(', ') || '10/10'})`);
+
+  // Tukar opsi soal AI: hanya bila semua huruf di pembahasan dirujuk lewat "opsi X"/"jawaban X" atau awal baris "X. ".
+  const semua = empat.flatMap((b) => Object.values(b.soal));
+  const ai = semua.find((s) => s.sumber === 'ai' && hurufAman(s) && s.pembahasan.some((p) => p.t === 'p' && /opsi [A-E]\b/i.test(p.teks)))!;
+  const k = ai.kunci as number, ke = (k + 2) % 5;
+  const t = tukarOpsi(ai, k, ke);
+  const teks = (s: typeof ai) => s.pembahasan.map((p) => (p.t === 'p' ? p.teks : '')).join('\n');
+  const rujuk = (x: string, h: string) => (x.match(new RegExp(String.raw`opsi\s*\(?${h}(?![A-Za-z0-9])`, 'gi')) ?? []).length;
+  cek(t.kunci === ke && t.opsi![ke] === ai.opsi![k] && rujuk(teks(ai), 'ABCDE'[k]) === rujuk(teks(t), 'ABCDE'[ke]) && t.asal.qc?.penjawabButa === (ai.asal.qc?.penjawabButa === 'ABCDE'[k] ? 'ABCDE'[ke] : ai.asal.qc?.penjawabButa),
+    `tukar opsi AI: kunci, rujukan "opsi X", dan jawaban penjawab buta ikut pindah (${ai.id})`);
+  cek(!hurufAman({ ...ai, pembahasan: [...ai.pembahasan, { t: 'p', teks: 'Judul D memuat kedua sisi bacaan.' }] }), 'tukar opsi AI: huruf tanpa kata pengantar ("Judul D") membuat soal tidak ditukar');
+  cek(!hurufAman({ ...ai, opsi: ['[1] cermat', '[2] tiba-tiba', '[3] habis', '[4] dimanfaatkan', '[5] jatah'] }), 'tukar opsi AI: opsi bernomor urut tidak ditukar');
+  cek(!hurufAman({ ...ai, opsi: ['12', '15', '18', '21', '24'] }), 'tukar opsi AI: opsi angka urut naik tidak ditukar');
+
+  // Format soal yang dulu hanya diperbaiki di famili atau stok kini diperiksa masalahFormat (dan audit, TO maupun latsol).
+  const pu = semua.find((s) => s.subtes === 'PU' && s.sumber === 'variasi' && s.bentuk === 'pg' && !s.stimulusId && !masalahFormat(s).length)!;
+  const kode = (s: typeof pu) => masalahFormat(s).map((m) => m.kode);
+  const tambahStem = (teks: string) => ({ ...pu, stem: [...pu.stem, { t: 'p' as const, teks }] });
+  cek(kode({ ...pu, opsi: ['19.8.799999999999955', ...pu.opsi!.slice(1)] }).includes('artefak'), 'format: angka mentah 19.8.7999… ditolak (QC 5 November)');
+  cek(kode(tambahStem('Teks ini bersifat ilustratif semata.')).includes('ilustratif'), 'format: keterangan "teks ilustratif" ditolak (QC 3)');
+  cek(kode(tambahStem('Pak Sinta membeli dua karung beras.')).includes('sapaan') && !kode(tambahStem('Bu Sinta membeli dua karung beras.')).includes('sapaan'), 'format: sapaan "Pak Sinta" ditolak, "Bu Sinta" lolos (QC 2)');
+  cek(kode({ ...pu, opsi: ['−21', '−20', '12', '15', '18'], kunci: 3 }).includes('negatif'), 'format: pengecoh negatif PU dengan kunci positif ditandai (QC 3)');
+  cek(kode({ ...pu, pembahasan: pu.pembahasan.filter((p) => p.t !== 'p' || !/Cara [Cc]epat/.test(p.teks)) }).includes('cara-cepat'), 'format: pembahasan PU tanpa Cara Cepat ditandai (QC 3)');
+  cek(kode(tambahStem('Perhatikan diagram batang berikut.')).includes('visual'), 'format: soal menyebut diagram tanpa visual ditandai (QC 5 November)');
+  const nonHots = Object.keys(BARIS).find((id) => !bisaHots(id))!;
+  cek(kode({ ...pu, barisId: nonHots, tingkat: 'hots' }).includes('hots-subbab'), `format: label HOTS di subbab tanpa HOTS ditandai (${nonHots}, QC 2)`);
 }
 selesai('verify:rakit');

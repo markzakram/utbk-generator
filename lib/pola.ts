@@ -26,15 +26,25 @@ const PERCOBAAN_LANJUT = 24;
  * dulu. Dari gabungan yang ditemukan dalam batas langkah, dipakai yang paling dekat dengan standar HOTS dan bentuk.
  */
 function tutupSatu(kuota: Kuota, calon: UnitTO[], std: StandarSubtes, sudah: Soal[], acak: Acak, batasLangkah: number): UnitTO[] | null {
+  return tutupBanyak(kuota, calon, std, sudah, acak, batasLangkah, 1)[0] ?? null;
+}
+
+/**
+ * Seperti `tutupSatu`, tetapi mengembalikan paling banyak `banyak` gabungan berbeda, yang paling dekat standar lebih dulu.
+ * `lebar`: banyak bacaan yang dicoba di setiap langkah (perbaikan sesudah penempatan memakai pencarian lebih lebar).
+ */
+function tutupBanyak(kuota: Kuota, calon: UnitTO[], std: StandarSubtes, sudah: Soal[], acak: Acak, batasLangkah: number, banyak: number, lebar = 6): UnitTO[][] {
   const sisa = new Map(kuota);
   const rincian = new Map(calon.map((u) => [u.id, perBaris(u)]));
   const menurutBaris = new Map<string, UnitTO[]>();
   for (const u of calon) for (const k of rincian.get(u.id)!.keys()) { if (!menurutBaris.has(k)) menurutBaris.set(k, []); menurutBaris.get(k)!.push(u); }
   const pakai = new Set<string>(), pilih: UnitTO[] = [];
-  let terbaik: UnitTO[] | null = null, nilaiTerbaik = Infinity, langkah = 0;
+  const kumpul: { nilai: number; u: UnitTO[] }[] = [];
+  let langkah = 0;
+  const cukup = () => kumpul.length >= banyak && kumpul[kumpul.length - 1].nilai === 0;
   const muat = (u: UnitTO) => [...rincian.get(u.id)!].every(([k, n]) => (sisa.get(k) ?? 0) >= n);
   const cari = () => {
-    if (++langkah > batasLangkah || nilaiTerbaik === 0) return;
+    if (++langkah > batasLangkah || cukup()) return;
     let target: string | null = null, opsi: UnitTO[] = [];
     for (const [k, n] of sisa) {
       if (n <= 0) continue;
@@ -44,7 +54,11 @@ function tutupSatu(kuota: Kuota, calon: UnitTO[], std: StandarSubtes, sudah: Soa
     }
     if (!target) {
       const nilai = selisih([...sudah, ...pilih.flatMap((u) => u.soal)], std);
-      if (nilai < nilaiTerbaik) { nilaiTerbaik = nilai; terbaik = [...pilih]; }
+      if (kumpul.length < banyak || nilai < kumpul[kumpul.length - 1].nilai) {
+        kumpul.push({ nilai, u: [...pilih] });
+        kumpul.sort((a, b) => a.nilai - b.nilai);
+        if (kumpul.length > banyak) kumpul.pop();
+      }
       return;
     }
     // HOTS yang masih dibutuhkan per soal tersisa menentukan bacaan mana yang dicoba lebih dulu.
@@ -54,17 +68,17 @@ function tutupSatu(kuota: Kuota, calon: UnitTO[], std: StandarSubtes, sudah: Soa
     const laju = (std.hots - adaNow.hots) / Math.max(1, sisaSoal);
     // Bacaan yang menyumbang bentuk soal yang masih kurang lebih diutamakan.
     const jarak = (u: UnitTO) => { const h = hitung(u.soal); return Math.abs(h.hots - laju * u.soal.length) - 0.5 * (Math.min(h.bs, Math.max(0, std.bs - adaNow.bs)) + Math.min(h.isian, Math.max(0, std.isian - adaNow.isian))); };
-    for (const u of acak(opsi).sort((a, b) => a.urut - b.urut || jarak(a) - jarak(b)).slice(0, 6)) {
+    for (const u of acak(opsi).sort((a, b) => a.urut - b.urut || jarak(a) - jarak(b)).slice(0, lebar)) {
       pakai.add(u.id); pilih.push(u);
       for (const [k, n] of rincian.get(u.id)!) sisa.set(k, sisa.get(k)! - n);
       cari();
       for (const [k, n] of rincian.get(u.id)!) sisa.set(k, sisa.get(k)! + n);
       pakai.delete(u.id); pilih.pop();
-      if (nilaiTerbaik === 0) return;
+      if (cukup()) return;
     }
   };
   cari();
-  return terbaik;
+  return kumpul.map((x) => x.u);
 }
 
 /**
@@ -73,9 +87,10 @@ function tutupSatu(kuota: Kuota, calon: UnitTO[], std: StandarSubtes, sudah: Soa
  * lalu paling dekat dengan standar. `kuota` tidak diubah.
  */
 export function tutupSemua(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, sudah: Soal[][], acak: Acak, percobaan = PERCOBAAN_POLA): UnitTO[][] {
-  let terbaik: { hasil: UnitTO[][]; penuh: number; isi: number; nilai: number } | null = null;
-  // Sesudah `percobaan` urutan, pencarian diteruskan (paling banyak PERCOBAAN_LANJUT) hanya bila masih ada TO yang buntu.
-  for (let c = 0; c < percobaan || (c < PERCOBAAN_LANJUT && (terbaik?.penuh ?? 0) < kuota.length); c++) {
+  let terbaik: { hasil: UnitTO[][]; penuh: number; isi: number; tepat: number; nilai: number } | null = null;
+  // Sesudah `percobaan` urutan, pencarian diteruskan (paling banyak PERCOBAAN_LANJUT) hanya bila masih ada TO yang buntu atau
+  // belum tepat standar HOTS dan bentuk (QC 1 Desember 2026).
+  for (let c = 0; c < percobaan || (c < PERCOBAAN_LANJUT && ((terbaik?.penuh ?? 0) < kuota.length || (terbaik?.tepat ?? 0) < kuota.length)); c++) {
     const pakai = new Set<string>();
     const urutTO = acak(kuota.map((_, i) => i));
     const hasil: UnitTO[][] = kuota.map(() => []);
@@ -120,8 +135,10 @@ export function tutupSemua(unit: UnitTO[], kuota: Kuota[], std: StandarSubtes, s
     }
     const penuh = kuota.filter((_, i) => !buntu.includes(i)).length;
     const isi = hasil.reduce((x, h) => x + h.reduce((y, u) => y + u.soal.length, 0), 0);
-    const nilai = hasil.reduce((x, h, i) => x + selisih([...sudah[i], ...h.flatMap((u) => u.soal)], std), 0);
-    if (!terbaik || penuh > terbaik.penuh || (penuh === terbaik.penuh && (isi > terbaik.isi || (isi === terbaik.isi && nilai < terbaik.nilai)))) terbaik = { hasil, penuh, isi, nilai };
+    const beda = hasil.map((h, i) => selisih([...sudah[i], ...h.flatMap((u) => u.soal)], std));
+    const nilai = beda.reduce((x, d) => x + d, 0), tepat = beda.filter((d) => d === 0).length;
+    if (!terbaik || penuh > terbaik.penuh || (penuh === terbaik.penuh && (isi > terbaik.isi || (isi === terbaik.isi && (tepat > terbaik.tepat || (tepat === terbaik.tepat && nilai < terbaik.nilai))))))
+      terbaik = { hasil, penuh, isi, tepat, nilai };
   }
   return terbaik?.hasil ?? kuota.map(() => []);
 }
@@ -137,6 +154,9 @@ export function perbaikiBacaan(paket: Soal[][], unit: UnitTO[], dipakai: Set<str
   const idUnit = new Map(unit.flatMap((u) => u.soal.map((s) => [s.id, u.id] as [string, string])));
   const grup = (xs: Soal[]) => { const m = new Map<string, Soal[]>(); for (const s of xs) { const k = s.stimulusId ?? s.id; if (!m.has(k)) m.set(k, []); m.get(k)!.push(s); } return [...m.values()]; };
   const tukar = (xs: Soal[], lama: Soal[], baru: Soal[]) => [...xs.filter((s) => !lama.includes(s)), ...baru];
+  /** Tukar bacaan bersusunan sama (langsung, dengan stok, atau dua langkah); true bila ada yang berubah. */
+  const tukarSusunan = () => {
+  let berubah = false;
   for (let putaran = 0; putaran < 8; putaran++) {
     let ubah = false;
     for (let i = 0; i < paket.length; i++) {
@@ -164,10 +184,126 @@ export function perbaikiBacaan(paket: Soal[][], unit: UnitTO[], dipakai: Set<str
           selesai = true;
           break;
         }
+        // Dua langkah: tukar dengan bacaan bersusunan sama di TO lain yang membetulkan TO ini, lalu betulkan TO lain itu dengan
+        // bacaan stok bebas bersusunan sama (mis. puisi ber-Table 3 ditukar puisi ber-Table 2, dan TO lain mengganti satu bacaan
+        // biasa ber-Table dengan bacaan tanpa Table). Diterima bila jumlah selisih kedua TO turun.
+        for (let j = 0; j < paket.length && !selesai; j++) {
+          if (j === i) continue;
+          for (const gb of grup(paket[j])) {
+            if (selesai || kunci(gb) !== k) continue;
+            const pi = tukar(paket[i], ga, gb), pj = tukar(paket[j], gb, ga);
+            if (selisih(pi, std) >= selisih(paket[i], std)) continue;
+            for (const gc of grup(pj)) {
+              if (selesai || !gc[0].stimulusId) continue;
+              const kc = kunci(gc);
+              for (const u of unit) {
+                if (dipakai.has(u.id) || u.soal.length !== gc.length || kunci(u.soal) !== kc) continue;
+                const pj2 = tukar(pj, gc, u.soal);
+                if (selisih(pi, std) + selisih(pj2, std) >= selisih(paket[i], std) + selisih(paket[j], std)) continue;
+                paket[i] = pi; paket[j] = pj2;
+                const lama = idUnit.get(gc[0].id);
+                if (lama) dipakai.delete(lama);
+                dipakai.add(u.id);
+                selesai = true;
+                break;
+              }
+            }
+          }
+        }
         ubah ||= selesai;
       }
     }
     if (!ubah) break;
+    berubah = true;
+  }
+  return berubah;
+  };
+  // Tutup ulang dua TO sekaligus (QC 1 Desember 2026: HOTS 40% per subtes di setiap TO). Bila tidak ada bacaan bersusunan
+  // sama yang memperbaiki selisih, bacaan biasa (tanpa ragam) TO itu dan satu TO lain dilepas, lalu kuota subbab keduanya
+  // ditutup ulang dari bacaan yang dilepas dan stok bebas. Bacaan berragam tetap, jadi ragam wajib dan kuota subbab tidak
+  // berubah. Tanpa ini LBI atau LBE kadang hanya 9/10 TO sesuai standar, karena susunan subbab bacaan jarang sama persis.
+  // Nilai: banyak TO yang belum sesuai standar lebih dulu, lalu jumlah selisihnya; tukar yang membetulkan satu TO tetapi
+  // merusak TO lain tidak diterima.
+  const nilaiTO = (xs: Soal[]) => { const d = selisih(xs, std); return (d > 0 ? 100 : 0) + d; };
+  const urutan = [<T,>(xs: readonly T[]) => [...xs], <T,>(xs: readonly T[]) => [...xs].reverse()];
+  const kuotaDari = (xs: Soal[]) => { const m = new Map<string, number>(); for (const s of xs) m.set(s.barisId, (m.get(s.barisId) ?? 0) + 1); return m; };
+  const muatDi = (u: UnitTO, kuota: Map<string, number>) => u.soal.every((s) => (kuota.get(s.barisId) ?? 0) >= u.soal.filter((x) => x.barisId === s.barisId).length);
+  type Ganti = { lama: Soal[]; baru: Soal[]; idBaru?: string; dari?: number };
+  /** Tutup ulang satu atau dua TO; true bila ada yang berubah. */
+  const tutupUlang = () => {
+  let berubah = false;
+  for (let putaran = 0; putaran < 4; putaran++) {
+    let ubah = false;
+    for (let i = 0; i < paket.length; i++) {
+      if (selisih(paket[i], std) === 0) continue;
+      // Bacaan berragam TO ini boleh ikut diganti bacaan bersusunan dan ragam sama, dari stok bebas atau dari TO lain (ditukar;
+      // paling banyak satu per percobaan), mis. puisi ber-Table lebih sedikit, sementara HOTS atau bentuk yang bergeser
+      // ditutup bacaan biasa kedua TO.
+      let ragam: Ganti[][] = [[]];
+      for (const g of grup(paket[i]).filter((x) => x[0].stimulusId && x[0].asal.ragam)) {
+        const bebas: Ganti[] = unit.filter((u) => !dipakai.has(u.id) && u.soal.length === g.length && kunci(u.soal) === kunci(g)).map((u) => ({ lama: g, baru: u.soal, idBaru: u.id }));
+        const antar: Ganti[] = paket.flatMap((xs, t) => (t === i ? [] : grup(xs).filter((h) => h[0].stimulusId && kunci(h) === kunci(g)).map((h) => ({ lama: g, baru: h, dari: t }))));
+        ragam = ragam.flatMap((r) => [r, ...[...bebas, ...antar].filter((x) => x.dari === undefined || r.every((y) => y.dari === undefined)).map((x) => [...r, x])]);
+      }
+      let pulih = false;
+      for (const r of ragam) {
+        const paksa = r.find((x) => x.dari !== undefined)?.dari;
+        for (const j of paksa !== undefined ? [paksa] : [i, ...paket.map((_, t) => t).filter((t) => t !== i)]) for (const balik of j === i ? [false] : [false, true]) for (const acak of urutan) {
+          if (pulih) break;
+          const pasangan = j === i ? [i] : [i, j];
+          const awal = pasangan.reduce((x, t) => x + nilaiTO(paket[t]), 0);
+          const lepas = pasangan.map((t) => grup(paket[t]).filter((g) => g[0].stimulusId && !g[0].asal.ragam));
+          const keluar = r.filter((x) => x.dari === undefined);
+          const idLepas = new Set([...lepas.flat(), ...keluar.map((x) => x.lama)].map((g) => idUnit.get(g[0].id)).filter((x): x is string => !!x));
+          const sisa = pasangan.map((t, n) => {
+            const buang = [...lepas[n], ...(n === 0 ? r.map((x) => x.lama) : r.filter((x) => x.dari === t).map((x) => x.baru))];
+            const tambah = n === 0 ? r.flatMap((x) => x.baru) : r.filter((x) => x.dari === t).flatMap((x) => x.lama);
+            return [...paket[t].filter((s) => !buang.some((g) => g.includes(s))), ...tambah];
+          });
+          const pakaiAwal = new Set<string>(keluar.map((x) => x.idBaru!));
+          const calonUntuk = (n: number, pakai: Set<string>) => {
+            const kuota = kuotaDari(lepas[n].flat());
+            return { kuota, calon: unit.filter((u) => (!dipakai.has(u.id) || idLepas.has(u.id)) && !pakai.has(u.id) && !u.soal[0].asal.ragam && muatDi(u, kuota)) };
+          };
+          // Urutan penutupan: TO ini dulu, atau TO pasangannya dulu (`balik`). TO pertama mendapat beberapa gabungan terbaik,
+          // dan setiap gabungan dicoba bersama penutupan TO kedua, supaya TO pertama tidak mengambil bacaan yang dibutuhkan TO kedua.
+          const [n1, n2] = balik ? [1, 0] : [0, 1];
+          const a1 = calonUntuk(n1, pakaiAwal);
+          let pilihan: { nilai: number; hasil: UnitTO[][]; pakai: Set<string> } | null = null;
+          for (const t1 of tutupBanyak(a1.kuota, a1.calon, std, sisa[n1], acak, 3000, pasangan.length > 1 ? 6 : 1, 12)) {
+            const pakai = new Set([...pakaiAwal, ...t1.map((u) => u.id)]);
+            const hasil: UnitTO[][] = pasangan.map(() => []);
+            hasil[n1] = t1;
+            if (pasangan.length > 1) {
+              const a2 = calonUntuk(n2, pakai);
+              const t2 = tutupBanyak(a2.kuota, a2.calon, std, sisa[n2], acak, 3000, 1, 12)[0];
+              if (!t2) continue;
+              hasil[n2] = t2;
+              for (const u of t2) pakai.add(u.id);
+            }
+            const nilai = pasangan.reduce((x, _, n) => x + nilaiTO([...sisa[n], ...hasil[n].flatMap((u) => u.soal)]), 0);
+            if (!pilihan || nilai < pilihan.nilai) pilihan = { nilai, hasil, pakai };
+            if (nilai === 0) break;
+          }
+          if (!pilihan || pilihan.nilai >= awal) continue;
+          const { hasil, pakai } = pilihan;
+          pasangan.forEach((t, n) => { paket[t] = [...sisa[n], ...hasil[n].flatMap((u) => u.soal)]; });
+          for (const id of idLepas) dipakai.delete(id);
+          for (const id of pakai) dipakai.add(id);
+          ubah = pulih = true;
+        }
+        if (pulih) break;
+      }
+    }
+    if (!ubah) break;
+    berubah = true;
+  }
+  return berubah;
+  };
+  // Perubahan satu cara bisa membuka jalan bagi cara lain, jadi keduanya diulang sampai tidak ada yang berubah.
+  for (let ulang = 0; ulang < 3; ulang++) {
+    const a = tukarSusunan(), b = paket.some((xs) => selisih(xs, std) > 0) && tutupUlang();
+    if (!a && !b) break;
   }
 }
 
@@ -296,25 +432,70 @@ export function tukarOpsi(s: Soal, a: number, b: number): Soal {
   [opsi[a], opsi[b]] = [opsi[b], opsi[a]];
   const kunci = s.kunci === a ? b : s.kunci === b ? a : s.kunci;
   const huruf = (c: string) => (c === HURUF[a] ? HURUF[b] : c === HURUF[b] ? HURUF[a] : c);
+  // Rujukan huruf di dalam kalimat ("opsi B", "jawabannya D") ikut ditukar; soal yang merujuk huruf dengan cara lain tidak
+  // ditukar (lihat `hurufAman`).
+  const rujukan = (t: string) => t.replace(RUJUK_OPSI, (m, awal: string, c: string) => awal + huruf(c));
   const posisi = s.pembahasan.flatMap((x, i) => (x.t === 'p' && /^[A-E]\. /.test(x.teks) ? [i] : []));
-  const baris = posisi.map((i) => { const t = (s.pembahasan[i] as { teks: string }).teks; return huruf(t[0]) + t.slice(1); }).sort();
-  const pembahasan = s.pembahasan.map((x, i) => { const k = posisi.indexOf(i); return k >= 0 ? { t: 'p' as const, teks: baris[k] } : x; });
-  return { ...s, opsi, kunci, pembahasan };
+  const baris = posisi.map((i) => { const t = (s.pembahasan[i] as { teks: string }).teks; return huruf(t[0]) + rujukan(t.slice(1)); }).sort();
+  const pembahasan = s.pembahasan.map((x, i) => { const k = posisi.indexOf(i); return k >= 0 ? { t: 'p' as const, teks: baris[k] } : x.t === 'p' ? { t: 'p' as const, teks: rujukan(x.teks) } : x; });
+  const qc = s.asal.qc;
+  const asal = qc?.penjawabButa && /^[A-E]$/.test(qc.penjawabButa) ? { ...s.asal, qc: { ...qc, penjawabButa: huruf(qc.penjawabButa) } } : s.asal;
+  return { ...s, opsi, kunci, pembahasan, asal };
+}
+
+/** Huruf opsi yang dirujuk di dalam kalimat pembahasan, didahului kata pengantar ("opsi", "pilihan", "jawaban", "option"). */
+const PENGANTAR = String.raw`(?:opsi|pilihan|jawaban(?:nya)?|option|choice|answer)\s*(?:adalah\s*|ialah\s*|yaitu\s*)?:?\s*(?:\*\*)?\s*\(?\s*`;
+const RUJUK_OPSI = new RegExp(String.raw`(\b${PENGANTAR})([A-E])(?![A-Za-z0-9À-ÿ])`, 'gi');
+/**
+ * Soal AI boleh ditukar opsinya bila setiap huruf A–E yang berdiri sendiri di pembahasan adalah awal baris "X. …" atau
+ * rujukan berkata pengantar, dan soal atau opsinya tidak merujuk huruf opsi. "Judul D memuat…", "Text A", "$P(A)$", atau
+ * "opsi A dan B" membuat soal tidak ditukar, karena huruf itu bisa merujuk hal lain atau tidak terdeteksi.
+ */
+export function hurufAman(s: Soal): boolean {
+  if (s.bentuk !== 'pg' || s.asal.opsiTetap || s.opsi?.length !== 5 || typeof s.kunci !== 'number') return false;
+  const huruf = /(?<![A-Za-z0-9À-ÿ])[A-E](?![A-Za-z0-9À-ÿ])/g;
+  const diantar = new RegExp(String.raw`\b${PENGANTAR}$`, 'i');
+  const teks = (x: { t: string; teks?: string }) => (x.t === 'p' ? x.teks! : '');
+  for (const t of s.pembahasan.map(teks).map((x) => x.replace(/^[A-E]\. /, ''))) {
+    for (const m of t.matchAll(huruf)) if (!diantar.test(t.slice(Math.max(0, m.index! - 30), m.index))) return false;
+  }
+  for (const t of [...s.stem.map(teks), ...s.opsi]) for (const m of t.matchAll(huruf)) if (diantar.test(t.slice(Math.max(0, m.index! - 30), m.index))) return false;
+  // Opsi yang tersusun naik atau turun dibiarkan berurutan: opsi angka (12, 15, 18) maupun opsi yang diawali nomor
+  // ("[1] cermat", "(2) …", "kalimat 3 …"), dinilai dari bilangan pertama setiap opsi.
+  const urut = (xs: number[]) => xs.every((v) => !Number.isNaN(v)) && (xs.every((v, i) => !i || v >= xs[i - 1]) || xs.every((v, i) => !i || v <= xs[i - 1]));
+  const angka = s.opsi.map((o) => Number(o.replace(/\$|\\[a-z]+|[^0-9,.\-−]/g, '').replace(/−/g, '-').replace(/\.(?=\d{3})/g, '').replace(',', '.')));
+  const pertama = s.opsi.map((o) => Number(/\d+/.exec(o)?.[0] ?? NaN));
+  if (s.opsi.every((o) => /\d/.test(o)) && (urut(angka) || urut(pertama))) return false;
+  return true;
 }
 
 /**
- * Ratakan posisi kunci satu sel paket × subtes dengan menukar opsi soal variasi: isi jawaban tidak berubah. Soal AI dan bank
- * tidak disentuh karena pembahasannya bisa merujuk huruf opsi di dalam kalimat; opsi berurutan baku juga dipertahankan.
+ * Ratakan posisi kunci satu sel paket × subtes dengan menukar opsi soal variasi: isi jawaban tidak berubah. Soal bank tidak
+ * disentuh; soal AI hanya bila sel masih timpang dan rujukan hurufnya aman (`hurufAman`). Opsi berurutan baku dipertahankan.
  */
 export function ratakanKunci(xs: Soal[], acak: Acak): Soal[] {
   const n = [0, 0, 0, 0, 0];
   const bisa = (s: Soal) => s.sumber === 'variasi' && s.bentuk === 'pg' && !s.asal.opsiTetap;
   for (const s of xs) if (s.bentuk === 'pg' && typeof s.kunci === 'number' && !bisa(s)) n[s.kunci]++;
-  return acak(xs).map((s) => {
+  const hasil = acak(xs).map((s) => {
     if (!bisa(s)) return s;
     const minimum = Math.min(...n);
     const ke = acak([0, 1, 2, 3, 4]).find((i) => n[i] === minimum)!;
     n[ke]++;
     return ke === s.kunci ? s : tukarOpsi(s, s.kunci as number, ke);
-  }).sort((a, b) => xs.findIndex((q) => q.id === a.id) - xs.findIndex((q) => q.id === b.id));
+  });
+  // Subtes yang hampir semuanya soal AI (PPU, PBM, LBI, LBE, PM) bisa tetap timpang, mis. 2/1/3/3/7 (QC 5 November 2026:
+  // posisi kunci timpang). Soal AI yang rujukan hurufnya aman ditukar dari huruf terbanyak ke huruf tersedikit, seperlunya
+  // saja, sampai selisih huruf terbanyak dan tersedikit paling banyak 2.
+  for (let langkah = 0; langkah < xs.length && Math.max(...n) - Math.min(...n) > 2; langkah++) {
+    const sedikit = n.indexOf(Math.min(...n));
+    // Soal yang hurufnya paling banyak didahulukan; huruf lain yang masih berselisih ≥ 2 dari huruf tersedikit juga boleh.
+    const k = hasil.map((s, i) => ({ s, i })).filter(({ s }) => s.sumber === 'ai' && typeof s.kunci === 'number' && n[s.kunci] - n[sedikit] >= 2 && hurufAman(s))
+      .sort((a, b) => n[b.s.kunci as number] - n[a.s.kunci as number])[0]?.i;
+    if (k === undefined) break;
+    const dari = hasil[k].kunci as number;
+    hasil[k] = tukarOpsi(hasil[k], dari, sedikit);
+    n[dari]--; n[sedikit]++;
+  }
+  return hasil.sort((a, b) => xs.findIndex((q) => q.id === a.id) - xs.findIndex((q) => q.id === b.id));
 }

@@ -820,6 +820,98 @@ Hasil, **batch v6: `output/batch-20261201100720-PILOT-7`** (menggantikan v5):
 - 8 soal Table PK, 2 penulis dan 1 penjawab buta: ±0,5 juta;
 - 8 soal PU pengganti konteks, 1 penulis dan 1 penjawab buta: ±0,3 juta.
 
+## QC regresi menyeluruh · 1 Desember 2026
+
+Permintaan pengguna: periksa seluruh hasil generator dan pastikan revisi QC tim akademik sebelumnya tidak terulang.
+
+**Cara memeriksa.** Semua temuan di laporan ini (QC 5 November, QC 2, QC 3, QC 4, catatan kurawal, produksi TO 2–10, versi 3 dan 4, 30 November, dan 1 Desember) dijadikan 39 aturan. Aturan itu diperiksa skrip pada batch v6 dan pada generate baru 10 seed: UTBK-2027, COBA-1, PILOT-7, SKENARIO, A1, SNBT-27, UJI-A, UJI-B, B2, dan C3. Dokumen ekspor diperiksa `verify:ekspor`.
+
+**Aturan yang bersih sejak awal** (0 pelanggaran di v6 dan di 10 seed):
+- bacaan utuh 5×4 atau 6×5, panjang bacaan PPU dan PBM, stimulus bersama PM di TO;
+- tanpa angka mentah, lembaga nyata, "teks ilustratif", teks `$$`, LaTeX di luar `$`, rumus rusak, atau pangkat negatif tanpa kurung;
+- kunci tidak paling panjang atau pendek sendiri, PU tanpa penunjuk bernomor, PK ber-*Diketahui/Ditanyakan*, sapaan Pak/Bu cocok dengan nama;
+- HOTS hanya di subbab yang memuat HOTS, ragam wajib per TO, stimulus logika bercerita, tanpa pengecoh negatif PU, Cara Cepat di setiap PU, modus PU-15 sesuai;
+- cerita logika sekali per batch, tanpa isi kembar, soal AI lolos uji buta;
+- latsol per kelompok mapping, PU latsol satu per kelompok, standar latsol 35/35, soal khusus latsol tidak dipakai TO PU/PK.
+
+**Aturan yang ternyata masih bisa terulang, dan perbaikannya.**
+
+| Temuan lama | Kondisi sebelum perbaikan | Perbaikan |
+|---|---|---|
+| HOTS 40% per subtes di setiap TO (QC 5 November, 1 Desember) | Generate baru: LBI atau LBE 9/10 TO di 4 dari 4 seed pertama. Batch v6 10/10. | `perbaikiBacaan` (`lib/pola.ts`): selain tukar bacaan bersusunan sama, kini ada tukar dua langkah (tukar dengan TO lain, lalu TO itu ditukar dengan stok) dan penutupan ulang bacaan biasa satu atau dua TO sekaligus, termasuk menukar bacaan berragam. `tutupSemua` mengutamakan susunan dengan TO tepat standar terbanyak. Bacaan berragam yang paling dekat rata-rata standar dipilih lebih dulu. |
+| Jumlah Table dan Short Answer per TO (QC 2) | LBI atau LBE 8–9/10 di 9 dari 10 seed | Sama dengan baris di atas |
+| Posisi kunci timpang (QC 5 November: PU TO 5 3/1/12/8/1) | Soal AI tidak pernah diratakan. v6 TO 4 PBM 2/1/3/3/7, TO 5 PM 7/3/2/1/4; generate baru 1–2 sel per seed. Audit hanya memeriksa seluruh paket. | `ratakanKunci` ikut menukar opsi soal AI seperlunya bila rujukan hurufnya aman (`hurufAman`). Rujukan "opsi X" dan jawaban penjawab buta ikut dipindah. Diuji pada 1.476 soal AI yang aman: 0 rujukan salah. Audit kini memeriksa per subtes. |
+| Stimulus PU berbeda antar-TO (30 November, 1 Desember) | 3 dari 4 seed: 1 pengulangan antar-TO, yaitu dua soal PU-003 yang kembar substansi (budi daya rumput laut, rakit apung vs tali dasar, tiga teluk, generalisasi ke seluruh Indonesia) | `AI-PU-1e28f09f3327` dinonaktifkan (status ditolak, beserta catatan). Pindaian kemiripan tema atas stok yang layak pakai tidak menemukan pasangan kembar lain. |
+| Konteks PU latsol vs TO | Setiap seed: soal latsol PU-015 berlatar katering vs kerangka `pu-pq` katering di TO | Latar kerangka `pu-pq:katering` diganti usaha bingkai foto; id dan hitungan tetap |
+| Format soal di latsol | Audit menjalankan `masalahFormat` hanya di TO | Audit menjalankannya di TO dan latsol |
+
+**Pemeriksaan permanen baru.**
+- `masalahFormat`:
+  - galat: angka mentah (19.8.7999…), "teks ilustratif", sapaan tidak cocok dengan nama;
+  - peringatan: pengecoh negatif PU, PU tanpa Cara Cepat, soal menyebut diagram tanpa visual, label HOTS di subbab tanpa HOTS.
+- Audit:
+  - kunci timpang per subtes;
+  - lembaga nyata di soal AI;
+  - TO tanpa ragam wajib.
+- `verify:rakit` mendapat 32 cek. Pada empat seed, cek itu memastikan:
+  - HOTS 10/10, kunci tidak timpang, konteks PU antar-TO 0;
+  - tanpa masalah format di atas;
+  - soal kembar yang dinonaktifkan tidak dipakai.
+- `verify:rakit` juga menguji:
+  - bentuk 10/10 di seed bawaan;
+  - tukar opsi AI (kunci, rujukan, penjawab buta; "Judul D", opsi bernomor, dan opsi angka urut tidak ditukar);
+  - setiap kode format baru.
+  - Batas bentuk subtes berbacaan seed KEMBAR naik dari ≥7 menjadi ≥9 TO.
+
+**Hasil generate baru 10 seed sesudah perbaikan.**
+- Audit 0 galat. HOTS 10/10 di semua subtes semua seed.
+- Kunci tidak timpang, konteks PU antar-TO 0, dan latsol 35/35.
+- Bentuk 10/10 semua subtes di 8 seed. Dua seed menyisakan satu TO yang meleset satu: SKENARIO (LBE) serta UJI-B (LBI dan LBE). Satu seed (A1) menyisakan 1 konteks latsol vs TO.
+- Famili ganda yang tersisa hanya `pu-bahasa`: PU-008 berkuota 2 dan hanya punya satu famili, sama dengan TO 1 patokan.
+- Generate memakan 10–23 detik (sebelumnya ±10).
+
+**Batch v7** `output/batch-20261201115149-PILOT-7`, dari v6 tanpa merakit ulang (`TO 1` tetap):
+- **Kunci.**
+  - TO 4 PBM 2/1/3/3/7 menjadi 3/2/3/3/5, dan TO 5 PM 7/3/2/1/4 menjadi 5/3/3/3/3.
+  - Caranya, opsi 5 soal AI ditukar: AI-PBM-a39494605c16, AI-PBM-0bf9dbdc6c22, AI-PM-86a0c0b87f9f, AI-PM-c177b16cc155, AI-PM-975f37cb9e89.
+  - Kelimanya dibaca ulang. Baris *Pembahasan Opsi Lain* dan rujukan "Opsi X" ikut pindah dengan benar.
+  - Satu soal PBM berlabel "[1] … [5]" sempat ikut tertukar. Opsi bernomor urut kini dikecualikan, dan soal itu tidak berubah.
+- **Latsol.**
+  - 21 soal latsol PU/PK diganti soal sejenis (subbab, bentuk, dan HOTS sama), karena kerangka cerita atau konteksnya sudah dipakai TO. Huruf kunci soal variasi disamakan bila bisa.
+  - Kerangka cerita berulang turun dari 18 menjadi 1 (di dalam TO 1 patokan). Konteks latsol vs TO turun dari 13 menjadi 9.
+- **TO.**
+  - 5 soal variasi PU di TO 2, 3, 4, dan 6 diganti karena konteksnya berulang di TO yang sama: kelompok tani, taman rekreasi, jasa kiriman, percetakan, dan bus kota.
+  - Famili dan huruf kuncinya tetap.
+- **Hasil.**
+  - Audit 0 galat, 22 peringatan (v6 diaudit dengan aturan baru: 50).
+  - Standar 10/10 di semua subtes, dan latsol 35/35.
+  - `verify:ekspor` 4.469 cek.
+- **Berkas SiAdu yang berubah (16 berkas).**
+  - TO-2, TO-3, TO-4, dan TO-6 PU; TO-4 PBM; TO-5 PM;
+  - Latsol 1–5 PU dan PK;
+  - ditambah naskah, kunci, CSV, dan JSON.
+- **v6 tetap ada.**
+
+**Yang belum bisa ditutup tanpa soal baru.**
+- 9 konteks latsol vs TO di v7 (mis. kereta komuter, futsal, kantin, klinik tidur). Tidak ada soal sejenis bersubbab sama yang bersih, karena sebaran subbab latsol per paket harus tetap. Antar-TO tetap 0.
+- Konteks berulang di dalam satu TO: TO 2 (dua soal berlatar kelompok tani) dan TO 1 patokan (dua soal berlatar perpustakaan).
+- Famili ganda:
+  - `pu-bahasa` di setiap TO;
+  - `pu-kerja-bersama` di TO 6–10, satu-satunya famili HOTS PU-019;
+  - `pu-silogisme` di TO 10, yang muncul dari penggantian konteks v6 dan tidak punya pengganti bersih.
+- Bentuk Table/Short Answer LBI atau LBE pada generate baru: 2 dari 10 seed menyisakan satu TO yang meleset satu. Menambah beberapa bacaan biasa ber-HOTS tinggi dan tanpa Table akan melonggarkannya.
+
+**Pemeriksaan.** `tsc` lulus. Seluruh `verify` lulus:
+- `verify:mapping` 1.559 cek;
+- `verify:impor` 8.424 cek;
+- `verify:rakit` 188 cek (sebelumnya 156);
+- `verify:famili` 48.774 cek;
+- `verify:ai` 505 cek;
+- `verify:baca` 17 cek;
+- `verify:rumus` 115.636 cek.
+
+`verify:ekspor` v7 lolos 4.469 cek.
+
 ## Stok AI dan paket akhir · 4 November 2026 (sebelum standar)
 
 Bank ACC menjadi acuan saja sejak 3 November, dan soal AI ditulis di sesi Claude Code (tanpa tagihan API). Sesuai keputusan pengguna, tidak ada telaah manusia; soal lolos QC disetujui otomatis.

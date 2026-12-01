@@ -2,7 +2,7 @@ import { BARIS, SUBTES_INFO, barisSubtes, profil as ambilProfil, sebaranLatsol }
 import { isiTunggal, perbaikiBacaan, ratakanKunci, tutupSemua, type UnitTO } from './pola';
 import { kumpulanCalon, urutSumber } from './pool';
 import { rng } from './rng';
-import { RAGAM_TO, STANDAR, blokTO, simpangLatsol } from './standar';
+import { RAGAM_TO, STANDAR, blokTO, kuotaUrut, simpangLatsol } from './standar';
 import { sidikIsi } from './variasi/famili';
 import { konteksSoal } from './variasi/konteks';
 import { kunciLunak, skenarioSoal } from './variasi/skenario';
@@ -590,7 +590,14 @@ function sebarStandar(subtes: Subtes, unit: Unit[], paket: Paket[], sisa: Kebutu
       // ragam berikutnya (mis. saintek 091–095 memakai kuota 095, sehingga puisi 095–097 tidak muat lagi di TO itu).
       const baku = [...blok].sort().join(',');
       const bawaan = (x: Unit) => x.soal.map((s) => s.barisId).sort().join(',') === baku;
-      const u = acak(unitTO.filter(layak).filter((x) => !dipakai.has(x.id) && x.soal[0].asal.ragam === w.ragam && muat(x))).sort((a, b) => a.urut - b.urut || Number(bawaan(b)) - Number(bawaan(a)))[0];
+      // Di antara yang setara, bacaan yang HOTS, Table, dan Short Answer-nya paling dekat bagian rata-rata standar didahulukan,
+      // agar bacaan biasa masih bisa menggenapkan standar TO (puisi ber-Table 3 sering membuat satu TO LBI kelebihan Table).
+      const simpang = (x: Unit) => {
+        const n = x.soal.length / kuotaUrut(subtes).length;
+        const h = x.soal.filter((q) => q.tingkat === 'hots').length, t = x.soal.filter((q) => q.bentuk === 'bs').length, i = x.soal.filter((q) => q.bentuk === 'isian').length;
+        return 3 * Math.abs(h - std.hots * n) + Math.abs(t - std.bs * n) + Math.abs(i - std.isian * n);
+      };
+      const u = acak(unitTO.filter(layak).filter((x) => !dipakai.has(x.id) && x.soal[0].asal.ragam === w.ragam && muat(x))).sort((a, b) => a.urut - b.urut || Number(bawaan(b)) - Number(bawaan(a)) || simpang(a) - simpang(b))[0];
       if (u) { dipakai.add(u.id); for (const s of u.soal) { ambil[i].push(s); sisa[i].set(s.barisId, sisa[i].get(s.barisId)! - 1); } return; }
       for (const id of blok) cadang[k].set(id, (cadang[k].get(id) ?? 0) + 1);
     });
