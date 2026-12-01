@@ -780,7 +780,29 @@ Hasil pada 6 seed (UTBK-2027, PILOT-7, COBA-1, SNBT-27, UJI-A, UJI-B):
 
 Batch v5 dirakit sebelum aturan ini, tetapi latsolnya sudah 35/35 karena TO-nya tidak dirakit ulang.
 
-**Yang tersisa.** Ada 54 pengulangan konteks PU di TO 6–10 v4. TO tidak dirakit ulang sesuai keputusan sebelumnya; generator baru tidak lagi membuat pengulangan ini.
+**Konteks PU antar-TO di batch v5 → v6 (diminta pengguna).** Batch v5 masih memakai 10 TO v4 yang memuat 54 pengulangan konteks PU antar-TO. Laporan awal hari ini menyebutnya "di TO 6–10" karena hanya potongan akhir hasil ukur yang terbaca; sebenarnya pengulangan itu tersebar di TO 2–10.
+
+Perbaikannya tidak merakit ulang TO (skrip scratchpad `konteks-to.ts`, dua putaran, lalu `generate --dari`):
+- **TO 1 tetap** sebagai patokan.
+- **Soal yang diganti.** Setiap soal PU di TO 2–10 yang konteksnya sudah dipakai TO bernomor lebih kecil diganti calon dari stok. Syarat calon:
+  - bersubbab dan berbentuk sama, serta sama-sama HOTS/nonHOTS;
+  - konteksnya tidak dipakai TO mana pun;
+  - skenario logikanya tidak terpakai di batch;
+  - kerangka cerita dan famili yang belum ada di TO itu didahulukan.
+- **Tukar dengan latsol.** Bila tidak ada calon bebas, soal ditukar dengan soal latsol sejenis yang konteksnya bersih (5 soal); pengulangannya pindah ke latsol.
+- **8 soal PU baru.** Delapan slot tidak punya calon sama sekali, jadi ditulis 8 soal PU baru berlatar unik (1 subagen, lolos penjawab buta 8/8; stok AI kini 2.959):
+  - 4 silogisme (PU-009 sedang);
+  - 2 evaluasi argumen HOTS (PU-013);
+  - 2 mengafirmasi konsekuensi (PU-015 sulit).
+
+Hasil, **batch v6: `output/batch-20261201100720-PILOT-7`** (menggantikan v5):
+- 53 soal PU di TO 2–10 diganti (17 soal AI, 36 soal variasi berlatar baru).
+- Konteks PU antar-TO **0**, sebelumnya 54.
+- 1.950/1.950 soal, audit lulus (0 galat), dan semua standar TO 10/10. Latsol tetap 35/35 dan kunci menonjol 0.
+- Peringatan audit turun dari 98 menjadi 48, terdiri atas:
+  - kerangka cerita 18;
+  - konteks yang masih berulang antara TO dan latsol atau antarlatsol 20;
+  - soal sefamili dalam satu TO, yang di TO 10 naik dari 2 menjadi 3 karena syarat konteks bersih lebih ketat.
 
 **Pemeriksaan.** `tsc` lulus, dan seluruh `verify` lulus:
 - `verify:mapping` 1.559 cek;
@@ -789,13 +811,14 @@ Batch v5 dirakit sebelum aturan ini, tetapi latsolnya sudah 35/35 karena TO-nya 
 - `verify:famili` 48.774 cek;
 - `verify:ai` 505 cek;
 - `verify:baca` 17 cek;
-- `verify:rumus` 115.246 cek, termasuk rumus soal baru.
+- `verify:rumus` 115.636 cek, termasuk rumus soal baru.
 
-**Pemakaian token.** ±7,7 juta token subagen:
+**Pemakaian token.** ±8 juta token subagen:
 - tahap 1, 13 penulis dan 5 penjawab buta: ±3,9 juta;
 - tahap 2, 9 penulis dan 3 penjawab buta: ±2,8 juta;
 - 9 soal stok umum, 2 penulis dan 1 penjawab buta: ±0,5 juta;
-- 8 soal Table PK, 2 penulis dan 1 penjawab buta: ±0,5 juta.
+- 8 soal Table PK, 2 penulis dan 1 penjawab buta: ±0,5 juta;
+- 8 soal PU pengganti konteks, 1 penulis dan 1 penjawab buta: ±0,3 juta.
 
 ## Stok AI dan paket akhir · 4 November 2026 (sebelum standar)
 
