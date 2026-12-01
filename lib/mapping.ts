@@ -16,7 +16,8 @@ export const SUBTES_BACAAN: Subtes[] = ['PPU', 'PBM', 'LBI', 'LBE'];
  * Mapping hanya menetapkan totalnya, jadi pembagian antarpaket bebas. `blok`: pada subtes berbacaan, subbab berdampingan
  * masuk paket yang sama agar bacaan muat utuh; pembagian bergiliran membuat satu latsol memuat banyak bacaan bersoal sedikit.
  */
-export function sebaranLatsol(subtes: Subtes, jumlah: number, blok = false, bab = false): Record<string, number>[] {
+export function sebaranLatsol(subtes: Subtes, jumlah: number, blok = false, bab = false, kelompok = false): Record<string, number>[] {
+  if (kelompok) return sebaranPerKelompok(subtes, jumlah);
   if (bab && jatahBabKonsisten(subtes, jumlah)) return sebaranPerBab(subtes, jumlah);
   const per = SUBTES_INFO[subtes].soalLatsol;
   const baris = barisSubtes(subtes);
@@ -119,13 +120,81 @@ function sebaranPerBab(subtes: Subtes, jumlah: number): Record<string, number>[]
   return hasil;
 }
 
-/** Kebutuhan total per subbab untuk satu profil. */
+/**
+ * Kelompok latsol = sel gabungan kolom Distribusi Latsol (kolom M) mapping: baris pertama kelompok memuat jatah per latsol,
+ * baris lainnya kosong. Contoh PU: Silogisme, Modus Ponens, dan Modus Tollens berbagi satu sel berisi 1, jadi setiap latsol
+ * memuat satu soal dari salah satu ketiganya, bukan dua (QC tim akademik, 1 Desember 2026). Satu kelompok bisa melintasi bab
+ * (PPU Ide Pokok sampai Hubungan dan Kelogisan Antarkalimat, jatah 2), dan bisa sama dengan satu bab utuh (PK Bilangan, jatah 3).
+ */
+export type KelompokLatsol = { kepala: string; ids: string[]; jatah: number };
+export function kelompokLatsol(subtes: Subtes): KelompokLatsol[] {
+  const hasil: KelompokLatsol[] = [];
+  for (const b of barisSubtes(subtes)) {
+    if (b.latsolPerPaket6 > 0 || !hasil.length) hasil.push({ kepala: b.id, ids: [], jatah: b.latsolPerPaket6 });
+    hasil[hasil.length - 1].ids.push(b.id);
+  }
+  return hasil;
+}
+
+/**
+ * Total latsol per subbab menurut kelompok: kolom S (5 latsol) atau proporsinya untuk banyak latsol lain, disesuaikan agar total
+ * kelompok = jatah × banyak latsol. Jatah per latsol didahulukan karena tim meminta distribusi per paket sesuai mapping. Per
+ * 1 Desember 2026 hanya PBM yang perlu disesuaikan: Penataan Gagasan di kolom S berjumlah 16 (jatah 3 × 5 = 15) dan Perbaikan
+ * Gagasan 24 (5 × 5 = 25). Kelebihan dikurangi dari subbab bertotal terbesar (sama besar: baris terakhir, yaitu Kohesi dan
+ * Koherensi 3 → 2); kekurangan ditambahkan ke subbab TO bertotal terkecil (sama kecil: baris pertama, yaitu Penentuan Cara
+ * Memperbaiki Kalimat 1 → 2).
+ */
+export function totalLatsolKelompok(subtes: Subtes, jumlah: number): Map<string, number> {
+  const total = new Map<string, number>();
+  for (const k of kelompokLatsol(subtes)) {
+    const xs = k.ids.map((id) => BARIS[id]);
+    const t = new Map(xs.map((b) => [b.id, jumlah === 5 ? b.latsolTotal : Math.round((b.latsolTotal * jumlah) / 5)]));
+    const butuh = k.jatah * jumlah;
+    const jml = () => [...t.values()].reduce((a, b) => a + b, 0);
+    while (jml() > butuh) {
+      const id = [...xs].reverse().filter((b) => t.get(b.id)! > 0).sort((a, b) => t.get(b.id)! - t.get(a.id)!)[0].id;
+      t.set(id, t.get(id)! - 1);
+    }
+    while (jml() < butuh) {
+      const id = xs.filter((b) => b.kuotaTO > 0).sort((a, b) => t.get(a.id)! - t.get(b.id)!)[0].id;
+      t.set(id, t.get(id)! + 1);
+    }
+    for (const [id, n] of t) total.set(id, n);
+  }
+  return total;
+}
+
+/**
+ * Sebaran latsol per kelompok (`latsolKelompok`, 1 Desember 2026): setiap latsol memuat tepat jatah tiap kelompok. Soal
+ * kelompok dijajarkan per subbab (urut baris mapping) lalu dibagikan bergiliran ke latsol, sehingga subbab yang sama tidak
+ * terulang di satu latsol selama totalnya tidak melebihi banyak latsol, dan pilihan "salah satu" (mis. generalisasi atau
+ * analogi) bergiliran antarlatsol sesuai total kolom S. Giliran tiap kelompok dimulai dari latsol berikutnya agar latsol
+ * pertama tidak selalu mendapat subbab pertama setiap kelompok.
+ */
+function sebaranPerKelompok(subtes: Subtes, jumlah: number): Record<string, number>[] {
+  const per = SUBTES_INFO[subtes].soalLatsol;
+  const total = totalLatsolKelompok(subtes, jumlah);
+  const hasil: Record<string, number>[] = Array.from({ length: jumlah }, () => ({}));
+  kelompokLatsol(subtes).forEach((k, g) => {
+    k.ids.flatMap((id) => Array.from({ length: total.get(id)! }, () => id)).forEach((id, u) => {
+      const paket = hasil[(g + u) % jumlah];
+      paket[id] = (paket[id] ?? 0) + 1;
+    });
+  });
+  for (const paket of hasil) {
+    const n = Object.values(paket).reduce((a, b) => a + b, 0);
+    if (n !== per) throw new Error(`Latsol ${subtes} berisi ${n} soal, seharusnya ${per}.`);
+  }
+  return hasil;
+}
+
+/** Kebutuhan total per subbab untuk satu profil (latsol menurut kelompok kolom Distribusi Latsol, seperti batch baru). */
 export function kebutuhan(id: ProfilId, to = profil(id).to, latsol = profil(id).latsol): Record<string, number> {
   const hasil: Record<string, number> = {};
   for (const b of MAPPING.baris) hasil[b.id] = b.kuotaTO * to;
   if (latsol > 0) {
     for (const s of MAPPING.subtes) {
-      for (const paket of sebaranLatsol(s.kode, latsol)) {
+      for (const paket of sebaranLatsol(s.kode, latsol, false, false, true)) {
         for (const [id, n] of Object.entries(paket)) hasil[id] += n;
       }
     }

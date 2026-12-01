@@ -1,6 +1,7 @@
 import type { Soal } from '../types';
 import type { Famili } from './famili';
 import { FAMILI } from './daftar';
+import { konteksSoal } from './konteks';
 import { konteksCerita } from './pu';
 import { skenarioPU006 } from './pu-induktif';
 
@@ -31,4 +32,14 @@ export function kerangkaSoal(s: Pick<Soal, 'stem' | 'asal' | 'sumber'>): string 
   const f = familiDari(s.asal.famili);
   if (f?.beragam) return null;
   return `${s.asal.famili}:${s.asal.cerita ?? (f?.cerita ? 'asli' : '-')}`;
+}
+
+/**
+ * Kunci yang sebaiknya tidak terulang dalam batch: kerangka cerita soal hitungan dan konteks stimulus PU
+ * (lib/variasi/konteks.ts, `konteks:<nama>`). Perakit menukar soal yang kuncinya sudah dipakai; bila tidak ada pengganti,
+ * soal tetap dipakai dan audit memberi peringatan.
+ */
+export function kunciLunak(s: Pick<Soal, 'stem' | 'asal' | 'sumber' | 'subtes'> & { id?: string }): string[] {
+  const c = kerangkaSoal(s);
+  return [...(c ? [c] : []), ...konteksSoal(s)];
 }

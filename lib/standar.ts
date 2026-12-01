@@ -3,7 +3,7 @@ import { BARIS, SUBTES_BACAAN, barisSubtes } from './mapping';
 import { masalahLatex } from './ekspor/latex-docx';
 import { polos, potong } from './richtext';
 import { SUBTES, type Batch, type Bentuk, type Blok, type Ragam, type Soal, type Stimulus, type Subtes, type Tingkat } from './types';
-import { kunciTerpanjang } from './variasi/famili';
+import { kunciMenonjol } from './variasi/famili';
 
 /**
  * Standar paket tryout dari QC tim akademik (5 November 2026), sama dengan pola dokumen guru di bank ACC.
@@ -20,12 +20,23 @@ export const STANDAR: Record<Subtes, StandarSubtes> = {
   PM: { hots: 8, bs: 1, isian: 2, pola: { bacaan: 5, soal: 4 } },
 };
 
+/**
+ * Standar latsol 10 soal per subtes (Panduan Produksi Soal Guru Freelance bagian F.2 dan QC tim akademik 1 Desember 2026):
+ * 4 soal HOTS, minimal 1 Table dan 1 Short Answer.
+ */
+export const STANDAR_LATSOL = { hots: 4, bs: 1, isian: 1 };
+/** Simpangan satu latsol dari STANDAR_LATSOL (0 = sesuai): selisih HOTS ditambah kekurangan Table dan Short Answer. */
+export function simpangLatsol(xs: Pick<Soal, 'tingkat' | 'bentuk'>[]): number {
+  const n = (f: (s: Pick<Soal, 'tingkat' | 'bentuk'>) => boolean) => xs.filter(f).length;
+  return Math.abs(n((s) => s.tingkat === 'hots') - STANDAR_LATSOL.hots) + Math.max(0, STANDAR_LATSOL.bs - n((s) => s.bentuk === 'bs')) + Math.max(0, STANDAR_LATSOL.isian - n((s) => s.bentuk === 'isian'));
+}
+
 /** Aturan tambahan per subtes untuk penulis soal (panduan sesi dan prompt API). */
 export const ATURAN_SUBTES: Record<Subtes, string[]> = {
   PU: [
     'Stimulus berupa kalimat utuh dalam konteks (sekitar 3–5 kalimat, sepanjang soal generalisasi), bukan "Premis 1 / Premis 2" singkat. Tambahkan syarat yang relevan dan ikut dipertimbangkan, tetapi jangan menambah narasi yang tidak dipakai.',
     'Jangan memakai penunjuk bernomor atau butir ((1), (2), 1., •) di stimulus atau stem; tulis informasi sebagai kalimat menyamping dalam paragraf. Pengecualian: bahasa buatan (contoh terjemahan) dan pernyataan (1)/(2) pada kecukupan data.',
-    'Pengecoh logika tidak boleh sekadar mengulang atau menyangkal stimulus secara gamblang, dan opsi kunci tidak boleh paling panjang sendiri.',
+    'Pengecoh logika tidak boleh sekadar mengulang atau menyangkal stimulus secara gamblang, dan opsi kunci tidak boleh paling panjang atau paling pendek sendiri.',
     'Soal kuantitatif memakai konteks yang memengaruhi pilihan jawaban, bukan ekspresi aritmetika langsung. Boleh memakai diagram (kolom visual); jangan selalu tabel. Pembahasan hitungan: isi "Diketahui" dan "Ditanyakan", lalu tulis rumus dan setiap hasil antara sebagai baris baru yang diawali "=" (satu langkah memuat beberapa baris, dipisah baris baru).',
     'Soal HOTS PU menuntut analisis beberapa syarat, perbandingan alternatif, atau evaluasi informasi; implikasi berantai sederhana atau satu rumus bukan HOTS.',
   ],
@@ -150,7 +161,7 @@ export function bacaanSesuai(subtes: Subtes, isi: Blok[]): boolean {
  * Format soal dari QC 2 tim akademik (16 November 2026). `berat` membuat soal tidak layak dipakai (rumus rusak di SiAdu,
  * penunjuk bernomor pada PU); sisanya cukup diperbaiki pada penulisan berikutnya.
  */
-export type MasalahFormat = { kode: 'latex' | 'rumus' | 'pangkat' | 'penunjuk' | 'kunci-panjang' | 'diketahui'; berat: boolean; teks: string };
+export type MasalahFormat = { kode: 'latex' | 'rumus' | 'pangkat' | 'penunjuk' | 'kunci-panjang' | 'kunci-pendek' | 'diketahui'; berat: boolean; teks: string };
 const PERINTAH_LATEX = /\\(frac|dfrac|sqrt|times|div|cdot|circ|pi|log|sin|cos|tan|le|ge|ne|leq|geq|neq|text|left|right|oplus|otimes|theta|alpha|beta|angle|infty)(?![a-zA-Z])/;
 /** Perintah LaTeX di luar pembatas $...$ tampil sebagai teks mentah di SiAdu (QC 2 PK nomor 11). */
 export const latexTelanjang = (t: string) => PERINTAH_LATEX.test(t.replace(/\$[^$]*\$/g, ' '));
@@ -169,8 +180,10 @@ export function masalahFormat(s: Soal, stim?: Pick<Stimulus, 'isi'>): MasalahFor
   if (teksSemua.some(pangkatTanpaKurung)) m.push({ kode: 'pangkat', berat: true, teks: 'basis negatif berpangkat tanpa kurung, tulis (−a)^n' });
   if (s.subtes === 'PU' && !PU_BOLEH_NOMOR.includes(s.barisId) && [...(stim?.isi ?? []), ...s.stem].some((b) => b.t === 'p' && PENUNJUK.test(polos(b.teks))))
     m.push({ kode: 'penunjuk', berat: true, teks: 'PU memakai pernyataan bernomor atau butir; tulis sebagai kalimat menyamping' });
-  if (s.bentuk === 'pg' && !s.asal.opsiTetap && s.opsi?.length === 5 && typeof s.kunci === 'number' && kunciTerpanjang(s.opsi.map(polos), s.kunci))
-    m.push({ kode: 'kunci-panjang', berat: false, teks: 'opsi kunci paling panjang sendiri sehingga mudah ditebak' });
+  // Kunci paling panjang atau paling pendek sendiri mudah ditebak (QC tim akademik 1 Desember 2026); pilihan baku
+  // (kecukupan data, kuantitas P dan Q, pola pernyataan) panjangnya tetap dan tidak dinilai.
+  const menonjol = s.bentuk === 'pg' && !s.asal.opsiTetap && s.opsi?.length === 5 && typeof s.kunci === 'number' ? kunciMenonjol(s.opsi.map(polos), s.kunci) : null;
+  if (menonjol) m.push({ kode: menonjol === 'panjang' ? 'kunci-panjang' : 'kunci-pendek', berat: false, teks: `opsi kunci paling ${menonjol} sendiri sehingga mudah ditebak` });
   const pemb = s.pembahasan.map((b) => (b.t === 'p' ? b.teks : '')).join(' ');
   // Format "Diketahui/Ditanyakan" diminta tim untuk PK (QC 2); soal PM baru juga diminta lewat QC penulis (lib/ai/qc.ts).
   if (s.subtes === 'PK' && !(/Diketahui/.test(pemb) && /Ditanya/.test(pemb)))

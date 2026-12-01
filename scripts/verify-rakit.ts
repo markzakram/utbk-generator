@@ -1,11 +1,13 @@
 import { auditBatch } from '@/lib/audit';
 import { gantiNomor } from '@/lib/ganti';
-import { SUBTES_BACAAN, kebutuhan } from '@/lib/mapping';
+import { SUBTES_BACAAN, kebutuhan, kelompokLatsol } from '@/lib/mapping';
 import { persediaan } from '@/lib/pool';
-import { lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
-import { ringkasStandar } from '@/lib/standar';
+import { isiBatch, lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
+import { ringkasStandar, simpangLatsol } from '@/lib/standar';
 import { SUBTES, type Batch, type Paket, type Pengaturan, type Subtes } from '@/lib/types';
-import { sidikIsi } from '@/lib/variasi/famili';
+import { kunciMenonjol, sidikIsi } from '@/lib/variasi/famili';
+import { polos } from '@/lib/richtext';
+import { konteksSoal } from '@/lib/variasi/konteks';
 import { kerangkaSoal, skenarioSoal } from '@/lib/variasi/skenario';
 import { cek, selesai } from './cek';
 
@@ -67,9 +69,14 @@ const bacaanDi = (b: Batch, jenis: 'to' | 'latsol') => b.paket.filter((pk) => pk
   for (const id of pk.subtes[s]) { const st = b.soal[id].stimulusId; if (st) per.set(st, (per.get(st) ?? 0) + 1); }
   return [...per.values()];
 }));
-const latsolB0 = bacaanDi(b0, 'latsol');
-cek(latsolB0.length <= 3.5 * 5 * SUBTES_BACAAN.length, `bawaan: rata-rata ≤3,5 bacaan per subtes latsol (${latsolB0.length} bacaan)`);
-cek(latsolB0.filter((k) => k === 1).length <= 5, `bawaan: bacaan 1 soal di latsol ≤5 (${latsolB0.filter((k) => k === 1).length})`);
+// Sebaran per blok (batch sebelum 1 Desember 2026): subbab berdampingan masuk latsol yang sama, jadi bacaan muat utuh.
+const latsolB0 = bacaanDi(rakit({ ...pengaturanAwal(), ...lama, latsolKelompok: undefined }), 'latsol');
+cek(latsolB0.length <= 3.5 * 5 * SUBTES_BACAAN.length, `sebaran per blok: rata-rata ≤3,5 bacaan per subtes latsol (${latsolB0.length} bacaan)`);
+cek(latsolB0.filter((k) => k === 1).length <= 5, `sebaran per blok: bacaan 1 soal di latsol ≤5 (${latsolB0.filter((k) => k === 1).length})`);
+// Sebaran per kelompok mapping (bawaan sejak 1 Desember 2026) menyebar subbab ke kelompok yang berbeda, sehingga stok bacaan lama
+// (disusun untuk sebaran per blok) lebih sering terpakai sebagian sampai bacaan latsol 2 × 4 + 2 mandiri ditulis.
+const latsolK0 = bacaanDi(b0, 'latsol');
+cek(latsolK0.length <= 4 * 5 * SUBTES_BACAAN.length, `bawaan (per kelompok): rata-rata ≤4 bacaan per subtes latsol (${latsolK0.length} bacaan)`);
 // Batch lama tanpa isian latsolBlok tetap lulus audit dengan pembagian bergiliran.
 cek(auditBatch(rakit({ ...pengaturanAwal(), latsolBlok: undefined, ...lama })).ok, 'batch lama (tanpa latsolBlok): audit lulus');
 // Cadangan: soal baru dulu, bank menutup sisanya; stok siap sama dengan bank dulu.
@@ -138,7 +145,7 @@ const ujiKembar: Batch = { ...lanjut, soal: { ...lanjut.soal, [tiruan.id]: tirua
 cek(auditBatch(ujiKembar).galat.some((g) => g.includes('kembar isi')), 'audit: soal kembar dengan opsi teracak ditolak');
 const sepuluh = rakit({ ...pengaturanAwal(), latsol: 0, seed: 'KEMBAR' });
 const isiSepuluh = sepuluh.paket.flatMap((x) => Object.values(x.subtes).flat()).map((id) => sepuluh.soal[id]);
-cek(new Set(isiSepuluh.map((s) => sidikIsi(s))).size === isiSepuluh.length, `10 TO: tidak ada soal kembar isi (${isiSepuluh.length} soal)`);
+cek(new Set(isiSepuluh.map((s) => sidikIsi(s) + (s.stimulusId ? '@' + s.stimulusId : ''))).size === isiSepuluh.length, `10 TO: tidak ada soal kembar isi (${isiSepuluh.length} soal)`);
 // Skenario cerita (cerita logika, narasi silogisme, kelompok kuantor, ranah kriteria) hanya sekali per batch, termasuk latsol:
 // premis yang sama tidak boleh terbaca lagi di TO lain (laporan pengguna 27 November 2026, PU-006 "penerima bonus akhir tahun").
 const penuh = rakit({ ...pengaturanAwal(), seed: 'SKENARIO' });
@@ -150,8 +157,43 @@ cek(auditBatch(penuh).galat.every((g) => !g.includes('skenario')), 'audit: batch
 // 10 TO + 5 latsol (seed bawaan aplikasi dan seed uji) tidak menyisakan nomor PU kosong walau skenario hanya sekali per batch.
 // Bacaan LBI (30 November 2026): stok bacaan umum yang muat di sisa kuota (sesudah bacaan saintek dan puisi) dulu hanya cukup
 // untuk 9 TO pada sebagian seed; 8 bacaan baru menambah dua set penutup penuh. Seed COBA-1 dan UJI-A dulu kurang satu bacaan.
-for (const b of [penuh, rakit(pengaturanAwal()), rakit({ ...pengaturanAwal(), seed: 'COBA-1' }), rakit({ ...pengaturanAwal(), seed: 'UJI-A' })]) {
-  cek(!b.kekurangan.length, `10 TO + 5 latsol seed ${b.seed}: semua paket penuh tanpa skenario berulang (${b.kekurangan.map((k) => `${k.paketId} ${k.barisId}`).join(', ') || 'tidak ada yang kurang'})`);
+// Latsol per kelompok mapping (QC tim akademik 1 Desember 2026): stok latsol PPU dan PBM ditulis untuk sebaran per blok, jadi
+// sampai soal latsol baru ditulis, kekurangan hanya boleh ada di latsol PPU dan PBM. TO tetap penuh.
+const empat = [penuh, rakit(pengaturanAwal()), rakit({ ...pengaturanAwal(), seed: 'COBA-1' }), rakit({ ...pengaturanAwal(), seed: 'UJI-A' })];
+for (const b of empat) {
+  const kurangTO = b.kekurangan.filter((k) => k.paketId.startsWith('TO'));
+  const kurangLain = b.kekurangan.filter((k) => k.paketId.startsWith('Latsol') && !['PPU', 'PBM'].includes(k.subtes));
+  cek(!kurangTO.length && !kurangLain.length, `10 TO + 5 latsol seed ${b.seed}: TO penuh, latsol penuh selain PPU dan PBM (${[...kurangTO, ...kurangLain].map((k) => `${k.paketId} ${k.barisId}`).join(', ') || 'tidak ada'})`);
+  // Setiap latsol memuat tepat jatah tiap kelompok kolom Distribusi Latsol (kelompok yang kurang dihitung dari kekurangannya).
+  const salah = b.paket.filter((pk) => pk.jenis === 'latsol').flatMap((pk) => SUBTES.flatMap((s) => kelompokLatsol(s).filter((g) => {
+    const isi = (pk.subtes[s] ?? []).filter((id) => g.ids.includes(b.soal[id].barisId)).length;
+    const kurang = b.kekurangan.filter((k) => k.paketId === pk.id && g.ids.includes(k.barisId)).reduce((a, k) => a + k.kurang, 0);
+    return isi + kurang !== g.jatah;
+  }).map((g) => `${pk.id} ${g.kepala}`)));
+  cek(!salah.length, `seed ${b.seed}: latsol mengikuti jatah kelompok mapping (${salah.join(', ') || 'semua sesuai'})`);
+  // PU latsol: tepat satu soal dari tiap kelompok, mis. satu dari Silogisme/Modus Ponens/Modus Tollens.
+  const pu = b.paket.filter((pk) => pk.jenis === 'latsol').every((pk) => kelompokLatsol('PU').every((g) => (pk.subtes.PU ?? []).filter((id) => g.ids.includes(b.soal[id].barisId)).length === 1));
+  cek(pu, `seed ${b.seed}: latsol PU satu soal per kelompok (10 kelompok daftar tim)`);
+  // Kunci tidak paling panjang atau paling pendek sendiri (QC 1 Desember 2026), kecuali pilihan baku.
+  const menonjol = Object.values(b.soal).filter((s) => s.bentuk === 'pg' && !s.asal.opsiTetap && s.opsi?.length === 5 && typeof s.kunci === 'number' && kunciMenonjol(s.opsi.map(polos), s.kunci));
+  cek(!menonjol.length, `seed ${b.seed}: tidak ada kunci yang paling panjang atau pendek sendiri (${menonjol.map((s) => s.id).join(', ') || '0'})`);
+}
+{
+  // Standar latsol (4 HOTS, Table, Short Answer): PK selalu dekat standar karena famili variasinya punya HOTS, Table, dan isian.
+  const b = empat[1];
+  const pk = b.paket.filter((x) => x.jenis === 'latsol').map((x) => simpangLatsol((x.subtes.PK ?? []).map((id) => b.soal[id])));
+  cek(pk.reduce((a, n) => a + n, 0) <= 2, `seed ${b.seed}: latsol PK sesuai standar 4 HOTS, Table, Short Answer (simpangan ${pk.join('/')})`);
+  // Latsol yang menyimpang (semua soal PK latsol 1 dibuat nonHOTS) harus diberi peringatan audit.
+  const l1 = b.paket.find((x) => x.id === 'Latsol 1')!;
+  const ubah = Object.fromEntries((l1.subtes.PK ?? []).map((id) => [id, { ...b.soal[id], tingkat: 'sedang' as const }]));
+  const aud = auditBatch({ ...b, soal: { ...b.soal, ...ubah } });
+  cek(aud.peringatan.some((x) => x.includes('Latsol 1 PK') && x.includes('standar latsol')), 'audit: latsol yang belum sesuai standar diberi peringatan');
+  // Soal yang ditulis khusus untuk latsol (asal.untuk) pada PU dan PK tidak dipakai TO.
+  const keTO = b.paket.filter((x) => x.jenis === 'to').flatMap((x) => [...(x.subtes.PU ?? []), ...(x.subtes.PK ?? [])]).filter((id) => b.soal[id].asal.untuk === 'latsol');
+  cek(!keTO.length, `seed ${b.seed}: soal PU/PK khusus latsol tidak dipakai TO (${keTO.join(', ') || '0'})`);
+  // Generate dari nol: semua latsol sesuai standar (35/35) pada seed bawaan.
+  const simpang = b.paket.filter((x) => x.jenis === 'latsol').flatMap((x) => SUBTES.filter((s) => simpangLatsol((x.subtes[s] ?? []).map((id) => b.soal[id]))).map((s) => `${x.id} ${s}`));
+  cek(!simpang.length, `seed ${b.seed}: semua latsol sesuai standar latsol (${simpang.join(', ') || '35/35'})`);
 }
 {
   // Soal lain berskenario sama (nama tokoh berganti) di paket lain harus ditolak audit.
@@ -186,6 +228,26 @@ const ulang = (ks: string[]) => ks.length - new Set(ks).size;
   const sama = kBaru.filter((k) => kLama.has(k)).length;
   // Famili kecil hanya punya 4–5 kerangka, jadi pada 6 TO sebagian kecil boleh terulang.
   cek(sama <= Math.ceil(kBaru.length * 0.05), `lanjutan: kerangka cerita batch lama dihindari (${sama} dari ${kBaru.length} soal TO baru memakai kerangka TO lama)`);
+}
+// Konteks stimulus PU (lib/variasi/konteks.ts): pelaku/tempat pembuka yang sama lintas sumber dan bab (QC tim akademik
+// 30 November 2026: modus tollens paket 1 dan argumen berantai paket 2 sama-sama tentang pengelola desa wisata).
+{
+  const desa = { subtes: 'PU' as const, stem: [{ t: 'p' as const, teks: 'Pengelola desa wisata menyusun laporan kegiatan tahunan. Kepala desa menyampaikan hasil pendataan.' }] };
+  const grafik = { subtes: 'PU' as const, stem: [{ t: 'p' as const, teks: 'Pengelola sebuah desa wisata memberi label "zona hijau" pada periode tahunan.' }] };
+  cek(konteksSoal(desa).includes('konteks:desa wisata') && konteksSoal(grafik).includes('konteks:desa wisata'), 'konteks: cerita logika dan kerangka grafik desa wisata berkonteks sama');
+  cek(!konteksSoal({ ...desa, subtes: 'PK' }).length, 'konteks: hanya dihitung untuk PU');
+  const konteksTO = (b: Batch) => {
+    const pakai = new Set<string>(); let n = 0;
+    for (const pk of b.paket.filter((x) => x.jenis === 'to')) for (const id of pk.subtes.PU ?? []) for (const k of konteksSoal(b.soal[id])) { if (pakai.has(k)) n++; pakai.add(k); }
+    return n;
+  };
+  // Tanpa perbaikan konteks, 10 TO memuat sekitar 65 pengulangan. Sesudah latar kerangka famili yang sama dengan sumber lain
+  // diganti (1 Desember 2026), sisa konteks bersama hanya antara soal AI dan skenario logika, dan 10 TO memuat 0–2 pengulangan.
+  const nTO = konteksTO(penuh);
+  cek(nTO <= 5, `10 TO: konteks stimulus PU yang terulang antar-TO paling banyak 5 (${nTO})`);
+  const a = auditBatch(penuh);
+  cek(a.peringatan.filter((x) => x.includes('konteks stimulus sama')).length >= nTO, 'audit: konteks stimulus PU yang terulang diberi peringatan');
+  cek(isiBatch(penuh).some((x) => x.startsWith('konteks:')), 'lanjutan: konteks stimulus batch lama ikut dikecualikan');
 }
 // Bentuk soal per TO (QC 2): famili PU dan PK membuat cukup Short Answer, dan penukaran soal/bacaan menutup selisih antar-TO.
 const std10 = ringkasStandar(sepuluh);

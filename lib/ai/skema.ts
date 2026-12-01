@@ -124,7 +124,9 @@ export function keSoal(k: KeluaranKelompok, subtes: Subtes, meta: { model: strin
     const dk = (x.pembahasan.diketahui ?? []).filter((t) => t.trim()), dt = (x.pembahasan.ditanya ?? '').trim();
     const pem = pembahasanBlok({ konsep: x.pembahasan.konsep, kataKunci: x.pembahasan.kata_kunci, analisis: x.pembahasan.analisis, ...(dk.length ? { diketahui: dk } : {}), ...(dt ? { ditanya: dt } : {}), langkah: x.pembahasan.langkah, opsiLain: x.pembahasan.opsi_lain, jebakan: x.pembahasan.jebakan, caraCepat: x.pembahasan.cara_cepat })
       .map((bl) => (bl.t === 'p' && bl.teks === '**Langkah Penyelesaian:**' && subtes !== 'PU' && !['PK', 'PM'].includes(subtes) ? { ...bl, teks: '**Pembahasan:**' } : bl));
-    const isi = JSON.stringify([stem, x.opsi, x.pernyataan, kunci]);
+    // Soal bacaan ikut memuat id bacaannya: soal berstem generik (mis. isian "Penulisan gabungan kata yang tidak tepat terdapat pada
+    // kalimat nomor ....") di dua bacaan berbeda dulu mendapat id dan sidik yang sama (1 Desember 2026). Soal tunggal tidak berubah.
+    const isi = JSON.stringify(sid ? [stem, x.opsi, x.pernyataan, kunci, sid] : [stem, x.opsi, x.pernyataan, kunci]);
     const s: Soal = {
       id: `AI-${subtes}-${hashTeks(isi).slice(0, 12)}`, subtes, barisId: x.subbab_id, bentuk: x.bentuk, tingkat: x.tingkat, stem, kunci, pembahasan: pem,
       sumber: 'ai', asal: {

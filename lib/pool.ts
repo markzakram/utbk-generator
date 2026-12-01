@@ -132,10 +132,12 @@ export function kumpulanCalon(p: Pengaturan, subtes: Subtes): { soal: Soal[]; st
       }
       // Subtes soal tunggal: famili bergilir tidak selalu menghasilkan cukup soal HOTS dan Table, padahal TO punya kuotanya.
       // Tetap dibuat walau soal AI sudah menutup kuota subbab, karena soal AI belum tentu berbentuk Table.
-      if (p.standar && !STANDAR[subtes].pola && b.kuotaTO > 0) {
+      // Latsol juga punya standar (4 HOTS, Table, Short Answer; 1 Desember 2026), jadi tambahan dihitung dari kebutuhan TO dan
+      // latsol. Sebelumnya hanya kuota TO × banyak TO, sehingga mode tambah latsol (`--to 0`) tidak mendapat tambahan sama sekali.
+      if (p.standar && !STANDAR[subtes].pola && (butuh[b.id] ?? 0) > 0) {
         // Short Answer juga: tanpa tambahan ini TO 9–10 PK dan PU kekurangan isian (20 November 2026).
         for (const [nama, syarat] of [['hots', (s: Soal) => s.tingkat === 'hots'], ['bs', (s: Soal) => s.bentuk === 'bs'], ['isian', (s: Soal) => s.bentuk === 'isian']] as const) {
-          const tambahan = buatVariasi(b.id, b.kuotaTO * p.to, `${p.seed}|${nama}`, sidik, syarat);
+          const tambahan = buatVariasi(b.id, butuh[b.id] ?? 0, `${p.seed}|${nama}`, sidik, syarat);
           for (const x of tambahan.soal) sidik.add(x.sidik);
           soal.push(...tambahan.soal);
         }

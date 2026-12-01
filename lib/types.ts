@@ -74,6 +74,11 @@ export type Soal = {
     ragam?: Ragam;
     /** soal ini menggantikan soal lain pada revisi QC (id soal lama) */
     revisiDari?: string;
+    /**
+     * Soal ditulis khusus untuk latsol (pola 2 bacaan × 4 + 2 mandiri dan standar latsol, 1 Desember 2026). Perakit TO
+     * memakainya paling akhir, agar generate dari nol tidak menghabiskannya untuk TO.
+     */
+    untuk?: 'latsol';
   };
   label: { revisi: boolean; inputSiadu: boolean };
   telaah?: Telaah;
@@ -114,6 +119,11 @@ export type Pengaturan = {
    * 1 Analisis Data, 1 Peluang), 30 November 2026. Kosong: batch lama, yang latsolnya dibagi bergiliran per subbab saja.
    */
   latsolBab?: boolean;
+  /**
+   * Jatah per latsol mengikuti sel gabungan kolom Distribusi Latsol mapping (kelompok subbab, mis. PU Silogisme/Modus Ponens/
+   * Modus Tollens = 1), untuk semua subtes (QC tim akademik, 1 Desember 2026). Didahulukan dari `latsolBab` dan `latsolBlok`.
+   */
+  latsolKelompok?: boolean;
   /**
    * Standar QC tim akademik pada TO (lib/standar.ts): bacaan utuh sesuai pola, HOTS dan bentuk soal sesuai kuota.
    * Kosong: batch lama yang dirakit dan diaudit tanpa standar ini.

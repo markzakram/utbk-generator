@@ -179,32 +179,32 @@ const CERITA_PQ: CeritaPQ[] = [
     soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Harga sebuah buku tulis ${k1} kali harga sebuah pulpen, dan harga pulpen ${rp(h1)}. ${x} membeli ${a1} buku tulis dan ${b1} pulpen lalu mendapat potongan ${rp(pot)}. ${y} membeli ${a2} buku tulis dan ${b2} pulpen lalu mendapat diskon ${disk}%.`)],
     pq: (x, y) => `Kuantitas ${m('P')} adalah uang yang dibayar ${x}, sedangkan kuantitas ${m('Q')} adalah uang yang dibayar ${y}.` },
   { id: 'kedai', harga: 'harga', mahal: 'jus', murah: 'teh manis', unitMahal: 'gelas jus', unitMurah: 'gelas teh manis', pendek: 'segelas jus',
-    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Di sebuah kedai, harga segelas jus ${k1} kali harga segelas teh manis, sedangkan segelas teh manis dijual ${rp(h1)}. ${x} memesan ${a1} gelas jus dan ${b1} gelas teh manis dengan voucer potongan ${rp(pot)}. ${y} memesan ${a2} gelas jus dan ${b2} gelas teh manis dengan diskon anggota ${disk}%.`)],
-    pq: (x, y) => `Kuantitas ${m('P')} adalah total yang dibayar ${x} di kedai itu, sedangkan kuantitas ${m('Q')} adalah total yang dibayar ${y}.` },
+    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Di sebuah warung buah di tepi jalan, harga segelas jus ${k1} kali harga segelas teh manis, sedangkan segelas teh manis dijual ${rp(h1)}. ${x} memesan ${a1} gelas jus dan ${b1} gelas teh manis dengan voucer potongan ${rp(pot)}. ${y} memesan ${a2} gelas jus dan ${b2} gelas teh manis dengan diskon anggota ${disk}%.`)],
+    pq: (x, y) => `Kuantitas ${m('P')} adalah total yang dibayar ${x} di warung itu, sedangkan kuantitas ${m('Q')} adalah total yang dibayar ${y}.` },
   { id: 'wahana', harga: 'harga', mahal: 'tiket dewasa', murah: 'tiket anak', unitMahal: 'tiket dewasa', unitMurah: 'tiket anak', pendek: 'tiket dewasa', pihak: (x, y) => [`Rombongan ${x}`, `Rombongan ${y}`],
-    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Sebuah taman rekreasi menetapkan harga tiket dewasa ${k1} kali harga tiket anak, dan tiket anak dijual ${rp(h1)}. Rombongan keluarga ${x} membeli ${a1} tiket dewasa dan ${b1} tiket anak dengan potongan rombongan ${rp(pot)}. Rombongan keluarga ${y} membeli ${a2} tiket dewasa dan ${b2} tiket anak dengan diskon hari kerja ${disk}%.`)],
+    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Sebuah pertunjukan sirkus keliling menetapkan harga tiket dewasa ${k1} kali harga tiket anak, dan tiket anak dijual ${rp(h1)}. Rombongan keluarga ${x} membeli ${a1} tiket dewasa dan ${b1} tiket anak dengan potongan rombongan ${rp(pot)}. Rombongan keluarga ${y} membeli ${a2} tiket dewasa dan ${b2} tiket anak dengan diskon hari kerja ${disk}%.`)],
     pq: (x, y) => `Kuantitas ${m('P')} adalah uang yang dibayar rombongan keluarga ${x}, sedangkan kuantitas ${m('Q')} adalah uang yang dibayar rombongan keluarga ${y}.` },
-  { id: 'kirim', harga: 'ongkos kirim', mahal: 'paket besar', murah: 'paket kecil', unitMahal: 'paket besar', unitMurah: 'paket kecil', pendek: 'paket besar', pihak: (x, y) => [`Toko ${x}`, `Toko ${y}`],
-    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Sebuah jasa pengiriman memasang tarif tetap untuk satu kota tujuan: ongkos kirim paket besar ${k1} kali ongkos kirim paket kecil, dan ongkos kirim paket kecil ${rp(h1)}. Toko milik ${x} mengirim ${a1} paket besar dan ${b1} paket kecil ke kota itu dengan potongan ongkos ${rp(pot)}. Toko milik ${y} mengirim ${a2} paket besar dan ${b2} paket kecil ke kota yang sama dengan diskon pelanggan ${disk}%.`)],
-    pq: (x, y) => `Kuantitas ${m('P')} adalah ongkos kirim yang dibayar toko milik ${x}, sedangkan kuantitas ${m('Q')} adalah ongkos kirim yang dibayar toko milik ${y}.` },
+  { id: 'kirim', harga: 'tarif penitipan', mahal: 'anjing', murah: 'kucing', unitMahal: 'ekor anjing', unitMurah: 'ekor kucing', pendek: 'seekor anjing',
+    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Sebuah tempat penitipan hewan peliharaan memasang tarif harian tetap: tarif menitipkan seekor anjing ${k1} kali tarif menitipkan seekor kucing, dan tarif menitipkan seekor kucing ${rp(h1)}. ${x} menitipkan ${a1} ekor anjing dan ${b1} ekor kucing selama sehari dengan potongan tarif ${rp(pot)}. ${y} menitipkan ${a2} ekor anjing dan ${b2} ekor kucing selama sehari dengan diskon pelanggan ${disk}%.`)],
+    pq: (x, y) => `Kuantitas ${m('P')} adalah tarif yang dibayar ${x}, sedangkan kuantitas ${m('Q')} adalah tarif yang dibayar ${y}.` },
   { id: 'pupuk', harga: 'harga', mahal: 'pupuk', murah: 'benih', unitMahal: 'kantong pupuk', unitMurah: 'bungkus benih', pendek: 'sekantong pupuk',
     soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Sebuah toko pertanian menjual sekantong pupuk organik dengan harga ${k1} kali harga sebungkus benih sayur, dan sebungkus benih sayur dijual ${rp(h1)}. Untuk kebunnya, ${x} membeli ${a1} kantong pupuk dan ${b1} bungkus benih, lalu memperoleh potongan ${rp(pot)}. ${y} membeli ${a2} kantong pupuk dan ${b2} bungkus benih pada hari pasar sehingga memperoleh diskon ${disk}%.`)],
     pq: (x, y) => `Kuantitas ${m('P')} adalah uang yang dikeluarkan ${x}, sedangkan kuantitas ${m('Q')} adalah uang yang dikeluarkan ${y}.` },
   { id: 'katering', harga: 'harga', mahal: 'nasi kotak', murah: 'kotak kudapan', unitMahal: 'nasi kotak', unitMurah: 'kotak kudapan', pendek: 'nasi kotak', pihak: () => ['Panitia rapat', 'Panitia arisan'],
     soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Sebuah katering menjual nasi kotak dengan harga ${k1} kali harga sekotak kudapan, dan harga sekotak kudapan ${rp(h1)}. Panitia rapat yang diketuai ${x} memesan ${a1} nasi kotak dan ${b1} kotak kudapan dengan potongan ${rp(pot)}, sedangkan panitia arisan yang diketuai ${y} memesan ${a2} nasi kotak dan ${b2} kotak kudapan dengan diskon ${disk}%.`)],
     pq: () => `Kuantitas ${m('P')} adalah biaya pesanan panitia rapat, sedangkan kuantitas ${m('Q')} adalah biaya pesanan panitia arisan.` },
-  { id: 'kolam', harga: 'tarif', mahal: 'masuk', murah: 'sewa ban pelampung', unitMahal: 'tiket masuk', unitMurah: 'ban pelampung', pendek: 'masuk',
-    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Tarif masuk sebuah kolam renang ${k1} kali tarif sewa sebuah ban pelampung, dan tarif sewa sebuah ban pelampung ${rp(h1)}. ${x} membayar tiket masuk untuk ${a1} orang dan menyewa ${b1} ban pelampung dengan kupon potongan ${rp(pot)}. ${y} membayar tiket masuk untuk ${a2} orang dan menyewa ${b2} ban pelampung dengan diskon pelajar ${disk}%.`)],
+  { id: 'kolam', harga: 'tarif', mahal: 'masuk', murah: 'sewa sarung tangan', unitMahal: 'tiket masuk', unitMurah: 'sarung tangan', pendek: 'masuk',
+    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Tarif masuk sebuah arena seluncur es ${k1} kali tarif sewa sepasang sarung tangan, dan tarif sewa sepasang sarung tangan ${rp(h1)}. ${x} membayar tiket masuk untuk ${a1} orang dan menyewa ${b1} pasang sarung tangan dengan kupon potongan ${rp(pot)}. ${y} membayar tiket masuk untuk ${a2} orang dan menyewa ${b2} pasang sarung tangan dengan diskon pelajar ${disk}%.`)],
     pq: (x, y) => `Kuantitas ${m('P')} adalah uang yang dibayar ${x} di loket, sedangkan kuantitas ${m('Q')} adalah uang yang dibayar ${y} di loket.` },
-  { id: 'cetak', harga: 'biaya cetak', mahal: 'poster', murah: 'brosur', unitMahal: 'poster', unitMurah: 'brosur', pendek: 'poster', pihak: (x, y) => [`${x} (pentas seni)`, `${y} (bazar sekolah)`],
-    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Biaya mencetak sebuah poster di suatu percetakan ${k1} kali biaya mencetak sebuah brosur, dan biaya mencetak sebuah brosur ${rp(h1)}. Untuk pentas seni, ${x} mencetak ${a1} poster dan ${b1} brosur dengan potongan ${rp(pot)}. Untuk bazar sekolah, ${y} mencetak ${a2} poster dan ${b2} brosur dengan diskon pelanggan tetap ${disk}%.`)],
-    pq: () => `Kuantitas ${m('P')} adalah biaya cetak untuk pentas seni, sedangkan kuantitas ${m('Q')} adalah biaya cetak untuk bazar sekolah.` },
+  { id: 'cetak', harga: 'biaya pembuatan', mahal: 'spanduk', murah: 'stiker', unitMahal: 'spanduk', unitMurah: 'stiker', pendek: 'spanduk', pihak: (x, y) => [`${x} (pentas seni)`, `${y} (bazar sekolah)`],
+    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Biaya membuat sebuah spanduk di suatu usaha reklame ${k1} kali biaya membuat sebuah stiker, dan biaya membuat sebuah stiker ${rp(h1)}. Untuk pentas seni, ${x} memesan ${a1} spanduk dan ${b1} stiker dengan potongan ${rp(pot)}. Untuk bazar sekolah, ${y} memesan ${a2} spanduk dan ${b2} stiker dengan diskon pelanggan tetap ${disk}%.`)],
+    pq: () => `Kuantitas ${m('P')} adalah biaya pembuatan untuk pentas seni, sedangkan kuantitas ${m('Q')} adalah biaya pembuatan untuk bazar sekolah.` },
   { id: 'tabel-kue', harga: 'harga', mahal: 'bolu', murah: 'donat', unitMahal: 'potong bolu', unitMurah: 'donat', pendek: 'sepotong bolu',
     soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Sebuah toko kue menjual bolu potong dan donat. Harga sepotong bolu ${k1} kali harga sebuah donat, dan harga sebuah donat ${rp(h1)}. Tabel berikut mencatat belanja dua pelanggan.`),
       { t: 'tabel', baris: [['Pelanggan', 'Bolu (potong)', 'Donat (buah)', 'Keringanan'], [x, String(a1), String(b1), `potongan ${rp(pot)}`], [y, String(a2), String(b2), `diskon ${disk}%`]] }],
     pq: (x, y) => `Kuantitas ${m('P')} adalah uang yang dibayar ${x} setelah keringanan, sedangkan kuantitas ${m('Q')} adalah uang yang dibayar ${y} setelah keringanan.` },
-  { id: 'binatu', harga: 'ongkos cuci', mahal: 'selimut', murah: 'kemeja', unitMahal: 'selimut', unitMurah: 'kemeja', pendek: 'sehelai selimut',
-    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Di sebuah binatu, ongkos mencuci sehelai selimut ${k1} kali ongkos mencuci sehelai kemeja, dan ongkos mencuci sehelai kemeja ${rp(h1)}. ${x} mencucikan ${a1} selimut dan ${b1} kemeja dengan potongan ${rp(pot)}, sedangkan ${y} mencucikan ${a2} selimut dan ${b2} kemeja dengan diskon kartu langganan ${disk}%.`)],
+  { id: 'binatu', harga: 'ongkos servis', mahal: 'televisi', murah: 'radio', unitMahal: 'televisi', unitMurah: 'radio', pendek: 'sebuah televisi',
+    soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`Di sebuah kios servis elektronik, ongkos memperbaiki sebuah televisi ${k1} kali ongkos memperbaiki sebuah radio, dan ongkos memperbaiki sebuah radio ${rp(h1)}. ${x} menyervis ${a1} televisi dan ${b1} radio dengan potongan ${rp(pot)}, sedangkan ${y} menyervis ${a2} televisi dan ${b2} radio dengan diskon kartu langganan ${disk}%.`)],
     pq: (x, y) => `Kuantitas ${m('P')} adalah ongkos yang dibayar ${x}, sedangkan kuantitas ${m('Q')} adalah ongkos yang dibayar ${y}.` },
   { id: 'kios', urut: ['a1', 'b1', 'pot', 'a2', 'b2', 'disk', 'k1', 'h1'], harga: 'harga', mahal: 'pisang', murah: 'rambutan', unitMahal: 'sisir pisang', unitMurah: 'ikat rambutan', pendek: 'sesisir pisang',
     soal: ({ k1, h1, a1, b1, pot, a2, b2, disk }, x, y) => [p(`${x} membeli ${a1} sisir pisang dan ${b1} ikat rambutan di sebuah kios buah, lalu mendapat potongan ${rp(pot)}. Di kios yang sama, ${y} membeli ${a2} sisir pisang dan ${b2} ikat rambutan, lalu mendapat diskon ${disk}%. Di kios itu, harga sesisir pisang ${k1} kali harga seikat rambutan, dan seikat rambutan dijual ${rp(h1)}.`)],
@@ -308,7 +308,7 @@ const CERITA_UMUR: CeritaUmur[] = [
   { id: 'pelatih', tokoh: (r) => { const x = sapaan(r); return [x, r.pick(NAMA.filter((n) => !x.endsWith(' ' + n)))]; }, tua: (x) => `umur ${x}`, muda: (_, y) => `umur ${y}`, dua: 'umur pelatih dan murid', satu: 'satu orang', layak: (a, b) => a >= 20 && a <= 60 && a - b >= 12,
     soal: (x, y, k, t, j) => `${x} melatih renang di sebuah klub. Umurnya sekarang ${k} kali umur ${y}, murid termuda di klub itu. ${t} tahun lagi, umur ${x} akan menjadi ${j} kali umur ${y}. Umur ${y} sekarang adalah ....` },
   { id: 'satwa', tokoh: () => ['', ''], tua: () => 'umur kura-kura', muda: () => 'umur gajah', dua: 'umur kedua satwa', satu: 'satu satwa',
-    soal: (_, __, k, t, j) => `Umur seekor kura-kura raksasa di sebuah taman satwa sekarang sama dengan ${k} kali umur seekor gajah di kandang sebelahnya. Setelah ${t} tahun berlalu, umur kura-kura itu tinggal ${j} kali umur gajah. Umur gajah sekarang adalah ....` },
+    soal: (_, __, k, t, j) => `Umur seekor kura-kura raksasa di sebuah kebun binatang sekarang sama dengan ${k} kali umur seekor gajah di kandang sebelahnya. Setelah ${t} tahun berlalu, umur kura-kura itu tinggal ${j} kali umur gajah. Umur gajah sekarang adalah ....` },
 ];
 
 /** PU-019 Soal cerita: umur (kerangka cerita CERITA_UMUR). */
@@ -364,13 +364,13 @@ const CERITA_RATA: CeritaRata[] = [
   { id: 'lomba', layak: (x) => x >= 30, kata: () => ({ data: 'peserta', satu: 'skor satu peserta lagi (yang tampil paling akhir)', dicari: 'skor peserta yang tampil paling akhir', baru: 'Skor peserta yang tampil paling akhir' }),
     soal: (n, m1, m2) => `Dalam lomba baca puisi tingkat sekolah, dewan juri menghitung rata-rata skor peserta yang sudah tampil. Rata-rata skor ${n} peserta pertama adalah ${m1}. Setelah skor satu peserta lagi, yang tampil paling akhir, dimasukkan, rata-rata skor seluruh peserta menjadi ${m2}. Skor peserta yang tampil paling akhir itu adalah ....` },
   { id: 'panen', satuan: ' kg', layak: (x) => x >= 20, kata: () => ({ data: 'petak', satu: 'hasil satu petak lagi', dicari: 'hasil petak terakhir', baru: 'Hasil petak terakhir' }),
-    soal: (n, m1, m2) => `Seorang petani memanen tomat dari ${n} petak kebun dengan rata-rata hasil ${m1} kg per petak. Keesokan harinya, satu petak lagi dipanen sehingga rata-rata hasil seluruh petak menjadi ${m2} kg. Hasil panen petak terakhir adalah ....` },
-  { id: 'roti', satuan: ' bungkus', layak: (x) => x >= 10, kata: () => ({ data: 'hari', satu: 'penjualan sehari lagi', dicari: 'penjualan hari terakhir', baru: 'Penjualan hari terakhir' }),
-    soal: (n, m1, m2) => `Sebuah toko roti mencatat penjualannya setiap hari. Selama ${n} hari, rata-rata roti yang terjual ${m1} bungkus per hari. Setelah penjualan sehari berikutnya ikut dihitung, rata-ratanya menjadi ${m2} bungkus per hari. Banyak roti yang terjual pada hari terakhir itu adalah ....` },
+    soal: (n, m1, m2) => `Seorang petani memanen cabai rawit dari ${n} petak kebun dengan rata-rata hasil ${m1} kg per petak. Keesokan harinya, satu petak lagi dipanen sehingga rata-rata hasil seluruh petak menjadi ${m2} kg. Hasil panen petak terakhir adalah ....` },
+  { id: 'roti', satuan: ' porsi', layak: (x) => x >= 10, kata: () => ({ data: 'hari', satu: 'penjualan sehari lagi', dicari: 'penjualan hari terakhir', baru: 'Penjualan hari terakhir' }),
+    soal: (n, m1, m2) => `Sebuah gerobak siomay mencatat penjualannya setiap hari. Selama ${n} hari, rata-rata siomay yang terjual ${m1} porsi per hari. Setelah penjualan sehari berikutnya ikut dihitung, rata-ratanya menjadi ${m2} porsi per hari. Banyak siomay yang terjual pada hari terakhir itu adalah ....` },
   { id: 'mengetik', satuan: ' kata per menit', layak: (x) => x >= 20, kata: () => ({ data: 'peserta', satu: 'peserta yang terlambat', dicari: 'kecepatan peserta yang terlambat', baru: 'Kecepatan peserta yang terlambat' }),
     soal: (n, m1, m2) => `Dalam pelatihan mengetik, rata-rata kecepatan ${n} peserta adalah ${m1} kata per menit. Seorang peserta yang datang terlambat kemudian diuji, dan rata-rata kecepatan seluruh peserta menjadi ${m2} kata per menit. Kecepatan mengetik peserta yang terlambat itu adalah ....` },
   { id: 'dayung', satuan: ' kg', layak: (x) => x >= 45, kata: () => ({ data: 'anggota', satu: 'anggota baru', dicari: 'berat badan anggota baru', baru: 'Berat anggota baru' }),
-    soal: (n, m1, m2) => `Rata-rata berat badan ${n} anggota tim dayung adalah ${m1} kg. Setelah seorang anggota baru bergabung, rata-rata berat badan seluruh anggota menjadi ${m2} kg. Berat badan anggota baru tersebut adalah ....` },
+    soal: (n, m1, m2) => `Rata-rata berat badan ${n} anggota tim gulat adalah ${m1} kg. Setelah seorang anggota baru bergabung, rata-rata berat badan seluruh anggota menjadi ${m2} kg. Berat badan anggota baru tersebut adalah ....` },
   { id: 'bus', satuan: ' menit', layak: (x) => x >= 40, kata: () => ({ data: 'perjalanan', satu: 'satu perjalanan lagi', dicari: 'lama perjalanan tambahan', baru: 'Lama perjalanan tambahan' }),
     soal: (n, m1, m2) => `Seorang sopir bus antarkota mencatat lama setiap perjalanannya. Rata-rata lama ${n} perjalanan pertama adalah ${m1} menit. Setelah satu perjalanan lagi dicatat, rata-rata itu berubah menjadi ${m2} menit. Lama satu perjalanan tambahan tersebut adalah ....` },
   { id: 'hujan', satuan: ' mm', kata: () => ({ data: 'bulan', satu: 'data satu bulan lagi', dicari: 'curah hujan bulan terakhir', baru: 'Curah hujan bulan terakhir' }),
@@ -412,7 +412,7 @@ export const rataTambah = famili('pu-rata', 'PU-020', 3000, (r, seed, g) => {
 
 /** PU-021 Tabel: total dan rasio dari tabel penjualan. */
 export const tabelJual = famili('pu-tabel', 'PU-021', 5000, (r, seed) => {
-  const produk = r.shuffle(['Roti', 'Susu', 'Kopi', 'Teh', 'Donat']).slice(0, 3);
+  const produk = r.shuffle(['Lemper', 'Susu', 'Kopi', 'Teh', 'Donat']).slice(0, 3);
   const hari = ['Senin', 'Selasa', 'Rabu'];
   const v = produk.map(() => hari.map(() => r.int(5, 40)));
   const pi = r.int(0, 2), hi = r.int(0, 2);
@@ -420,7 +420,7 @@ export const tabelJual = famili('pu-tabel', 'PU-021', 5000, (r, seed) => {
   const kunci = totalProduk - totalHari;
   return soalAngka(r, {
     barisId: 'PU-021', famili: 'pu-tabel', seed, tingkat: 'sedang', bentuk: pilihBentuk(r, 0.3), kunci,
-    stem: [p('Tabel berikut menunjukkan banyak produk yang terjual di sebuah kantin.'), { t: 'tabel', baris: [['Produk', ...hari], ...produk.map((x, i) => [x, ...v[i].map(String)])] },
+    stem: [p('Tabel berikut menunjukkan banyak produk yang terjual di sebuah koperasi siswa.'), { t: 'tabel', baris: [['Produk', ...hari], ...produk.map((x, i) => [x, ...v[i].map(String)])] },
       p(`Selisih antara total penjualan ${produk[pi]} selama tiga hari dan total penjualan semua produk pada hari ${hari[hi]} adalah ....`)],
     salah: [{ n: totalProduk + totalHari, alasan: 'kedua total dijumlahkan' }, { n: totalProduk - v[pi][hi], alasan: `hanya penjualan ${produk[pi]} pada hari ${hari[hi]} yang dikurangkan` }, { n: totalHari - v[pi][hi], alasan: 'total hari dihitung tanpa produk yang ditanyakan' }, { n: kunci + 5, alasan: 'salah membaca salah satu sel' }],
     pembahasan: { konsep: 'Baca total baris dan total kolom dari tabel, lalu hitung selisihnya.', diketahui: [`Tabel penjualan ${produk.join(', ')} pada hari ${hari.join(', ')}.`], ditanya: `selisih total penjualan ${produk[pi]} dan total penjualan hari ${hari[hi]}.`,
@@ -463,7 +463,7 @@ function kasusTiket(r: Rng): Kasus | null {
   const c1 = sejajar(t, v1), c2 = sejajar(t, v2), bersama = c1 || c2 || !sejajar(v1, v2);
   const harga = (v: number[]) => `Harga ${v[0]} tiket dewasa dan ${v[1]} tiket anak adalah ${rp(v[0] * d + v[1] * a)}.`;
   const kunci = kategoriKD(c1, c2, bersama);
-  return { konteks: 'Sebuah wahana bermain menjual tiket dewasa dan tiket anak; harga setiap jenis tiket tetap.', tanya: t[1] === 0 ? 'Berapakah harga satu tiket dewasa?' : `Berapakah harga ${t[0]} tiket dewasa dan ${t[1]} tiket anak?`,
+  return { konteks: 'Sebuah akuarium publik menjual tiket dewasa dan tiket anak; harga setiap jenis tiket tetap.', tanya: t[1] === 0 ? 'Berapakah harga satu tiket dewasa?' : `Berapakah harga ${t[0]} tiket dewasa dan ${t[1]} tiket anak?`,
     info: [harga(v1), harga(v2)], kunci,
     alasan: [c1 ? 'Pernyataan (1) sebanding dengan yang ditanyakan, jadi cukup sendiri' : 'Pernyataan (1) saja memuat dua harga yang tidak diketahui, jadi tidak cukup', c2 ? 'Pernyataan (2) sebanding dengan yang ditanyakan, jadi cukup sendiri' : 'Pernyataan (2) saja memuat dua harga yang tidak diketahui, jadi tidak cukup', ...(c1 || c2 ? [] : [!sejajar(v1, v2) ? 'Bersama-sama, kedua pernyataan membentuk dua persamaan berbeda sehingga kedua harga dapat ditentukan' : 'Bersama-sama pun kedua pernyataan sebanding (persamaan kedua hanya kelipatan yang pertama), jadi harga satuan tetap tidak dapat ditentukan'])]};
 }
@@ -596,8 +596,8 @@ function kasusDiskon(r: Rng): Kasus {
     [[false, ['awal', 'bayar']], 0.01], [[false, ['bayar', 'potong']], 0.01], [[false, ['lengkap', 'bayar']], 0.1], [[false, ['awalBayar', 'potong']], 0.1], [[false, ['lengkap', 'awalBayar']], 0.15],
   ]);
   const [j1, j2] = acakDua(r, pasang);
-  const teks: Record<J, string> = { persen: `Besar diskon yang diberikan ${d}%.`, sisa: `Setelah diskon, pembeli hanya membayar ${100 - d}% dari harga awal.`, bayar: `Setelah diskon, pembeli membayar ${rp(B)}.`, potong: `Potongan harga yang diterima pembeli ${rp(P)}.`, awal: `Harga sepatu sebelum diskon ${rp(H)}.`,
-    lengkap: `Pembeli membayar ${rp(B)} setelah mendapat potongan ${rp(P)}.`, hemat: `Potongan ${rp(P)} yang diterima pembeli sama dengan ${d}% dari harga awal.`, awalBayar: `Harga awal sepatu ${rp(H)}, sedangkan pembeli membayar ${rp(B)}.` };
+  const teks: Record<J, string> = { persen: `Besar diskon yang diberikan ${d}%.`, sisa: `Setelah diskon, pembeli hanya membayar ${100 - d}% dari harga awal.`, bayar: `Setelah diskon, pembeli membayar ${rp(B)}.`, potong: `Potongan harga yang diterima pembeli ${rp(P)}.`, awal: `Harga tas ransel sebelum diskon ${rp(H)}.`,
+    lengkap: `Pembeli membayar ${rp(B)} setelah mendapat potongan ${rp(P)}.`, hemat: `Potongan ${rp(P)} yang diterima pembeli sama dengan ${d}% dari harga awal.`, awalBayar: `Harga awal tas ransel ${rp(H)}, sedangkan pembeli membayar ${rp(B)}.` };
   const fakta: Record<J, string[]> = { persen: ['d'], sisa: ['d'], bayar: ['B'], potong: ['P'], awal: ['H'], lengkap: ['B', 'P'], hemat: ['P', 'd'], awalBayar: ['H', 'B'] };
   const isi: Record<J, string> = { persen: 'persentase diskon', sisa: 'persentase harga yang dibayar, yang sama artinya dengan persentase diskon', bayar: 'harga yang dibayar', potong: 'besar potongan', awal: 'harga awal',
     lengkap: 'harga yang dibayar sekaligus besar potongannya', hemat: 'besar potongan sekaligus persentasenya terhadap harga awal', awalBayar: 'harga awal sekaligus harga yang dibayar' };
@@ -605,7 +605,7 @@ function kasusDiskon(r: Rng): Kasus {
   const tentu = (f: string[]) => f.includes(dicari) || ragam(f) >= 2;
   const c1 = tentu(fakta[j1]), c2 = tentu(fakta[j2]), bersama = tentu([...fakta[j1], ...fakta[j2]]);
   const ket = (i: number, j: J) => tentu(fakta[j]) ? `Pernyataan (${i}) memberi ${isi[j]}, sehingga ${namaDicari} dapat dihitung; cukup` : `Pernyataan (${i}) hanya memberi ${isi[j]}, sehingga ${namaDicari} belum dapat dihitung; tidak cukup`;
-  return { konteks: 'Sebuah toko sepatu memberi diskon untuk sepasang sepatu.', tanya: tanyaAwal ? 'Berapakah harga sepatu itu sebelum diskon?' : 'Berapa persen diskon yang diberikan untuk sepatu itu?',
+  return { konteks: 'Sebuah toko tas memberi diskon untuk sebuah tas ransel.', tanya: tanyaAwal ? 'Berapakah harga tas ransel itu sebelum diskon?' : 'Berapa persen diskon yang diberikan untuk tas ransel itu?',
     info: [teks[j1], teks[j2]], kunci: kategoriKD(c1, c2, bersama),
     alasan: [ket(1, j1), ket(2, j2), ...(c1 || c2 ? [] : [bersama ? `Bersama-sama, kedua pernyataan memberi dua besaran berbeda (${isi[j1]} dan ${isi[j2]}), sehingga ${namaDicari} dapat dihitung; cukup` : `Bersama-sama pun kedua pernyataan hanya memberi persentase diskon (diskon ${d}% sama dengan membayar ${100 - d}%), tanpa harga dalam rupiah, jadi harga awal tetap tidak dapat ditentukan`])] };
 }
@@ -617,19 +617,19 @@ function kasusTangki(r: Rng): Kasus {
   const pasang = pilihBobot<readonly [J, J]>(r, [[['bagian', 'isi'], 0.04], [['bagian', 'kurang'], 0.04], [['isi', 'kurang'], 0.04], [['persen', 'kurang'], 0.03], [['bagian', 'persen'], 0.15],
     [['lengkap', 'bagian'], 0.1], [['isiBagian', 'kurang'], 0.1], [['isiBagian', 'persen'], 0.1], [['lengkap', 'isi'], 0.1], [['lengkap', 'isiBagian'], 0.3]]);
   const [j1, j2] = acakDua(r, pasang);
-  const teks: Record<J, string> = { bagian: `Air di dalam tangki mengisi ${pecah} bagian tangki.`, persen: `Tangki terisi air sebanyak ${(100 * a) / b}% dari kapasitasnya.`, isi: `Tangki saat ini berisi ${fmt(V)} liter air.`, kurang: `Tangki akan penuh jika ditambah ${fmt(L)} liter air lagi.`,
-    lengkap: `Tangki berisi ${fmt(V)} liter air dan masih memerlukan ${fmt(L)} liter lagi agar penuh.`, isiBagian: `Tangki berisi ${fmt(V)} liter air, yaitu ${pecah} bagian dari kapasitasnya.` };
+  const teks: Record<J, string> = { bagian: `Air di dalam drum mengisi ${pecah} bagian drum.`, persen: `Drum terisi air sebanyak ${(100 * a) / b}% dari kapasitasnya.`, isi: `Drum saat ini berisi ${fmt(V)} liter air.`, kurang: `Drum akan penuh jika ditambah ${fmt(L)} liter air lagi.`,
+    lengkap: `Drum berisi ${fmt(V)} liter air dan masih memerlukan ${fmt(L)} liter lagi agar penuh.`, isiBagian: `Drum berisi ${fmt(V)} liter air, yaitu ${pecah} bagian dari kapasitasnya.` };
   const fakta: Record<J, string[]> = { bagian: ['f'], persen: ['f'], isi: ['V'], kurang: ['L'], lengkap: ['V', 'L'], isiBagian: ['V', 'f'] };
-  const isi: Record<J, string> = { bagian: 'bagian tangki yang terisi', persen: 'persentase isi tangki', isi: 'banyak air di dalam tangki', kurang: 'banyak air yang masih diperlukan agar penuh', lengkap: 'banyak air di dalam tangki sekaligus kekurangannya', isiBagian: 'banyak air di dalam tangki sekaligus bagian tangki yang terisi' };
+  const isi: Record<J, string> = { bagian: 'bagian drum yang terisi', persen: 'persentase isi drum', isi: 'banyak air di dalam drum', kurang: 'banyak air yang masih diperlukan agar penuh', lengkap: 'banyak air di dalam drum sekaligus kekurangannya', isiBagian: 'banyak air di dalam drum sekaligus bagian drum yang terisi' };
   const tentu = (f: string[]) => ragam(f) >= 2;
   /** Cara menghitung kapasitas dari sekumpulan fakta yang cukup. */
-  const cara = (f: string[]) => f.includes('V') && f.includes('L') ? `kapasitas = ${fmt(V)} + ${fmt(L)} = ${fmt(K)} liter` : f.includes('V') ? `${fmt(V)} liter mengisi ${pecah} bagian tangki, jadi kapasitas = ${fmt(V)} ÷ ${pecah} = ${fmt(K)} liter`
+  const cara = (f: string[]) => f.includes('V') && f.includes('L') ? `kapasitas = ${fmt(V)} + ${fmt(L)} = ${fmt(K)} liter` : f.includes('V') ? `${fmt(V)} liter mengisi ${pecah} bagian drum, jadi kapasitas = ${fmt(V)} ÷ ${pecah} = ${fmt(K)} liter`
     : `bagian yang kosong ${m(`1 - \\frac{${a}}{${b}} = \\frac{${b - a}}{${b}}`)} sama dengan ${fmt(L)} liter, jadi kapasitas = ${fmt(K)} liter`;
   const c1 = tentu(fakta[j1]), c2 = tentu(fakta[j2]), gabung = [...fakta[j1], ...fakta[j2]], bersama = tentu(gabung);
   const ket = (i: number, j: J) => tentu(fakta[j]) ? `Pernyataan (${i}) memberi ${isi[j]}: ${cara(fakta[j])}; cukup` : `Pernyataan (${i}) hanya memberi ${isi[j]}, jadi kapasitas belum dapat dihitung; tidak cukup`;
-  return { konteks: 'Sebuah tangki air di atap rumah sedang terisi sebagian.', tanya: 'Berapa liter kapasitas tangki tersebut?',
+  return { konteks: 'Sebuah drum penampung air hujan di samping rumah sedang terisi sebagian.', tanya: 'Berapa liter kapasitas drum tersebut?',
     info: [teks[j1], teks[j2]], kunci: kategoriKD(c1, c2, bersama),
-    alasan: [ket(1, j1), ket(2, j2), ...(c1 || c2 ? [] : [bersama ? `Bersama-sama: ${cara(gabung)}; cukup` : `Bersama-sama pun kedua pernyataan hanya memberi bagian tangki yang terisi (${pecah} = ${(100 * a) / b}%) tanpa banyak air dalam liter, jadi kapasitas tetap tidak dapat ditentukan`])] };
+    alasan: [ket(1, j1), ket(2, j2), ...(c1 || c2 ? [] : [bersama ? `Bersama-sama: ${cara(gabung)}; cukup` : `Bersama-sama pun kedua pernyataan hanya memberi bagian drum yang terisi (${pecah} = ${(100 * a) / b}%) tanpa banyak air dalam liter, jadi kapasitas tetap tidak dapat ditentukan`])] };
 }
 /** Sudut segitiga: besar sudut C atau apakah segitiga siku-siku. */
 function kasusSudut(r: Rng): Kasus {
@@ -753,7 +753,7 @@ const PERIKSA_KD: Record<string, (q: string, i1: string, i2: string) => [boolean
     return [a % d === 0, b % d === 0, kpk(a, b) % d === 0];
   },
   diskon: (q, i1, i2) => {
-    const fakta = (x: string) => faktaTeks(x, [[/^Besar diskon|\d+%/, 'd'], [/membayar Rp/, 'B'], [/^Potongan|potongan Rp/, 'P'], [/^Harga sepatu sebelum diskon|^Harga awal sepatu/, 'H']]);
+    const fakta = (x: string) => faktaTeks(x, [[/^Besar diskon|\d+%/, 'd'], [/membayar Rp/, 'B'], [/^Potongan|potongan Rp/, 'P'], [/^Harga tas ransel sebelum diskon|^Harga awal tas ransel/, 'H']]);
     const dicari = /sebelum diskon\?/.test(q) ? 'H' : 'd';
     const tentu = (f: string[]) => f.includes(dicari) || new Set(f).size >= 2;
     return [tentu(fakta(i1)), tentu(fakta(i2)), tentu([...fakta(i1), ...fakta(i2)])];
@@ -839,15 +839,15 @@ const URUTAN = ['Pertama', 'Kedua', 'Ketiga', 'Keempat', 'Kelima', 'Keenam'];
 type CeritaPola = Kerangka & { naik?: boolean; /** batas atas semua suku dan jawaban agar besarannya masuk akal (mis. suhu air) */ maks?: number; soal: (deret: string, suku: number[], r: Rng) => Blok[]; data: string; tanya: string };
 const CERITA_POLA: CeritaPola[] = [
   { id: 'asli', data: 'Data pengamatan', tanya: 'nilai pengamatan berikutnya', soal: (d) => [p(`Seorang peneliti mencatat hasil pengamatan berkala yang membentuk pola tertentu, yaitu ${d}. Jika pola itu berlanjut, nilai pada pengamatan berikutnya adalah ....`)] },
-  { id: 'loker', naik: true, data: 'Nomor loker', tanya: 'nomor loker berikutnya', soal: (d) => [p(`Petugas perpustakaan menomori deretan loker penitipan tas dengan aturan tertentu. Nomor loker yang sudah terpasang, berurutan dari kiri, adalah ${d}. Jika aturan itu diteruskan, nomor loker berikutnya adalah ....`)] },
+  { id: 'loker', naik: true, data: 'Nomor kursi', tanya: 'nomor kursi berikutnya', soal: (d) => [p(`Pengelola sebuah gelanggang olahraga menomori deretan kursi tribun dengan aturan tertentu. Nomor kursi yang sudah terpasang, berurutan dari kiri, adalah ${d}. Jika aturan itu diteruskan, nomor kursi berikutnya adalah ....`)] },
   { id: 'titik', data: 'Barisan', tanya: 'bilangan yang melanjutkan barisan', soal: (d) => [p(`Bilangan yang tepat untuk melanjutkan barisan ${d}, … adalah ....`)] },
   { id: 'tabel-skor', data: 'Skor harian', tanya: 'skor pada hari berikutnya',
-    soal: (_, suku, r) => [p(`Sebuah aplikasi belajar memberi skor tantangan harian yang mengikuti aturan tetap. Skor ${r.pick(NAMA)} pada hari-hari awal tercatat dalam tabel berikut.`), { t: 'tabel', baris: [['Hari', ...URUTAN.slice(0, suku.length)], ['Skor', ...suku.map(String)]] }, p('Jika aturan itu berlanjut, skor pada hari berikutnya adalah ....')] },
+    soal: (_, suku, r) => [p(`Sebuah gim teka-teki di ponsel memberi skor tantangan harian yang mengikuti aturan tetap. Skor ${r.pick(NAMA)} pada hari-hari awal tercatat dalam tabel berikut.`), { t: 'tabel', baris: [['Hari', ...URUTAN.slice(0, suku.length)], ['Skor', ...suku.map(String)]] }, p('Jika aturan itu berlanjut, skor pada hari berikutnya adalah ....')] },
   { id: 'suhu', naik: true, maks: 100, data: 'Suhu air (°C)', tanya: 'suhu air pada menit berikutnya', soal: (d) => [p(`Dalam praktikum, seorang siswa memanaskan air es dan mencatat suhunya, dalam derajat Celsius, setiap menit. Catatan suhunya adalah ${d}. Jika kenaikan suhu mengikuti pola yang sama, suhu air pada menit berikutnya adalah ....`)] },
   { id: 'program', data: 'Bilangan yang tercetak', tanya: 'bilangan yang tercetak berikutnya', soal: (d) => [p(`Sebuah program komputer mencetak bilangan satu per satu menurut aturan yang tetap. Bilangan yang sudah tercetak adalah ${d}. Bilangan yang akan tercetak berikutnya adalah ....`)] },
   { id: 'kartu', data: 'Nomor kartu', tanya: 'nomor kartu di ujung kanan', soal: (d, _, r) => [p(`${r.pick(NAMA)} menjajarkan kartu-kartu bernomor dari kiri ke kanan dengan aturan tertentu: ${d}. Ia akan meletakkan satu kartu lagi di ujung kanan agar aturannya tetap terpenuhi. Nomor kartu tersebut adalah ....`)] },
   { id: 'tanaman', naik: true, maks: 120, data: 'Tinggi bibit (cm)', tanya: 'tinggi bibit pada pengukuran berikutnya', soal: (d, _, r) => [p(`${r.pick(NAMA)} mengukur tinggi bibit cabai di kebunnya, dalam sentimeter, setiap tiga hari sekali. Hasil pengukurannya berturut-turut adalah ${d}. Jika pertumbuhannya mengikuti pola yang sama, tinggi bibit pada pengukuran berikutnya adalah ....`)] },
-  { id: 'pengunjung', maks: 500, data: 'Banyak pengunjung', tanya: 'banyak pengunjung pada hari berikutnya', soal: (d) => [p(`Pengelola sebuah museum kecil mencatat banyak pengunjung setiap hari selama pameran berlangsung. Catatan pada hari-hari pertama adalah ${d}, dan ternyata catatan itu membentuk pola. Jika pola itu berlanjut, banyak pengunjung pada hari berikutnya adalah ....`)] },
+  { id: 'pengunjung', maks: 500, data: 'Banyak pengunjung', tanya: 'banyak pengunjung pada hari berikutnya', soal: (d) => [p(`Panitia sebuah pameran batu akik mencatat banyak pengunjung setiap hari selama pameran berlangsung. Catatan pada hari-hari pertama adalah ${d}, dan ternyata catatan itu membentuk pola. Jika pola itu berlanjut, banyak pengunjung pada hari berikutnya adalah ....`)] },
   { id: 'kemasan', data: 'Kode kemasan', tanya: 'kode kotak berikutnya', soal: (d) => [p(`Mesin di sebuah pabrik makanan ringan mencetak kode angka pada setiap kotak kemasan mengikuti aturan tertentu. Kode pada kotak-kotak yang sudah lewat adalah ${d}. Kode pada kotak berikutnya adalah ....`)] },
   { id: 'sensor', data: 'Bacaan sensor', tanya: 'bacaan sensor berikutnya', soal: (d) => [p(`Sebuah sensor di rumah kaca mengirim bacaan ke komputer secara berkala, dan bacaan itu ternyata mengikuti pola tertentu: ${d}. Jika pola tersebut tidak berubah, bacaan sensor berikutnya adalah ....`)] },
   { id: 'pengikut', naik: true, data: 'Banyak pengikut', tanya: 'banyak pengikut pada akhir pekan berikutnya', soal: (d, _, r) => [p(`Banyak pengikut akun kerajinan milik ${r.pick(NAMA)} dicatat setiap akhir pekan dan bertambah mengikuti pola tertentu, yaitu ${d}. Jika pola itu berlanjut, banyak pengikut pada akhir pekan berikutnya adalah ....`)] },

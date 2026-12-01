@@ -1,4 +1,4 @@
-# Laporan QC M0–M5 · diperbarui 16 November 2026
+# Laporan QC M0–M5 · diperbarui 1 Desember 2026
 
 | Tahap | Isi | QC | Hasil |
 |---|---|---|---|
@@ -599,6 +599,199 @@ Ini peringatan, bukan galat. Susunan bacaan tetap, jadi tidak selalu bisa dituka
 - `verify:rumus` 100.153 cek.
 
 **Pemakaian token.** Sekitar 1,2 juta token subagen: 4 penulis LBI 0,85 juta, dan penjawab buta 0,23 juta.
+
+## Konteks stimulus PU tidak berulang antar-paket · 30 November 2026
+
+QC tim akademik: soal modus tollens di paket 1 nomor 14 dan soal argumen berantai di paket 2 nomor 15 sama-sama dibuka dengan pengelola desa wisata. Babnya berbeda dan secara teknis aman, tetapi tim ingin stimulus PU berbeda di setiap paket agar tidak dilaporkan peserta sebagai soal berulang.
+
+**Penyebab.** Aturan skenario cerita (sekali per batch) hanya membandingkan cerita di dalam kelompok famili logika. Pelaku atau tempat yang sama juga dipakai sumber lain:
+- kerangka famili hitungan, misalnya grafik "pengelola sebuah desa wisata" dan cerita logika "pengelola desa wisata";
+- soal AI, misalnya dua soal budi daya rumput laut;
+- famili hitungan lain, misalnya bank sampah di kerangka grafik dan diagram lingkaran.
+
+Pada rakitan lama, 10 TO memuat rata-rata 65 pengulangan konteks PU, dan seluruh batch 84 (5 seed).
+
+**Perbaikan.**
+- **Kunci konteks stimulus** (`lib/variasi/konteks.ts`). Ada 66 pelaku atau tempat, dikenali dari dua kalimat pertama soal PU: desa wisata, kelompok tani, bank sampah, rumah sakit, tim arkeologi, dan seterusnya. Daftarnya hanya memuat konteks yang dipakai dua sumber atau lebih. Tema yang sama dengan pelaku berbeda, seperti tradisi tolong-menolong di dua kampung, tidak dihitung sama.
+- **Perakit menghindari konteks yang sudah dipakai**, lintas sumber dan bab, seperti kerangka cerita (`kunciLunak`). Bobot pengulangan: skenario logika wajib unik, kerangka cerita 3, konteks 1. Kerangka yang sama berarti cerita nyaris identik, jadi lebih dihindari daripada konteks yang sama.
+- **Perbaikan sesudah penempatan** (`perbaikiKonteks`), dengan TO lebih dulu. Soal TO yang konteksnya dipakai TO lain diganti dengan urutan berikut:
+  1. calon bebas yang bersih;
+  2. rantai dua langkah;
+  3. calon yang hanya bentrok dengan latsol;
+  4. tukar dengan soal latsol sejenis.
+
+  Setelah itu, latsol dibersihkan dengan cara yang sama. Bentuk soal dan jumlah HOTS tiap TO tidak berubah.
+- **Audit dan mode `--lanjut`.** Audit memberi peringatan untuk konteks yang masih terulang. Mode `--lanjut` menghindari konteks batch lama.
+
+**Hasil (5 seed).**
+- Pengulangan konteks PU antar-TO turun dari 65 menjadi rata-rata 22 per batch, dan di seluruh batch dari 84 menjadi sekitar 45.
+- Kerangka cerita yang terulang tetap 1–3.
+- Tidak ada galat atau nomor kosong, dan standar PU tetap 10/10.
+
+**Yang tersisa.** Sisa pengulangan terutama karena stok. Sebanyak 64 kerangka famili hitungan berlatar sama dengan sumber lain, misalnya:
+- kerangka pu-bahasa, pu-pq, dan pu-kerja-bersama sama-sama memakai binatu, percetakan, dan kolam renang;
+- kerangka grafik dan diagram lingkaran memakai kelompok tani dan bank sampah.
+
+Subbab yang paling sering terulang adalah PU-019, PU-021, PU-009, PU-013, dan PU-017. Mengganti latar kerangka itu dengan pelaku atau tempat unik (perhitungannya tetap) akan menutup sebagian besar sisanya. Batch v4 yang sudah dikirim tidak berubah.
+
+**Pemeriksaan.** `tsc` lulus, dan seluruh `verify` lulus:
+- `verify:mapping` 991 cek;
+- `verify:impor` 8.424 cek;
+- `verify:rakit` 139 cek, termasuk konteks desa wisata lintas sumber, peringatan audit, batas pengulangan antar-TO, dan konteks batch lama di mode `--lanjut`;
+- `verify:famili` 48.779 cek;
+- `verify:ai` 505 cek;
+- `verify:baca` 17 cek;
+- `verify:rumus` 100.153 cek.
+
+**Pemakaian token.** Tidak ada subagen; semua dikerjakan di sesi utama.
+
+## QC tim akademik · 1 Desember 2026 (latsol per kelompok, standar latsol, panjang kunci, latar PU)
+
+Masukan tim, dengan acuan Panduan Produksi Soal Guru Freelance (bagian C–H):
+1. Stimulus PU sebaiknya berbeda antarpaket, terutama di antara 10 TO.
+2. Latsol PU tidak sesuai mapping: kesesuaian pernyataan tidak muncul, analitik muncul dua kali, dan evaluasi argumen serta menyangkal anteseden muncul bersamaan, padahal keduanya cukup salah satu. Seharusnya setiap latsol PU berisi 10 soal, satu per kelompok: generalisasi atau analogi; hubungan kausalitas; kesesuaian pernyataan; analitik (bahasa buatan atau urutan dan posisi); silogisme, modus ponens, atau modus tollens; argumen berantai; evaluasi argumen, menyangkal anteseden, atau mengafirmasi konsekuensi; operasi bilangan, perbandingan kuantitatif, atau persentase dan proporsi; soal cerita, statistika sederhana, tabel/grafik/diagram, atau kecukupan data; pola barisan.
+3. Distribusi latsol per paket mengikuti mapping untuk semua subtes, bukan hanya PK.
+4. Proporsi HOTS 40% per subtes TO; latsol 4 HOTS, minimal 1 Table dan 1 Short Answer.
+5. Jawaban benar tidak boleh menonjol, yaitu paling panjang sendiri atau paling pendek sendiri.
+
+**Penyebab latsol tidak sesuai.** Kolom Distribusi Latsol (kolom M) di mapping memakai sel gabungan. Sel itu mengelompokkan subbab yang boleh dipilih salah satu, misalnya M9:M11 untuk Silogisme, Modus Ponens, dan Modus Tollens dengan isi 1. Generator membacanya per bab (Penalaran Induktif 4, Deduktif 3, Kuantitatif 3), jadi di dalam bab subbab dipilih bebas. Akibatnya muncul analitik 2 atau evaluasi argumen dan menyangkal anteseden sekaligus. PPU dan PBM bahkan tidak memakai jatah mapping karena angka per babnya tidak konsisten.
+
+**Perbaikan.**
+- **Latsol per kelompok mapping** (`kelompokLatsol`, `sebaranLatsol(…, kelompok)`, `latsolKelompok` di pengaturan baru). Kelompok sama persis dengan sel gabungan kolom M, dan setiap latsol memuat tepat jatah tiap kelompok untuk ketujuh subtes.
+  - PU kini persis 10 kelompok daftar tim.
+  - Sebaran PPU kini konsisten: Ide Pokok sampai Hubungan Antarkalimat berbagi satu sel berjatah 2.
+  - PBM tidak konsisten di mapping. Penataan Gagasan berjatah 3 × 5 = 15, tetapi kolom S-nya berjumlah 16; Perbaikan Gagasan berjatah 5 × 5 = 25, tetapi kolom S-nya 24. Jatah per paket didahulukan, sehingga Kohesi dan Koherensi menjadi 3 → 2 dan Penentuan Cara Memperbaiki Kalimat 1 → 2.
+  - Soal kelompok dibagikan bergiliran, sehingga subbab yang sama tidak terulang di satu latsol, kecuali yang totalnya lebih dari 5 (PBM Kata Mubazir 8, PM Pengukuran 6).
+- **Standar latsol** (`STANDAR_LATSOL`, `simpangLatsol` di `lib/standar.ts`): 4 HOTS, minimal 1 Table dan 1 Short Answer per subtes.
+  - Penempatan latsol mengutamakan susunan yang paling dekat dengan standar (`banding`).
+  - `rapikanLatsol` lalu menukar soal tunggal dengan calon sesubbab atau dengan soal latsol lain.
+  - Audit memberi peringatan untuk latsol yang belum sesuai.
+  - HOTS TO sudah 40% sejak QC 5 November (PU dan LBI 12, subtes lain 8), dan tetap diaudit.
+- **Kunci tidak menonjol** (`kunciMenonjol` di `lib/variasi/famili.ts`). Kunci dianggap menonjol bila menjadi satu-satunya opsi terpanjang atau terpendek dengan selisih minimal 8 huruf dan 12% dari opsi terdekat. Opsi yang semuanya di bawah 20 huruf (angka, kata) dan pilihan baku (kecukupan data, kuantitas P dan Q, pola pernyataan) tidak dinilai.
+  - Ambang ini sengaja tidak melarang kunci menjadi opsi terpanjang atau terpendek sama sekali. Aturan lama "kunci tidak boleh terpanjang" membuat kunci soal AI hanya 1–2% menjadi opsi terpanjang, sehingga peserta justru bisa membuang opsi terpanjang.
+  - Famili variasi menolak soal yang kuncinya menonjol, audit dan `cek-sesi` menandainya, dan prompt penulis diperbarui.
+  - 41 soal AI di stok kuncinya menonjol (PBM 15, PPU 8, PU 8, LBI 9, LBE 1), 19 di antaranya ada di batch v4. Opsinya ditulis ulang tanpa mengubah kunci: kunci dirumuskan sedikit lebih panjang atau lebih pendek dengan makna sama, atau satu pengecoh dipendekkan dengan jenis kesalahan yang sama. Contoh pada soal kalimat inti: pengecoh "Seseorang menolong orang lain." menjadi "Seseorang menolong."
+  - `asal.disunting` diisi, dan sisa kunci menonjol di stok kini 0.
+- **Latar 63 kerangka PU diganti**, dengan id dan perhitungan tetap. Contohnya: desa wisata menjadi kebun stroberi petik sendiri, bank sampah menjadi pengepul minyak jelantah, kolam renang menjadi arena seluncur es, dan binatu menjadi kios servis elektronik.
+  - Setiap latar baru dicek terhadap pembuka semua soal AI PU dan kerangka lain. Delapan latar yang ternyata mirip soal AI (sambal, rotan, dermaga, swalayan, penginapan, rumah produksi, katering, martabak) diganti lagi.
+  - Konteks PU yang dipakai lebih dari satu sumber turun dari 49 menjadi 41. Sisanya hanya antara soal AI dan skenario logika atau sesama skenario. Array skenario tidak boleh diubah (indeksnya menjadi kunci batch lama), jadi pasangan itu dijaga oleh perakit.
+
+**Hasil (seed UTBK-2027 dan PILOT-7).**
+- Konteks PU terulang antar-TO: **0–2** (30 November: 19–25; rakitan lama: ±65). Di seluruh batch: 8–9 (sebelumnya ±45).
+- Kunci menonjol di batch: 0.
+- Skenario logika tidak terulang, TO tetap penuh, dan standar TO tidak berubah. Pada seed baru, LBI HOTS 6–8/10 dan LBE 9/10 TO; ini sudah terjadi sebelum perubahan ini.
+- Latsol PU kini satu soal per kelompok di kelima latsol.
+
+**Yang belum terpenuhi: stok latsol.** Stok sisa sesudah 10 TO tidak memiliki soal yang dibutuhkan latsol baru (seed UTBK-2027 dan COBA-1):
+
+| Subtes | Kekurangan subbab | Kurang HOTS | Latsol tanpa Table | Latsol tanpa Short Answer |
+|---|---|---|---|---|
+| PU | 0 | 14–15 | 0–2 | 0–1 |
+| PPU | 9 | 1 | 5 | 5 |
+| PBM | 17 | 3–4 | 5 | 5 |
+| PK | 0 | 1 | 0 | 0 |
+| LBI | 0 | 3 | 1–2 | 0 |
+| LBE | 0 | 4 | 0–1 | 0–1 |
+| PM | 0 | 20 | 4 | 0 |
+
+Rincian penyebabnya:
+- **PPU dan PBM.** 93 soal latsol (23 November) ditulis untuk sebaran per blok. Sisa stoknya tepat 50 soal dan tidak ada yang Table atau Short Answer. Dengan sebaran per kelompok, bacaan terpakai sebagian, sehingga sebagian nomor kosong.
+- **PM.** Famili variasi PM tidak punya HOTS, dan semua bacaan PM ber-HOTS terpakai di TO.
+- **PU.** HOTS variasi hanya ada di argumen berantai, persentase, soal cerita, dan grafik; HOTS AI habis untuk 12 HOTS per TO.
+- **Bentuk bacaan latsol.** Panduan bagian D juga meminta latsol PPU, PBM, LBI, LBE, dan PM berisi 2 bacaan × 4 soal ditambah 2 soal mandiri. Latsol saat ini memakai bacaan sebagian.
+
+Menutupnya berarti menulis soal latsol baru (±165 soal):
+- 50 PPU dan 50 PBM: 2 bacaan × 4 + 2 mandiri per latsol, sesuai kelompok dan standar;
+- 40 PM ber-HOTS;
+- ±15 HOTS PU;
+- ±10 LBI/LBE.
+
+Pengguna menyetujui penulisannya, lalu meminta LBI, LBE, dan PK ikut ditulis. Hasilnya ada di subbagian "Penulisan soal latsol" di bawah: 247 soal, dan kelima latsol batch v5 memenuhi standar di ketujuh subtes. Batch v4 yang sudah dikirim tidak berubah.
+
+**Pemeriksaan.** `tsc` lulus, dan seluruh `verify` lulus:
+- `verify:mapping` 1.559 cek, termasuk jatah setiap kelompok di setiap latsol, kelompok PU sesuai daftar tim, dan penyesuaian total PBM;
+- `verify:impor` 8.424 cek;
+- `verify:rakit` 154 cek, termasuk TO penuh, latsol mengikuti jatah kelompok, latsol PU satu soal per kelompok, tidak ada kunci menonjol, standar latsol PK, peringatan audit standar latsol, dan konteks PU antar-TO paling banyak 5;
+- `verify:famili` 48.774 cek, dengan latar baru dan aturan kunci menonjol;
+- `verify:ai` 505 cek;
+- `verify:baca` 17 cek;
+- `verify:rumus` 100.153 cek.
+
+**Pemakaian token** (aturan generator dan perbaikan stok). Tidak ada subagen; semua dikerjakan di sesi utama.
+
+### Penulisan soal latsol · 1 Desember 2026 (disetujui pengguna)
+
+Ditulis **247 soal latsol baru** lewat subagen di sesi, tanpa API, dalam dua tahap, ditambah 9 soal stok umum (lihat "Generate baru dari nol"). Rancangannya per latsol, mengikuti kelompok mapping dan standar latsol (`scratchpad kelompok.ts`, `kelompok2.ts`; `npm run ai -- sesi --kelompok`).
+
+| Subtes | Soal | Rancangan per latsol |
+|---|---|---|
+| PPU | 40 | 2 bacaan × 4 soal. Dua soal mandiri diambil dari stok: PPU-046 (5 soal tunggal) dan PPU-047 (variasi bahasa buatan) |
+| PBM | 50 | 2 bacaan × 4 soal + 2 soal tunggal dari Perbaikan Gagasan |
+| PM | 40 | 2 stimulus × 4 soal dengan 4 HOTS. Dua soal mandiri dari variasi |
+| LBI | 50 | 2 bacaan × 4 soal + 2 soal mandiri berteks pendek (±80–160 kata di stem) |
+| LBE | 50 | Sama dengan LBI, berbahasa Inggris |
+| PU | 15 | 3 soal HOTS tunggal per latsol, pada kelompok yang tidak punya HOTS variasi |
+| PK | 2 | HOTS PK-077 dan PK-081 untuk latsol 4. Subbab lain latsol 4 tidak punya soal HOTS di stok |
+
+HOTS, Table, dan Short Answer ditetapkan per soal, dan huruf kunci dibagi rata.
+
+**Penulisan dan QC.**
+- **Penulis.** 22 subagen penulis (68 tugas) memeriksa sendiri hasilnya dengan `cek-sesi`, termasuk aturan kunci tidak menonjol. Satu soal analogi PU yang memakai kata berpotensi menyinggung diganti topiknya sebelum ditempel. Di tahap 2, batas pemakaian 5 jam sempat menghentikan lima subagen; tugasnya dilanjutkan sesudah batas pulih.
+- **Penjawab buta.** 8 subagen menjawab 97 kelompok soal tanpa kunci. QC sesi meloloskan semuanya (145 + 102), tidak ada yang ditolak: jawaban buta cocok dengan semua kunci, dan tidak ada soal yang ditandai ragu.
+- **Persetujuan.** `setujui-otomatis` menyetujui 247 soal; stok AI kini 2.934.
+- **Latar PU.** Latar soal PU baru dicek terhadap konteks lain. Katering dan swalayan ternyata dipakai sumber lain, jadi ditambahkan ke daftar konteks (kini 68). Kerangka bahasa buatan "kedai bakso" diganti "warung sate" karena mirip soal baru tentang bakso rumahan.
+
+**Perbaikan perakit yang ditemukan saat merakit.**
+- **ID soal AI bentrok.** ID dan sidik soal AI dihitung dari stem, opsi, dan kunci, jadi soal bacaan berstem generik di dua bacaan berbeda mendapat ID sama. Contohnya isian "Penulisan gabungan kata yang tidak tepat terdapat pada kalimat nomor ....", jawaban 10. Kini ID soal bacaan ikut memuat ID bacaannya (`lib/ai/skema.ts`). Satu soal baru yang bentrok diberi ID baru (`AI-PBM-2c7096221aac`).
+- **Pemeriksaan kembar isi.** Pemeriksaan ini di audit dan `verify-rakit` kini membandingkan soal bacaan bersama bacaannya. Dua soal pengurutan kalimat di bacaan berbeda bisa ber-stem dan beropsi sama persis.
+- **Tambahan variasi HOTS, Table, dan Short Answer.** Sebelumnya tambahan ini dihitung dari kuota TO × banyak TO, sehingga mode tambah latsol (`--to 0`) tidak mendapat tambahan sama sekali. Kini dihitung dari kebutuhan TO dan latsol (`lib/pool.ts`).
+- **Perbaikan konteks PU di latsol.** `perbaikiKonteks` kini hanya menukar soal latsol dengan soal sejenis (bentuk dan HOTS sama), seperti di TO. Sebelumnya penukaran itu membatalkan standar latsol yang sudah dicapai.
+- **`rapikanLatsol` diperluas dengan dua langkah:**
+  - menukar soal dengan soal sesubbab dari bacaan yang sudah ada di latsol itu, sehingga bacaan rancangan 2 × 4 tetap utuh;
+  - rantai: menukar soal tunggal dengan latsol lain, lalu memperbaiki latsol lain itu dengan calon bebas. Contohnya dua soal HOTS PK baru yang sama-sama masuk latsol 3, padahal latsol 3 bisa memakai HOTS variasi.
+
+**Batch v5: `output/batch-20261201083843-PILOT-7`.** Isinya 10 TO v4 ditambah 5 latsol baru (`generate --lanjut` dari v4 tanpa latsol lama).
+- **TO.** Paket dan soal TO v4 tetap. Hanya 14 soal TO yang opsinya diseimbangkan di stok memakai versi stok, sehingga kunci menonjol 0.
+- **Hasil rakit.** 1.950/1.950 soal, audit lulus (0 galat), semua standar TO 10/10, dan peringatan standar latsol 0.
+
+| Subtes | Latsol sesuai standar | Jatah kelompok | 2 bacaan × 4 + 2 mandiri |
+|---|---|---|---|
+| PU | 5/5 | 5/5 | (soal tunggal) |
+| PPU | 5/5 | 5/5 | 5/5 |
+| PBM | 5/5 | 5/5 | 5/5 |
+| PK | 5/5 | 5/5 | (soal tunggal) |
+| LBI | 5/5 | 5/5 | 5/5 |
+| LBE | 5/5 | 5/5 | 5/5 |
+| PM | 5/5 | 5/5 | 5/5 |
+
+**Generate baru dari nol.** Awalnya 3–4/35 latsol masih kurang HOTS PU atau PK, karena TO dirakit lebih dulu dan ikut memakai soal HOTS PU dan PK yang ditulis untuk latsol. Perbaikannya (disetujui pengguna):
+- **Soal khusus latsol ditandai.** Ke-247 soal latsol diberi tanda `asal.untuk = 'latsol'`. Pada PU dan PK, yang sudah memenuhi standar TO tanpa soal itu, TO tidak memakainya sama sekali, termasuk lewat penukaran konteks. Pada subtes berbacaan, TO memakainya paling akhir, karena bacaan latsol ikut menutup HOTS TO LBI.
+- **9 soal stok umum tanpa tanda latsol**, untuk TO maupun latsol: HOTS PU-003/005/013/014/015, HOTS PK-076/079, dan Table PK-073/081. Ditulis 2 subagen, lolos penjawab buta 9/9; stok AI kini 2.943.
+- **Cadangan benturan skenario di TO.** Bila skenario logika di TO berbenturan dan tidak ada pengganti sejenis, `tukarBerulang` kini mengambil calon berbentuk sama, lalu sama-sama HOTS/nonHOTS, lalu calon apa pun. Sebelumnya nomor itu dibiarkan kosong (seed SNBT-27 TO 10 sempat kurang 1 PU).
+
+Hasil pada 6 seed (UTBK-2027, PILOT-7, COBA-1, SNBT-27, UJI-A, UJI-B):
+- Tidak ada nomor kosong, tidak ada galat, dan kunci menonjol 0.
+- Konteks PU antar-TO 1–2 per batch, turun dari 0–3 karena TO punya soal PU baru.
+- Standar PU TO tetap 10/10.
+- Latsol 35/35 di 5 seed. Di SNBT-27, latsol 4 dan 5 PK tidak punya Table, karena soal Table PK seed itu habis dipakai TO; TO PK-nya pun hanya 7/10, keterbatasan stok Table PK yang sudah ada sebelumnya.
+
+Batch v5 dirakit sebelum aturan ini, tetapi latsolnya sudah 35/35 karena TO-nya tidak dirakit ulang.
+
+**Yang tersisa.** Ada 54 pengulangan konteks PU di TO 6–10 v4. TO tidak dirakit ulang sesuai keputusan sebelumnya; generator baru tidak lagi membuat pengulangan ini.
+
+**Pemeriksaan.** `tsc` lulus, dan seluruh `verify` lulus:
+- `verify:mapping` 1.559 cek;
+- `verify:impor` 8.424 cek;
+- `verify:rakit` 156 cek, termasuk soal khusus latsol tidak dipakai TO PU/PK dan latsol seed bawaan 35/35;
+- `verify:famili` 48.774 cek;
+- `verify:ai` 505 cek;
+- `verify:baca` 17 cek;
+- `verify:rumus` 112.035 cek, termasuk rumus soal baru.
+
+**Pemakaian token.** ±7,2 juta token subagen:
+- tahap 1, 13 penulis dan 5 penjawab buta: ±3,9 juta;
+- tahap 2, 9 penulis dan 3 penjawab buta: ±2,8 juta;
+- 9 soal stok umum, 2 penulis dan 1 penjawab buta: ±0,5 juta.
 
 ## Stok AI dan paket akhir · 4 November 2026 (sebelum standar)
 

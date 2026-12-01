@@ -1,4 +1,4 @@
-import { MAPPING, SUBTES_BACAAN, SUBTES_INFO, barisSubtes, jatahBabKonsisten, kebutuhan, sebaranLatsol } from '@/lib/mapping';
+import { MAPPING, SUBTES_BACAAN, SUBTES_INFO, barisSubtes, jatahBabKonsisten, kebutuhan, kelompokLatsol, sebaranLatsol, totalLatsolKelompok } from '@/lib/mapping';
 import { SUBTES } from '@/lib/types';
 import { cek, selesai } from './cek';
 
@@ -31,6 +31,24 @@ for (const s of SUBTES) {
       for (const [bab, n] of Object.entries(jatah)) cek((isi[bab] ?? 0) === n, `${s} Latsol ${k + 1} ${bab}: ${isi[bab] ?? 0} soal, jatah mapping ${n}`);
     });
   }
+  // Jatah per kelompok (sel gabungan kolom Distribusi Latsol, QC 1 Desember 2026): setiap latsol memuat tepat jatah tiap
+  // kelompok; total per subbab sama dengan kolom S, kecuali penyesuaian PBM (Penataan 16 → 15, Perbaikan 24 → 25).
+  const perKelompok = sebaranLatsol(s, 5, true, true, true);
+  const total = totalLatsolKelompok(s, 5);
+  perKelompok.forEach((paket, k) => {
+    cek(Object.values(paket).reduce((a, b) => a + b, 0) === 10, `${s} Latsol ${k + 1} per kelompok 10 soal`);
+    for (const g of kelompokLatsol(s)) {
+      const n = g.ids.reduce((a, id) => a + (paket[id] ?? 0), 0);
+      cek(n === g.jatah, `${s} Latsol ${k + 1} kelompok ${g.kepala}: ${n} soal, jatah mapping ${g.jatah}`);
+    }
+  });
+  for (const b of barisSubtes(s)) {
+    const n = perKelompok.reduce((a, paket) => a + (paket[b.id] ?? 0), 0);
+    const geser = ({ 'PBM-058': -1, 'PBM-065': 1 } as Record<string, number>)[b.id] ?? 0;
+    cek(n === total.get(b.id) && n === b.latsolTotal + geser, `${b.id} total latsol per kelompok = ${b.latsolTotal + geser} (${n})`);
+    if (b.latsolTotal + geser <= 5) cek(perKelompok.every((paket) => (paket[b.id] ?? 0) <= 1), `${b.id} tidak terulang di satu latsol`);
+  }
+  cek(sebaranLatsol(s, 3, true, true, true).every((paket) => Object.values(paket).reduce((a, b) => a + b, 0) === 10), `${s} per kelompok untuk 3 latsol`);
   for (const b of barisSubtes(s)) {
     cek(b.bab && b.subbab, `${b.id} punya bab dan subbab`);
     cek(b.kuotaTO >= 0 && b.latsolTotal >= 0, `${b.id} kuota tidak negatif`);
@@ -39,6 +57,10 @@ for (const s of SUBTES) {
     if (SUBTES_BACAAN.includes(s)) cek(Math.max(...per) <= Math.ceil(b.latsolTotal / 5) + 1, `${b.id} tidak menumpuk di satu latsol (${per.join('/')})`);
   }
 }
+// Daftar latsol PU dari tim akademik (1 Desember 2026): 10 kelompok, masing-masing satu soal.
+const KELOMPOK_PU = [['PU-003', 'PU-004'], ['PU-005'], ['PU-006'], ['PU-007', 'PU-008'], ['PU-009', 'PU-010', 'PU-011'], ['PU-012'], ['PU-013', 'PU-014', 'PU-015'], ['PU-016', 'PU-017', 'PU-018'], ['PU-019', 'PU-020', 'PU-021', 'PU-022'], ['PU-023']];
+cek(JSON.stringify(kelompokLatsol('PU').map((g) => g.ids)) === JSON.stringify(KELOMPOK_PU) && kelompokLatsol('PU').every((g) => g.jatah === 1), 'kelompok latsol PU sesuai daftar tim');
+cek(JSON.stringify(kelompokLatsol('PPU').find((g) => g.kepala === 'PPU-037')) === JSON.stringify({ kepala: 'PPU-037', ids: ['PPU-037', 'PPU-038', 'PPU-039', 'PPU-040'], jatah: 2 }), 'kelompok PPU Ide Pokok sampai Antarkalimat, jatah 2');
 cek(SUBTES.reduce((a, s) => a + SUBTES_INFO[s].soalTO, 0) === 160, 'satu TO = 160 soal');
 cek(SUBTES.reduce((a, s) => a + SUBTES_INFO[s].durasiTO, 0) === 195, 'satu TO = 195 menit');
 const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);

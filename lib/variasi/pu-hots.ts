@@ -27,8 +27,8 @@ const CERITA_GRAFIK: CeritaGrafik[] = [
     tanya: 'Target 2026 yang disusun manajer adalah ....',
   },
   {
-    id: 'pengguna', label: TAHUN, depan: '2026', satuan: 'ribu orang', judul: 'Pengguna Aktif Aplikasi', istilah: 'kenaikan organik', lolos: 'tergolong kenaikan organik', hasil: 'perkiraan pengguna',
-    soal: (T, N) => `Tim pengembang aplikasi perpustakaan digital mencatat jumlah pengguna aktif setiap tahun seperti pada diagram berikut. Kenaikan dari satu tahun ke tahun berikutnya disebut "kenaikan organik" jika persentasenya melebihi ${T}%, tetapi tambahan penggunanya di bawah ${N} ribu orang. Tim memperkirakan jumlah pengguna 2026 dengan menerapkan persentase kenaikan organik itu pada jumlah pengguna 2025.`,
+    id: 'pengguna', label: TAHUN, depan: '2026', satuan: 'ribu orang', judul: 'Pengguna Aktif Kamus Daerah', istilah: 'kenaikan organik', lolos: 'tergolong kenaikan organik', hasil: 'perkiraan pengguna',
+    soal: (T, N) => `Tim pengembang aplikasi kamus bahasa daerah mencatat jumlah pengguna aktif setiap tahun seperti pada diagram berikut. Kenaikan dari satu tahun ke tahun berikutnya disebut "kenaikan organik" jika persentasenya melebihi ${T}%, tetapi tambahan penggunanya di bawah ${N} ribu orang. Tim memperkirakan jumlah pengguna 2026 dengan menerapkan persentase kenaikan organik itu pada jumlah pengguna 2025.`,
     tanya: 'Perkiraan jumlah pengguna aktif pada 2026 adalah ....',
   },
   {
@@ -42,49 +42,49 @@ const CERITA_GRAFIK: CeritaGrafik[] = [
     tanya: 'Perkiraan hasil madu pada Juni adalah ....',
   },
   {
-    id: 'wisata', label: TAHUN, depan: '2026', satuan: 'ribu kunjungan', judul: 'Kunjungan Desa Wisata', istilah: 'zona hijau', lolos: 'masuk zona hijau', hasil: 'target kunjungan',
-    soal: (T, N) => `Pengelola sebuah desa wisata memberi label "zona hijau" pada periode tahunan yang jumlah kunjungannya naik lebih dari ${T}%, sementara tambahannya kurang dari ${N} ribu kunjungan. Data kunjungan lima tahun terakhir disajikan pada diagram berikut. Target kunjungan 2026 ditetapkan dengan menerapkan persentase kenaikan periode zona hijau pada kunjungan 2025.`,
+    id: 'wisata', label: TAHUN, depan: '2026', satuan: 'ribu kunjungan', judul: 'Kunjungan Kebun Stroberi', istilah: 'zona hijau', lolos: 'masuk zona hijau', hasil: 'target kunjungan',
+    soal: (T, N) => `Pengelola sebuah kebun stroberi petik sendiri memberi label "zona hijau" pada periode tahunan yang jumlah kunjungannya naik lebih dari ${T}%, sementara tambahannya kurang dari ${N} ribu kunjungan. Data kunjungan lima tahun terakhir disajikan pada diagram berikut. Target kunjungan 2026 ditetapkan dengan menerapkan persentase kenaikan periode zona hijau pada kunjungan 2025.`,
     tanya: 'Target kunjungan 2026 yang ditetapkan pengelola adalah ....',
   },
   {
-    id: 'roti', label: ['Minggu I', 'Minggu II', 'Minggu III', 'Minggu IV', 'Minggu V'], depan: 'minggu keenam', satuan: 'bungkus', judul: 'Penjualan Roti Mingguan', istilah: 'kenaikan stabil', lolos: 'tergolong kenaikan stabil', hasil: 'perkiraan penjualan',
-    soal: (T, N) => `Sebuah usaha roti rumahan mencatat penjualannya selama lima minggu sejak mulai buka. Pemiliknya menganggap kenaikan antarminggu "stabil" bila penjualan naik lebih dari ${T}% dengan tambahan kurang dari ${N} bungkus. Penjualan minggu keenam ia perkirakan dengan menaikkan penjualan Minggu V sebesar persentase kenaikan stabil tersebut.`,
-    tanya: 'Perkiraan penjualan roti pada minggu keenam adalah ....',
+    id: 'roti', label: ['Minggu I', 'Minggu II', 'Minggu III', 'Minggu IV', 'Minggu V'], depan: 'minggu keenam', satuan: 'bungkus', judul: 'Penjualan Keripik Mingguan', istilah: 'kenaikan stabil', lolos: 'tergolong kenaikan stabil', hasil: 'perkiraan penjualan',
+    soal: (T, N) => `Sebuah usaha keripik singkong rumahan mencatat penjualannya selama lima minggu sejak mulai buka. Pemiliknya menganggap kenaikan antarminggu "stabil" bila penjualan naik lebih dari ${T}% dengan tambahan kurang dari ${N} bungkus. Penjualan minggu keenam ia perkirakan dengan menaikkan penjualan Minggu V sebesar persentase kenaikan stabil tersebut.`,
+    tanya: 'Perkiraan penjualan keripik pada minggu keenam adalah ....',
   },
   {
-    id: 'sampah', label: ['Juli', 'Agustus', 'September', 'Oktober', 'November'], depan: 'Desember', satuan: 'kg', judul: 'Setoran Plastik Bulanan', istilah: 'kenaikan efisien', lolos: 'tergolong efisien', hasil: 'perkiraan setoran',
-    soal: (T, N) => `Sebuah bank sampah mencatat berat plastik yang disetor nasabahnya setiap bulan. Pengurus menyebut kenaikan bulanan "efisien" apabila berat setoran bertambah lebih dari ${T}% tetapi tambahannya kurang dari ${N} kg. Setoran Desember diperkirakan dari setoran November dengan persentase kenaikan efisien tersebut.`,
-    tanya: 'Perkiraan setoran plastik pada Desember adalah ....',
+    id: 'sampah', label: ['Juli', 'Agustus', 'September', 'Oktober', 'November'], depan: 'Desember', satuan: 'liter', judul: 'Setoran Minyak Jelantah Bulanan', istilah: 'kenaikan efisien', lolos: 'tergolong efisien', hasil: 'perkiraan setoran',
+    soal: (T, N) => `Sebuah pengepul minyak jelantah mencatat volume minyak bekas yang disetor warga setiap bulan. Pengepul menyebut kenaikan bulanan "efisien" apabila volume setoran bertambah lebih dari ${T}% tetapi tambahannya kurang dari ${N} liter. Setoran Desember diperkirakan dari setoran November dengan persentase kenaikan efisien tersebut.`,
+    tanya: 'Perkiraan setoran minyak jelantah pada Desember adalah ....',
   },
   {
-    id: 'anggota', label: TAHUN, depan: '2026', satuan: 'orang', judul: 'Jumlah Anggota Koperasi', istilah: 'pertumbuhan berkelanjutan', lolos: 'tergolong berkelanjutan', hasil: 'proyeksi anggota',
-    soal: (T, N) => `Rapat anggota sebuah koperasi simpan pinjam menetapkan bahwa pertumbuhan keanggotaan disebut "berkelanjutan" bila jumlah anggota naik lebih dari ${T}% dari tahun sebelumnya dan sekaligus tambahan anggotanya kurang dari ${N} orang. Diagram berikut menunjukkan jumlah anggota selama lima tahun. Proyeksi anggota 2026 dibuat dengan persentase kenaikan periode berkelanjutan itu terhadap jumlah anggota 2025.`,
-    tanya: 'Proyeksi jumlah anggota koperasi pada 2026 adalah ....',
+    id: 'anggota', label: TAHUN, depan: '2026', satuan: 'orang', judul: 'Jumlah Anggota Komunitas Lari', istilah: 'pertumbuhan berkelanjutan', lolos: 'tergolong berkelanjutan', hasil: 'proyeksi anggota',
+    soal: (T, N) => `Rapat pengurus sebuah komunitas lari pagi menetapkan bahwa pertumbuhan keanggotaan disebut "berkelanjutan" bila jumlah anggota naik lebih dari ${T}% dari tahun sebelumnya dan sekaligus tambahan anggotanya kurang dari ${N} orang. Diagram berikut menunjukkan jumlah anggota selama lima tahun. Proyeksi anggota 2026 dibuat dengan persentase kenaikan periode berkelanjutan itu terhadap jumlah anggota 2025.`,
+    tanya: 'Proyeksi jumlah anggota komunitas pada 2026 adalah ....',
   },
   {
-    id: 'lele', label: ['Panen I', 'Panen II', 'Panen III', 'Panen IV', 'Panen V'], depan: 'panen keenam', satuan: 'kg', judul: 'Hasil Panen Lele', istilah: 'kenaikan acuan', lolos: 'tergolong kenaikan acuan', hasil: 'perkiraan hasil',
-    soal: (T, N) => `Kelompok pembudidaya lele mencatat hasil lima kali panen berturut-turut. Kenaikan dari satu panen ke panen berikutnya dijadikan "kenaikan acuan" jika hasilnya naik lebih dari ${T}% dan tambahannya kurang dari ${N} kg. Ketua kelompok memperkirakan hasil panen keenam dengan menaikkan hasil Panen V sebesar persentase kenaikan acuan tersebut.`,
+    id: 'lele', label: ['Panen I', 'Panen II', 'Panen III', 'Panen IV', 'Panen V'], depan: 'panen keenam', satuan: 'kg', judul: 'Hasil Panen Jamur Tiram', istilah: 'kenaikan acuan', lolos: 'tergolong kenaikan acuan', hasil: 'perkiraan hasil',
+    soal: (T, N) => `Pemilik sebuah rumah jamur tiram mencatat hasil lima kali panen berturut-turut. Kenaikan dari satu panen ke panen berikutnya dijadikan "kenaikan acuan" jika hasilnya naik lebih dari ${T}% dan tambahannya kurang dari ${N} kg. Ia memperkirakan hasil panen keenam dengan menaikkan hasil Panen V sebesar persentase kenaikan acuan tersebut.`,
     tanya: 'Perkiraan hasil panen keenam adalah ....',
   },
   {
-    id: 'air', label: TAHUN, depan: '2026', satuan: 'rumah', judul: 'Pelanggan Air Bersih', istilah: 'pertumbuhan konsisten', lolos: 'tergolong pertumbuhan konsisten', hasil: 'target pelanggan',
-    soal: (T, N) => `Unit pengelola air bersih sebuah desa mencatat jumlah pelanggannya setiap tahun. Sebuah periode tahunan disebut "pertumbuhan konsisten" bila jumlah pelanggan naik lebih dari ${T}%, tetapi tambahan pelanggannya kurang dari ${N} rumah. Target pelanggan 2026 disusun dari jumlah pelanggan 2025 dengan persentase kenaikan periode pertumbuhan konsisten pada diagram berikut.`,
+    id: 'air', label: TAHUN, depan: '2026', satuan: 'rumah', judul: 'Pelanggan Jaringan Gas', istilah: 'pertumbuhan konsisten', lolos: 'tergolong pertumbuhan konsisten', hasil: 'target pelanggan',
+    soal: (T, N) => `Pengelola jaringan gas rumah tangga di sebuah kecamatan mencatat jumlah pelanggannya setiap tahun. Sebuah periode tahunan disebut "pertumbuhan konsisten" bila jumlah pelanggan naik lebih dari ${T}%, tetapi tambahan pelanggannya kurang dari ${N} rumah. Target pelanggan 2026 disusun dari jumlah pelanggan 2025 dengan persentase kenaikan periode pertumbuhan konsisten pada diagram berikut.`,
     tanya: 'Target jumlah pelanggan pada 2026 adalah ....',
   },
   {
-    id: 'kursus', label: ['Angkatan I', 'Angkatan II', 'Angkatan III', 'Angkatan IV', 'Angkatan V'], depan: 'angkatan keenam', satuan: 'orang', judul: 'Peserta Kursus per Angkatan', istilah: 'kenaikan ideal', lolos: 'tergolong ideal', hasil: 'perkiraan peserta',
-    soal: (T, N) => `Sebuah lembaga kursus menyesuaikan banyak kelas dengan perkembangan pesertanya. Kenaikan peserta dari satu angkatan ke angkatan berikutnya disebut "ideal" bila persentasenya di atas ${T}% dan tambahannya di bawah ${N} orang. Banyak peserta angkatan keenam diperkirakan dengan menerapkan persentase kenaikan ideal itu pada peserta Angkatan V yang tercantum pada diagram.`,
+    id: 'kursus', label: ['Angkatan I', 'Angkatan II', 'Angkatan III', 'Angkatan IV', 'Angkatan V'], depan: 'angkatan keenam', satuan: 'orang', judul: 'Peserta Kelas Bahasa Isyarat', istilah: 'kenaikan ideal', lolos: 'tergolong ideal', hasil: 'perkiraan peserta',
+    soal: (T, N) => `Sebuah komunitas tuli membuka kelas bahasa isyarat dan menyesuaikan banyak kelas dengan perkembangan pesertanya. Kenaikan peserta dari satu angkatan ke angkatan berikutnya disebut "ideal" bila persentasenya di atas ${T}% dan tambahannya di bawah ${N} orang. Banyak peserta angkatan keenam diperkirakan dengan menerapkan persentase kenaikan ideal itu pada peserta Angkatan V yang tercantum pada diagram.`,
     tanya: 'Perkiraan banyak peserta angkatan keenam adalah ....',
   },
   {
-    id: 'bengkel', label: TAHUN, depan: '2026', satuan: 'juta rupiah', judul: 'Omzet Tahunan Bengkel', istilah: 'tumbuh wajar', lolos: 'tumbuh wajar', hasil: 'proyeksi omzet',
-    soal: (T, N) => `Pemilik sebuah bengkel motor hanya memakai periode yang "tumbuh wajar" sebagai acuan perencanaan, yaitu periode tahunan dengan kenaikan omzet lebih dari ${T}% dan tambahan omzet kurang dari ${N} juta rupiah. Diagram berikut menunjukkan omzet bengkel itu selama lima tahun. Omzet 2026 diproyeksikan dari omzet 2025 dengan persentase kenaikan periode acuan tersebut.`,
-    tanya: 'Proyeksi omzet bengkel pada 2026 adalah ....',
+    id: 'bengkel', label: TAHUN, depan: '2026', satuan: 'juta rupiah', judul: 'Omzet Tahunan Sewa Tenda', istilah: 'tumbuh wajar', lolos: 'tumbuh wajar', hasil: 'proyeksi omzet',
+    soal: (T, N) => `Pemilik sebuah usaha sewa tenda dan kursi pesta hanya memakai periode yang "tumbuh wajar" sebagai acuan perencanaan, yaitu periode tahunan dengan kenaikan omzet lebih dari ${T}% dan tambahan omzet kurang dari ${N} juta rupiah. Diagram berikut menunjukkan omzet usaha itu selama lima tahun. Omzet 2026 diproyeksikan dari omzet 2025 dengan persentase kenaikan periode acuan tersebut.`,
+    tanya: 'Proyeksi omzet usaha sewa tenda pada 2026 adalah ....',
   },
   {
-    id: 'kompos', label: ['Musim I', 'Musim II', 'Musim III', 'Musim IV', 'Musim V'], depan: 'musim keenam', satuan: 'karung', judul: 'Penjualan Pupuk Kompos', istilah: 'naik bertahap', lolos: 'naik bertahap', hasil: 'perkiraan penjualan',
-    soal: (T, N) => `Kelompok tani mengolah kotoran ternak menjadi pupuk kompos dan mencatat penjualannya setiap musim tanam. Penjualan dari satu musim ke musim berikutnya dikatakan "naik bertahap" bila naik lebih dari ${T}% dengan tambahan kurang dari ${N} karung. Penjualan musim keenam diperkirakan dari penjualan Musim V dengan persentase kenaikan bertahap tersebut.`,
-    tanya: 'Perkiraan penjualan pupuk pada musim keenam adalah ....',
+    id: 'kompos', label: ['Musim I', 'Musim II', 'Musim III', 'Musim IV', 'Musim V'], depan: 'musim keenam', satuan: 'karung', judul: 'Penjualan Gula Semut Aren', istilah: 'naik bertahap', lolos: 'naik bertahap', hasil: 'perkiraan penjualan',
+    soal: (T, N) => `Kelompok perajin gula semut aren mencatat penjualannya setiap musim sadap. Penjualan dari satu musim ke musim berikutnya dikatakan "naik bertahap" bila naik lebih dari ${T}% dengan tambahan kurang dari ${N} karung. Penjualan musim keenam diperkirakan dari penjualan Musim V dengan persentase kenaikan bertahap tersebut.`,
+    tanya: 'Perkiraan penjualan gula semut pada musim keenam adalah ....',
   },
 ];
 
@@ -158,40 +158,40 @@ const CERITA_LINGKARAN: CeritaLingkaran[] = [
     jumlah: 'Total pasokan', bagian: 'pasokan', unit: 'pasar', sifat: 'organik', ditanya: 'banyak sayur organik di seluruh pasar.', lawan: 'sayur nonorganik',
   },
   {
-    id: 'sampah', label: ['P', 'Q', 'R', 'S', 'T'], satuan: 'kg', judul: 'Asal Sampah Kering per Blok', kolom: 'Blok', ciri: 'Dapat didaur ulang',
-    soal: (t) => `Dalam sepekan, bank sampah sebuah perumahan menerima ${t} kg sampah kering dari lima blok rumah. Diagram lingkaran memperlihatkan sumbangan setiap blok terhadap total sampah itu, sedangkan tabel memuat persentase sampah yang masih dapat didaur ulang dari setiap blok.`,
-    tanya: 'Berat seluruh sampah yang dapat didaur ulang adalah ....',
-    jumlah: 'Total sampah', bagian: 'sampah', unit: 'blok', sifat: 'daur ulang', ditanya: 'berat sampah yang dapat didaur ulang dari seluruh blok.', lawan: 'sampah yang tidak dapat didaur ulang',
+    id: 'sampah', label: ['P', 'Q', 'R', 'S', 'T'], satuan: 'kg', judul: 'Petikan Daun Teh per Blok', kolom: 'Blok', ciri: 'Pucuk peko',
+    soal: (t) => `Dalam sehari, lima blok sebuah perkebunan teh menghasilkan ${t} kg daun teh petikan. Diagram lingkaran memperlihatkan sumbangan setiap blok terhadap total petikan itu, sedangkan tabel memuat persentase pucuk peko dari petikan setiap blok.`,
+    tanya: 'Berat seluruh pucuk peko yang dipetik hari itu adalah ....',
+    jumlah: 'Total petikan', bagian: 'petikan', unit: 'blok', sifat: 'pucuk peko', ditanya: 'berat pucuk peko dari seluruh blok.', lawan: 'daun selain pucuk peko',
   },
   {
-    id: 'telur', label: ['U', 'V', 'W', 'X', 'Y'], satuan: 'butir', judul: 'Produksi Telur per Kandang', kolom: 'Kandang', ciri: 'Telur besar', tegak: true,
-    soal: (t) => `Sebuah peternakan ayam petelur memiliki lima kandang. Pada suatu hari, kelima kandang itu menghasilkan ${t} butir telur. Diagram lingkaran menunjukkan bagian produksi setiap kandang, sedangkan tabel menunjukkan persentase telur berukuran besar dari setiap kandang.`,
-    tanya: 'Banyak telur berukuran besar yang dihasilkan peternakan itu pada hari tersebut adalah ....',
-    jumlah: 'Produksi telur', bagian: 'produksi', unit: 'kandang', sifat: 'telur besar', ditanya: 'banyak telur berukuran besar dari seluruh kandang.', lawan: 'telur yang tidak berukuran besar',
+    id: 'telur', label: ['U', 'V', 'W', 'X', 'Y'], satuan: 'bibit', judul: 'Produksi Bibit per Rumah Semai', kolom: 'Rumah semai', ciri: 'Siap tanam', tegak: true,
+    soal: (t) => `Sebuah usaha pembibitan pepaya memiliki lima rumah semai. Pada akhir bulan, kelima rumah semai itu menghasilkan ${t} bibit. Diagram lingkaran menunjukkan bagian produksi setiap rumah semai, sedangkan tabel menunjukkan persentase bibit yang sudah siap tanam dari setiap rumah semai.`,
+    tanya: 'Banyak bibit siap tanam yang dihasilkan usaha itu pada akhir bulan tersebut adalah ....',
+    jumlah: 'Produksi bibit', bagian: 'produksi', unit: 'rumah semai', sifat: 'siap tanam', ditanya: 'banyak bibit siap tanam dari seluruh rumah semai.', lawan: 'bibit yang belum siap tanam',
   },
   {
-    id: 'paket', label: ['F', 'G', 'H', 'J', 'K'], satuan: 'paket', judul: 'Sebaran Paket per Rute', kolom: 'Rute', ciri: 'Bayar di tempat',
-    soal: (t) => `Gudang sebuah jasa kurir mengirim ${t} paket dalam sehari melalui lima rute antar. Diagram lingkaran menggambarkan bagian paket pada setiap rute, sedangkan tabel memuat persentase paket berstatus bayar di tempat pada setiap rute.`,
-    tanya: 'Banyak paket berstatus bayar di tempat pada hari itu adalah ....',
-    jumlah: 'Paket terkirim', bagian: 'paket', unit: 'rute', sifat: 'bayar di tempat', ditanya: 'banyak paket bayar di tempat dari seluruh rute.', lawan: 'paket yang tidak dibayar di tempat',
+    id: 'paket', label: ['F', 'G', 'H', 'J', 'K'], satuan: 'kotak', judul: 'Pesanan Suvenir per Kawasan', kolom: 'Kawasan', ciri: 'Suvenir kayu',
+    soal: (t) => `Sebuah usaha suvenir pernikahan mengirim ${t} kotak suvenir dalam sebulan kepada pemesan dari lima kawasan. Diagram lingkaran menggambarkan bagian pesanan setiap kawasan, sedangkan tabel memuat persentase kotak berisi suvenir kayu pada setiap kawasan.`,
+    tanya: 'Banyak kotak berisi suvenir kayu pada bulan itu adalah ....',
+    jumlah: 'Total pesanan', bagian: 'pesanan', unit: 'kawasan', sifat: 'suvenir kayu', ditanya: 'banyak kotak suvenir kayu dari seluruh kawasan.', lawan: 'kotak berisi suvenir lain',
   },
   {
-    id: 'susu', label: ['P', 'Q', 'R', 'S', 'T'], satuan: 'liter', judul: 'Setoran Susu per Kelompok', kolom: 'Kelompok', ciri: 'Lolos mutu premium',
-    soal: (t) => `Pada suatu pagi, koperasi susu menampung ${t} liter susu sapi dari lima kelompok peternak. Bagian setoran tiap kelompok ditunjukkan diagram lingkaran, dan persentase susu yang lolos uji mutu premium dari setiap kelompok ditunjukkan tabel.`,
-    tanya: 'Banyak susu yang lolos uji mutu premium pagi itu adalah ....',
-    jumlah: 'Total setoran', bagian: 'setoran', unit: 'kelompok', sifat: 'lolos mutu premium', ditanya: 'banyak susu yang lolos mutu premium dari seluruh kelompok.', lawan: 'susu yang tidak lolos mutu premium',
+    id: 'susu', label: ['P', 'Q', 'R', 'S', 'T'], satuan: 'liter', judul: 'Setoran Lateks per Kelompok', kolom: 'Kelompok', ciri: 'Lolos mutu I',
+    soal: (t) => `Pada suatu pagi, seorang pengepul lateks menampung ${t} liter getah karet dari lima kelompok penyadap. Bagian setoran tiap kelompok ditunjukkan diagram lingkaran, dan persentase lateks yang lolos uji mutu I dari setiap kelompok ditunjukkan tabel.`,
+    tanya: 'Banyak lateks yang lolos uji mutu I pagi itu adalah ....',
+    jumlah: 'Total setoran', bagian: 'setoran', unit: 'kelompok', sifat: 'lolos mutu I', ditanya: 'banyak lateks yang lolos mutu I dari seluruh kelompok.', lawan: 'lateks yang tidak lolos mutu I',
   },
   {
-    id: 'penumpang', label: ['F', 'G', 'H', 'J', 'K'], satuan: 'orang', judul: 'Penumpang per Trayek', kolom: 'Trayek', ciri: 'Pelajar', tegak: true, tabelDulu: true,
-    soal: (t) => `Sebuah terminal memberangkatkan ${t} penumpang pada suatu hari melalui lima trayek bus. Tabel berikut memperlihatkan persentase penumpang berstatus pelajar pada setiap trayek, sedangkan diagram lingkaran memperlihatkan bagian penumpang setiap trayek.`,
-    tanya: 'Banyak penumpang pelajar yang berangkat dari terminal itu pada hari tersebut adalah ....',
-    jumlah: 'Total penumpang', bagian: 'penumpang', unit: 'trayek', sifat: 'pelajar', ditanya: 'banyak penumpang pelajar dari seluruh trayek.', lawan: 'penumpang bukan pelajar',
+    id: 'penumpang', label: ['F', 'G', 'H', 'J', 'K'], satuan: 'orang', judul: 'Penumpang per Lintasan', kolom: 'Lintasan', ciri: 'Pelajar', tegak: true, tabelDulu: true,
+    soal: (t) => `Sebuah perusahaan kereta wisata memberangkatkan ${t} penumpang pada suatu hari melalui lima lintasan. Tabel berikut memperlihatkan persentase penumpang berstatus pelajar pada setiap lintasan, sedangkan diagram lingkaran memperlihatkan bagian penumpang setiap lintasan.`,
+    tanya: 'Banyak penumpang pelajar yang diberangkatkan perusahaan itu pada hari tersebut adalah ....',
+    jumlah: 'Total penumpang', bagian: 'penumpang', unit: 'lintasan', sifat: 'pelajar', ditanya: 'banyak penumpang pelajar dari seluruh lintasan.', lawan: 'penumpang bukan pelajar',
   },
   {
-    id: 'gabah', label: ['V', 'W', 'X', 'Y', 'Z'], satuan: 'kg', judul: 'Hasil Gabah per Petak', kolom: 'Petak', ciri: 'Layak benih',
-    soal: (t) => `Lima petak sawah milik sebuah kelompok tani dipanen bersamaan dan menghasilkan ${t} kg gabah. Diagram lingkaran menunjukkan bagian hasil setiap petak, sedangkan tabel menunjukkan persentase gabah tiap petak yang memenuhi syarat sebagai benih.`,
-    tanya: 'Banyak gabah yang memenuhi syarat sebagai benih adalah ....',
-    jumlah: 'Total hasil panen', bagian: 'hasil panen', unit: 'petak', sifat: 'layak benih', ditanya: 'banyak gabah layak benih dari seluruh petak.', lawan: 'gabah yang tidak layak benih',
+    id: 'gabah', label: ['V', 'W', 'X', 'Y', 'Z'], satuan: 'kg', judul: 'Hasil Jagung per Petak', kolom: 'Petak', ciri: 'Layak benih',
+    soal: (t) => `Lima petak kebun jagung milik Pak Darsa dipanen bersamaan dan menghasilkan ${t} kg jagung pipil. Diagram lingkaran menunjukkan bagian hasil setiap petak, sedangkan tabel menunjukkan persentase jagung tiap petak yang memenuhi syarat sebagai benih.`,
+    tanya: 'Banyak jagung yang memenuhi syarat sebagai benih adalah ....',
+    jumlah: 'Total hasil panen', bagian: 'hasil panen', unit: 'petak', sifat: 'layak benih', ditanya: 'banyak jagung layak benih dari seluruh petak.', lawan: 'jagung yang tidak layak benih',
   },
   {
     id: 'buku', label: ['P', 'Q', 'R', 'S', 'T'], satuan: 'eksemplar', judul: 'Penjualan Buku per Penerbit', kolom: 'Penerbit', ciri: 'Buku anak',
@@ -206,16 +206,16 @@ const CERITA_LINGKARAN: CeritaLingkaran[] = [
     jumlah: 'Total pengunjung', bagian: 'pengunjung', unit: 'gerbang', sifat: 'bayar nontunai', ditanya: 'banyak pengunjung yang membayar nontunai dari seluruh gerbang.', lawan: 'pengunjung yang membayar tunai',
   },
   {
-    id: 'ikan', label: ['F', 'G', 'H', 'J', 'K'], satuan: 'kg', judul: 'Tangkapan per Kapal', kolom: 'Kapal', ciri: 'Kualitas ekspor', tabelDulu: true,
-    soal: (t) => `Tempat pelelangan ikan menerima ${t} kg ikan dari lima kapal nelayan pada suatu pagi. Persentase ikan berkualitas ekspor dari setiap kapal tercantum pada tabel, sedangkan bagian tangkapan setiap kapal tergambar pada diagram lingkaran.`,
-    tanya: 'Banyak ikan berkualitas ekspor yang diterima pagi itu adalah ....',
-    jumlah: 'Total tangkapan', bagian: 'tangkapan', unit: 'kapal', sifat: 'kualitas ekspor', ditanya: 'banyak ikan berkualitas ekspor dari seluruh kapal.', lawan: 'ikan yang bukan kualitas ekspor',
+    id: 'ikan', label: ['F', 'G', 'H', 'J', 'K'], satuan: 'kg', judul: 'Setoran Salak per Kebun', kolom: 'Kebun', ciri: 'Kualitas ekspor', tabelDulu: true,
+    soal: (t) => `Gudang pengemasan sebuah koperasi salak menerima ${t} kg salak dari lima kebun anggota pada suatu pagi. Persentase salak berkualitas ekspor dari setiap kebun tercantum pada tabel, sedangkan bagian setoran setiap kebun tergambar pada diagram lingkaran.`,
+    tanya: 'Banyak salak berkualitas ekspor yang diterima pagi itu adalah ....',
+    jumlah: 'Total setoran', bagian: 'setoran', unit: 'kebun', sifat: 'kualitas ekspor', ditanya: 'banyak salak berkualitas ekspor dari seluruh kebun.', lawan: 'salak yang bukan kualitas ekspor',
   },
   {
-    id: 'konveksi', label: ['P', 'Q', 'R', 'S', 'T'], satuan: 'potong', judul: 'Produksi Pakaian per Lini', kolom: 'Lini', ciri: 'Ukuran anak', tegak: true,
-    soal: (t) => `Sebuah konveksi memiliki lima lini jahit yang dalam sehari menghasilkan ${t} potong pakaian. Diagram lingkaran menunjukkan bagian produksi setiap lini, sedangkan tabel menunjukkan persentase pakaian ukuran anak yang dijahit di setiap lini.`,
-    tanya: 'Banyak pakaian ukuran anak yang dihasilkan dalam sehari adalah ....',
-    jumlah: 'Total produksi', bagian: 'produksi', unit: 'lini', sifat: 'ukuran anak', ditanya: 'banyak pakaian ukuran anak dari seluruh lini.', lawan: 'pakaian selain ukuran anak',
+    id: 'konveksi', label: ['P', 'Q', 'R', 'S', 'T'], satuan: 'buah', judul: 'Produksi Kursi Kayu per Tim', kolom: 'Tim', ciri: 'Ukuran anak', tegak: true,
+    soal: (t) => `Sebuah usaha mebel kayu memiliki lima tim tukang yang dalam sebulan menghasilkan ${t} buah kursi. Diagram lingkaran menunjukkan bagian produksi setiap tim, sedangkan tabel menunjukkan persentase kursi ukuran anak yang dibuat setiap tim.`,
+    tanya: 'Banyak kursi ukuran anak yang dihasilkan dalam sebulan adalah ....',
+    jumlah: 'Total produksi', bagian: 'produksi', unit: 'tim', sifat: 'ukuran anak', ditanya: 'banyak kursi ukuran anak dari seluruh tim.', lawan: 'kursi selain ukuran anak',
   },
   {
     id: 'beras', label: ['U', 'V', 'W', 'X', 'Y'], satuan: 'kuintal', judul: 'Stok Beras per Gudang', kolom: 'Gudang', ciri: 'Beras premium',
@@ -288,14 +288,14 @@ const CERITA_KERJA: CeritaKerja[] = [
     tanya: 'Biaya upah rencana yang dipilih mandor adalah ....', ditanya: 'biaya upah rencana yang dipilih.',
   },
   {
-    id: 'traktor', satuan: 'hari', pelaku: (x, y) => [`traktor ${x}`, `traktor ${y}`], orang: 'traktor', kerja: 'sawah yang terbajak', sendiri: 'sendiri', rencana: 'usulan', nama: ['Usulan I', 'Usulan II'],
-    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Kelompok tani akan membajak seluruh sawahnya dengan menyewa dua traktor. Traktor milik ${x} sanggup membajak seluruh sawah tanpa bantuan dalam ${a} hari dengan sewa ${rp(ux)} per hari, sedangkan traktor milik ${y} dalam ${b} hari dengan sewa ${rp(uy)} per hari. Sewa hanya dibayar untuk hari ketika traktor dipakai. Usulan I: kedua traktor bekerja bersama selama ${k} hari, lalu traktor ${y} menuntaskan sisanya. Usulan II: traktor ${x} bekerja sendiri selama ${j} hari, lalu traktor ${y} ikut membajak sampai selesai. Agar musim tanam tidak mundur, pembajakan harus selesai paling lambat ${D} hari, dan ketua kelompok memilih usulan termurah yang memenuhi batas itu.`)],
-    tanya: 'Biaya sewa traktor pada usulan yang dipilih ketua kelompok adalah ....', ditanya: 'biaya sewa traktor pada usulan yang dipilih.',
+    id: 'traktor', satuan: 'hari', pelaku: (x, y) => [`ekskavator ${x}`, `ekskavator ${y}`], orang: 'ekskavator', kerja: 'lapangan yang rata', sendiri: 'sendiri', rencana: 'usulan', nama: ['Usulan I', 'Usulan II'],
+    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Panitia desa akan meratakan lapangan sepak bola dengan menyewa dua ekskavator mini. Ekskavator milik ${x} sanggup meratakan seluruh lapangan tanpa bantuan dalam ${a} hari dengan sewa ${rp(ux)} per hari, sedangkan ekskavator milik ${y} dalam ${b} hari dengan sewa ${rp(uy)} per hari. Sewa hanya dibayar untuk hari ketika ekskavator dipakai. Usulan I: kedua ekskavator bekerja bersama selama ${k} hari, lalu ekskavator ${y} menuntaskan sisanya. Usulan II: ekskavator ${x} bekerja sendiri selama ${j} hari, lalu ekskavator ${y} ikut meratakan sampai selesai. Agar turnamen antarkampung tidak mundur, pekerjaan harus selesai paling lambat ${D} hari, dan ketua panitia memilih usulan termurah yang memenuhi batas itu.`)],
+    tanya: 'Biaya sewa ekskavator pada usulan yang dipilih ketua panitia adalah ....', ditanya: 'biaya sewa ekskavator pada usulan yang dipilih.',
   },
   {
-    id: 'pompa', satuan: 'jam', pelaku: () => ['pompa P', 'pompa Q'], orang: 'pompa', kerja: 'kolam yang terkuras', sendiri: 'sendiri', rencana: 'jadwal', nama: ['Jadwal I', 'Jadwal II'],
-    stem: ({ a, b, ux, uy, k, j, D }) => [p(`Pengelola kolam renang akan menguras kolam utama dengan dua pompa sewaan. Pompa P dapat mengosongkan kolam tanpa bantuan dalam ${a} jam dengan sewa ${rp(ux)} per jam, sedangkan pompa Q dalam ${b} jam dengan sewa ${rp(uy)} per jam. Sewa dihitung hanya selama pompa menyala. Jadwal I: kedua pompa dinyalakan bersama selama ${k} jam, lalu pompa Q menguras sisanya sendiri. Jadwal II: pompa P menyala sendiri selama ${j} jam, lalu pompa Q ikut dinyalakan sampai kolam kosong. Kolam harus kosong paling lambat ${D} jam setelah pengurasan dimulai, dan pengelola memilih jadwal termurah yang memenuhi batas itu.`)],
-    tanya: 'Biaya sewa pompa pada jadwal yang dipilih pengelola adalah ....', ditanya: 'biaya sewa pompa pada jadwal yang dipilih.',
+    id: 'pompa', satuan: 'jam', pelaku: () => ['mesin P', 'mesin Q'], orang: 'mesin penyedot', kerja: 'lumpur yang tersedot', sendiri: 'sendiri', rencana: 'jadwal', nama: ['Jadwal I', 'Jadwal II'],
+    stem: ({ a, b, ux, uy, k, j, D }) => [p(`Pengelola embung desa akan mengeruk endapan lumpur dengan dua mesin penyedot sewaan. Mesin P dapat menyedot seluruh lumpur tanpa bantuan dalam ${a} jam dengan sewa ${rp(ux)} per jam, sedangkan mesin Q dalam ${b} jam dengan sewa ${rp(uy)} per jam. Sewa dihitung hanya selama mesin menyala. Jadwal I: kedua mesin dinyalakan bersama selama ${k} jam, lalu mesin Q menyedot sisanya sendiri. Jadwal II: mesin P menyala sendiri selama ${j} jam, lalu mesin Q ikut dinyalakan sampai lumpur habis. Pengerukan harus tuntas paling lambat ${D} jam setelah dimulai, dan pengelola memilih jadwal termurah yang memenuhi batas itu.`)],
+    tanya: 'Biaya sewa mesin penyedot pada jadwal yang dipilih pengelola adalah ....', ditanya: 'biaya sewa mesin penyedot pada jadwal yang dipilih.',
   },
   {
     id: 'cetak', satuan: 'hari', pelaku: () => ['mesin pertama', 'mesin kedua'], orang: 'mesin', kerja: 'pesanan yang tercetak', sendiri: 'sendiri', rencana: 'rencana produksi', nama: ['rencana produksi I', 'rencana produksi II'],
@@ -303,9 +303,9 @@ const CERITA_KERJA: CeritaKerja[] = [
     tanya: 'Biaya operasional rencana produksi yang dipilih kepala produksi adalah ....', ditanya: 'biaya operasional rencana produksi yang dipilih.',
   },
   {
-    id: 'terjemah', satuan: 'jam', orang: 'penerjemah', kerja: 'naskah yang selesai diterjemahkan', sendiri: 'sendirian', rencana: 'skema', nama: ['Skema I', 'Skema II'], urut: ['D', 'a', 'ux', 'b', 'uy', 'k', 'j'],
-    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Sebuah penerbit harus menerima terjemahan lengkap buku panduan paling lambat ${D} jam kerja setelah proyek dimulai. Penerjemah ${x} dapat menerjemahkan seluruh naskah sendirian dalam ${a} jam kerja dengan honor ${rp(ux)} per jam, sedangkan penerjemah ${y} sendirian memerlukan ${b} jam kerja dengan honor ${rp(uy)} per jam. Honor hanya dibayar untuk jam ketika penerjemah bekerja. Skema I: keduanya bekerja bersama selama ${k} jam, lalu ${y} menyelesaikan sisanya sendirian. Skema II: ${x} bekerja sendirian selama ${j} jam, lalu ${y} bergabung sampai naskah selesai. Penerbit memilih skema termurah yang memenuhi batas waktu tersebut.`)],
-    tanya: 'Honor penerjemah pada skema yang dipilih penerbit adalah ....', ditanya: 'honor penerjemah pada skema yang dipilih.',
+    id: 'terjemah', satuan: 'jam', orang: 'penyunting', kerja: 'rekaman yang selesai disunting', sendiri: 'sendirian', rencana: 'skema', nama: ['Skema I', 'Skema II'], urut: ['D', 'a', 'ux', 'b', 'uy', 'k', 'j'],
+    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Sebuah stasiun radio komunitas harus menerima hasil suntingan lengkap rekaman sandiwara radio paling lambat ${D} jam kerja setelah proyek dimulai. Penyunting ${x} dapat menyunting seluruh rekaman sendirian dalam ${a} jam kerja dengan honor ${rp(ux)} per jam, sedangkan penyunting ${y} sendirian memerlukan ${b} jam kerja dengan honor ${rp(uy)} per jam. Honor hanya dibayar untuk jam ketika penyunting bekerja. Skema I: keduanya bekerja bersama selama ${k} jam, lalu ${y} menyelesaikan sisanya sendirian. Skema II: ${x} bekerja sendirian selama ${j} jam, lalu ${y} bergabung sampai rekaman selesai. Pengelola radio memilih skema termurah yang memenuhi batas waktu tersebut.`)],
+    tanya: 'Honor penyunting pada skema yang dipilih pengelola radio adalah ....', ditanya: 'honor penyunting pada skema yang dipilih.',
   },
   {
     id: 'renovasi', satuan: 'hari', orang: 'tukang', kerja: 'renovasi', sendiri: 'sendirian', rencana: 'pilihan', nama: ['Pilihan I', 'Pilihan II'],
@@ -322,16 +322,16 @@ const CERITA_KERJA: CeritaKerja[] = [
   },
   {
     id: 'pemangkas', satuan: 'jam', pelaku: () => ['mesin K', 'mesin L'], orang: 'mesin pemangkas', kerja: 'lahan yang terpangkas', sendiri: 'sendiri', rencana: 'pola', nama: ['Pola I', 'Pola II'], urut: ['D', 'a', 'ux', 'b', 'uy', 'k', 'j'],
-    stem: ({ a, b, ux, uy, k, j, D }) => [p(`Pengelola sebuah bumi perkemahan harus menuntaskan pemangkasan rumput di seluruh lahannya paling lambat ${D} jam kerja sejak pemangkasan dimulai. Ia menyewa dua mesin pemangkas rumput beserta operatornya: mesin K sanggup memangkas seluruh lahan tanpa bantuan dalam ${a} jam dengan sewa ${rp(ux)} per jam, sedangkan mesin L dalam ${b} jam dengan sewa ${rp(uy)} per jam. Sewa hanya dihitung untuk jam pemakaian. Pola I: kedua mesin bekerja bersama selama ${k} jam, lalu mesin L menuntaskan sisanya. Pola II: mesin K bekerja sendiri selama ${j} jam, lalu mesin L ikut memangkas sampai selesai. Pengelola memilih pola termurah yang memenuhi batas waktu itu.`)],
+    stem: ({ a, b, ux, uy, k, j, D }) => [p(`Pengelola sebuah kebun raya harus menuntaskan pemangkasan rumput di seluruh halamannya paling lambat ${D} jam kerja sejak pemangkasan dimulai. Ia menyewa dua mesin pemangkas rumput beserta operatornya: mesin K sanggup memangkas seluruh halaman tanpa bantuan dalam ${a} jam dengan sewa ${rp(ux)} per jam, sedangkan mesin L dalam ${b} jam dengan sewa ${rp(uy)} per jam. Sewa hanya dihitung untuk jam pemakaian. Pola I: kedua mesin bekerja bersama selama ${k} jam, lalu mesin L menuntaskan sisanya. Pola II: mesin K bekerja sendiri selama ${j} jam, lalu mesin L ikut memangkas sampai selesai. Pengelola memilih pola termurah yang memenuhi batas waktu itu.`)],
     tanya: 'Biaya sewa mesin pemangkas pada pola yang dipilih pengelola adalah ....', ditanya: 'biaya sewa mesin pemangkas pada pola yang dipilih.',
   },
   {
     id: 'listrik', satuan: 'hari', pelaku: (x, y) => [`teknisi ${x}`, `teknisi ${y}`], orang: 'teknisi', kerja: 'instalasi yang terpasang', sendiri: 'sendirian', rencana: 'rencana', nama: ['Rencana I', 'Rencana II'],
     stem: ({ x, y, a, b, ux, uy, k, j, D }) => [
-      p(`Pengelola gedung serbaguna akan memasang ulang seluruh instalasi listrik. Teknisi ${x} dapat menyelesaikan pemasangan sendirian dalam ${a} hari dengan upah ${rp(ux)} per hari, sedangkan teknisi ${y} sendirian dalam ${b} hari dengan upah ${rp(uy)} per hari. Upah hanya dibayar untuk hari kerja. Dua rencana kerja yang diajukan tercantum pada tabel berikut.`),
+      p(`Pemilik sebuah bioskop tua akan memasang ulang seluruh instalasi listrik ruang pertunjukan. Teknisi ${x} dapat menyelesaikan pemasangan sendirian dalam ${a} hari dengan upah ${rp(ux)} per hari, sedangkan teknisi ${y} sendirian dalam ${b} hari dengan upah ${rp(uy)} per hari. Upah hanya dibayar untuk hari kerja. Dua rencana kerja yang diajukan tercantum pada tabel berikut.`),
       { t: 'tabel', baris: [['Rencana', 'Tahap pertama', 'Tahap kedua'], ['I', `${x} dan ${y} bekerja bersama selama ${k} hari`, `${y} bekerja sendirian sampai selesai`], ['II', `${x} bekerja sendirian selama ${j} hari`, `${x} dan ${y} bekerja bersama sampai selesai`]] },
-      p(`Pemasangan harus selesai paling lambat ${D} hari, dan pengelola memilih rencana termurah yang memenuhi tenggat itu.`)],
-    tanya: 'Upah teknisi pada rencana yang dipilih pengelola adalah ....', ditanya: 'upah teknisi pada rencana yang dipilih.',
+      p(`Pemasangan harus selesai paling lambat ${D} hari, dan pemilik bioskop memilih rencana termurah yang memenuhi tenggat itu.`)],
+    tanya: 'Upah teknisi pada rencana yang dipilih pemilik bioskop adalah ....', ditanya: 'upah teknisi pada rencana yang dipilih.',
   },
   {
     id: 'ilustrasi', satuan: 'hari', orang: 'ilustrator', kerja: 'gambar yang selesai', sendiri: 'sendirian', rencana: 'tawaran', nama: ['tawaran pertama', 'tawaran kedua'],
@@ -339,19 +339,19 @@ const CERITA_KERJA: CeritaKerja[] = [
     tanya: 'Honor ilustrator pada tawaran yang dipilih penulis adalah ....', ditanya: 'honor ilustrator pada tawaran yang dipilih.',
   },
   {
-    id: 'kostum', satuan: 'hari', orang: 'penjahit', kerja: 'kostum yang jadi', sendiri: 'sendirian', rencana: 'jadwal', nama: ['Jadwal I', 'Jadwal II'], urut: ['ux', 'a', 'uy', 'b', 'k', 'j', 'D'],
-    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Panitia pentas seni memesan kostum tari kepada dua penjahit. ${x}, yang memasang ongkos ${rp(ux)} per hari, dapat menjahit semua kostum sendirian dalam ${a} hari, sedangkan ${y}, dengan ongkos ${rp(uy)} per hari, sendirian memerlukan ${b} hari. Ongkos dihitung hanya untuk hari ketika penjahit bekerja. Jadwal I: kedua penjahit bekerja bersama selama ${k} hari, setelah itu ${y} menyelesaikan sisa kostum sendirian. Jadwal II: ${x} menjahit sendirian selama ${j} hari, setelah itu ${y} ikut menjahit hingga semua kostum jadi. Kostum harus siap paling lambat ${D} hari, dan panitia memilih jadwal termurah yang memenuhi tenggat itu.`)],
-    tanya: 'Ongkos jahit pada jadwal yang dipilih panitia adalah ....', ditanya: 'ongkos jahit pada jadwal yang dipilih.',
+    id: 'kostum', satuan: 'hari', orang: 'perajin dekorasi', kerja: 'dekorasi yang jadi', sendiri: 'sendirian', rencana: 'jadwal', nama: ['Jadwal I', 'Jadwal II'], urut: ['ux', 'a', 'uy', 'b', 'k', 'j', 'D'],
+    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Panitia pentas seni memesan dekorasi panggung kepada dua perajin. ${x}, yang memasang ongkos ${rp(ux)} per hari, dapat membuat semua dekorasi sendirian dalam ${a} hari, sedangkan ${y}, dengan ongkos ${rp(uy)} per hari, sendirian memerlukan ${b} hari. Ongkos dihitung hanya untuk hari ketika perajin bekerja. Jadwal I: kedua perajin bekerja bersama selama ${k} hari, setelah itu ${y} menyelesaikan sisa dekorasi sendirian. Jadwal II: ${x} bekerja sendirian selama ${j} hari, setelah itu ${y} ikut bekerja hingga semua dekorasi jadi. Dekorasi harus siap paling lambat ${D} hari, dan panitia memilih jadwal termurah yang memenuhi tenggat itu.`)],
+    tanya: 'Ongkos pembuatan dekorasi pada jadwal yang dipilih panitia adalah ....', ditanya: 'ongkos pembuatan dekorasi pada jadwal yang dipilih.',
   },
   {
     id: 'foto', satuan: 'jam', pelaku: (x, y) => [`fotografer ${x}`, `fotografer ${y}`], orang: 'fotografer', kerja: 'produk yang terpotret', sendiri: 'sendirian', rencana: 'paket', nama: ['Paket I', 'Paket II'],
-    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Sebuah toko daring perlu memotret seluruh produk barunya untuk katalog. Fotografer ${x} dapat memotret semuanya sendirian dalam ${a} jam kerja dengan tarif ${rp(ux)} per jam, sedangkan fotografer ${y} sendirian dalam ${b} jam kerja dengan tarif ${rp(uy)} per jam. Tarif hanya dibayar untuk jam ketika fotografer bekerja. Paket I: keduanya memotret bersama selama ${k} jam, lalu ${y} menyelesaikan sisanya. Paket II: ${x} memotret sendirian selama ${j} jam, lalu ${y} ikut memotret sampai selesai. Pemotretan harus tuntas paling lambat ${D} jam kerja setelah dimulai, dan pemilik toko memilih paket termurah yang memenuhi batas itu.`)],
-    tanya: 'Tarif fotografer pada paket yang dipilih pemilik toko adalah ....', ditanya: 'tarif fotografer pada paket yang dipilih.',
+    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Sebuah produsen camilan kacang mete perlu memotret seluruh varian barunya untuk katalog. Fotografer ${x} dapat memotret semuanya sendirian dalam ${a} jam kerja dengan tarif ${rp(ux)} per jam, sedangkan fotografer ${y} sendirian dalam ${b} jam kerja dengan tarif ${rp(uy)} per jam. Tarif hanya dibayar untuk jam ketika fotografer bekerja. Paket I: keduanya memotret bersama selama ${k} jam, lalu ${y} menyelesaikan sisanya. Paket II: ${x} memotret sendirian selama ${j} jam, lalu ${y} ikut memotret sampai selesai. Pemotretan harus tuntas paling lambat ${D} jam kerja setelah dimulai, dan pemilik usaha memilih paket termurah yang memenuhi batas itu.`)],
+    tanya: 'Tarif fotografer pada paket yang dipilih pemilik usaha adalah ....', ditanya: 'tarif fotografer pada paket yang dipilih.',
   },
   {
     id: 'taman', satuan: 'hari', orang: 'tukang kebun', kerja: 'pohon yang terpangkas', sendiri: 'sendirian', rencana: 'jadwal', nama: ['jadwal pertama', 'jadwal kedua'], urut: ['a', 'ux', 'b', 'uy', 'D', 'k', 'j'],
-    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Pengelola taman kota akan memangkas semua pohon peneduh sebelum musim hujan dan menawarkan pekerjaan itu kepada dua tukang kebun. ${x} dapat memangkas seluruh pohon sendirian dalam ${a} hari dengan upah ${rp(ux)} per hari, sedangkan ${y} sendirian dalam ${b} hari dengan upah ${rp(uy)} per hari; upah hanya dibayar untuk hari kerja. Pemangkasan harus selesai paling lambat ${D} hari, dan pengelola menimbang dua jadwal. Pada jadwal pertama, keduanya bekerja bersama selama ${k} hari, lalu ${y} menuntaskan sisanya. Pada jadwal kedua, ${x} bekerja sendirian selama ${j} hari, lalu ${y} ikut bekerja sampai selesai. Pengelola memilih jadwal termurah yang memenuhi tenggat.`)],
-    tanya: 'Upah pemangkasan pada jadwal yang dipilih pengelola adalah ....', ditanya: 'upah pemangkasan pada jadwal yang dipilih.',
+    stem: ({ x, y, a, b, ux, uy, k, j, D }) => [p(`Pengurus sebuah kompleks perumahan akan memangkas semua pohon peneduh di sepanjang jalan kompleks sebelum musim hujan dan menawarkan pekerjaan itu kepada dua tukang kebun. ${x} dapat memangkas seluruh pohon sendirian dalam ${a} hari dengan upah ${rp(ux)} per hari, sedangkan ${y} sendirian dalam ${b} hari dengan upah ${rp(uy)} per hari; upah hanya dibayar untuk hari kerja. Pemangkasan harus selesai paling lambat ${D} hari, dan pengurus menimbang dua jadwal. Pada jadwal pertama, keduanya bekerja bersama selama ${k} hari, lalu ${y} menuntaskan sisanya. Pada jadwal kedua, ${x} bekerja sendirian selama ${j} hari, lalu ${y} ikut bekerja sampai selesai. Pengurus memilih jadwal termurah yang memenuhi tenggat.`)],
+    tanya: 'Upah pemangkasan pada jadwal yang dipilih pengurus adalah ....', ditanya: 'upah pemangkasan pada jadwal yang dipilih.',
   },
   {
     id: 'kebersihan', satuan: 'hari', orang: 'petugas kebersihan', kerja: 'gedung yang bersih', sendiri: 'sendirian', rencana: 'skema', nama: ['Skema I', 'Skema II'],
@@ -396,7 +396,7 @@ const kerjaBersama = famili<CeritaKerja>('pu-kerja-bersama', 'PU-019', 800, (r, 
     if (lambat.B >= cepat.B || lambat.T - cepat.T < 2) continue;
     const D = r.int(cepat.T, lambat.T - 1);
     const [x, y] = r.shuffle(NAMA).slice(0, 2);
-    const benda = r.pick(['mengecat pagar sekolah', 'menyusun arsip kantor', 'merakit rak perpustakaan']);
+    const benda = r.pick(['mengecat pagar sekolah', 'menyusun arsip kantor', 'merakit rak buku kelas']);
     const [X, Y] = g.pelaku ? g.pelaku(x, y) : [x, y];
     const { satuan: sat, sendiri, orang, rencana } = g;
     const nama = (n: string) => (n === 'I' ? g.nama[0] : g.nama[1]);
@@ -466,7 +466,7 @@ const CERITA_SKEMA: CeritaSkema[] = [
   {
     id: 'tiket', barang: ['tiket'], unit: 'tiket', per: 'lembar', jenis: 'penawaran', potong: 'potongan kupon', skema: ['penawaran rombongan', 'penawaran kupon', 'penawaran keluarga'],
     urut: ['h', 'd1', 'd2', 'mi', 'c', 'M', 'n'],
-    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Tiket masuk sebuah taman rekreasi dijual seharga ${rp(h)} per lembar dan berlaku selama sebulan. Pengelola menyediakan tiga penawaran; semua tiket dibayar sekaligus dalam satu transaksi dengan satu penawaran saja. Penawaran rombongan memotong harga ${d1}%, lalu memotong lagi ${d2}% dari harga setelah potongan pertama, asalkan membeli minimal ${mi} tiket. Penawaran kupon memberi potongan ${c}% dari total pembayaran, paling banyak ${rp(M)}. Penawaran keluarga: setiap membeli empat tiket, cukup membayar tiga tiket. Sebuah keluarga memerlukan ${n} tiket dan mau membeli lebih banyak bila total pembayarannya lebih kecil, karena sisa tiket dapat dipakai pada kunjungan berikutnya.`)],
+    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Tiket masuk sebuah kebun anggrek dijual seharga ${rp(h)} per lembar dan berlaku selama sebulan. Pengelola menyediakan tiga penawaran; semua tiket dibayar sekaligus dalam satu transaksi dengan satu penawaran saja. Penawaran rombongan memotong harga ${d1}%, lalu memotong lagi ${d2}% dari harga setelah potongan pertama, asalkan membeli minimal ${mi} tiket. Penawaran kupon memberi potongan ${c}% dari total pembayaran, paling banyak ${rp(M)}. Penawaran keluarga: setiap membeli empat tiket, cukup membayar tiga tiket. Sebuah keluarga memerlukan ${n} tiket dan mau membeli lebih banyak bila total pembayarannya lebih kecil, karena sisa tiket dapat dipakai pada kunjungan berikutnya.`)],
     tanya: ({ n }) => `Pengeluaran paling kecil keluarga itu untuk memperoleh sedikitnya ${n} tiket adalah ....`,
   },
   {
@@ -478,16 +478,16 @@ const CERITA_SKEMA: CeritaSkema[] = [
     tanya: ({ n }) => `Biaya paling kecil yang harus dikeluarkan sekolah untuk memperoleh paling sedikit ${n} bibit adalah ....`,
   },
   {
-    id: 'sepatu', barang: ['sepatu futsal'], unit: 'pasang', per: 'pasang', jenis: 'promo', potong: 'potongan', skema: ['Promo I', 'Promo II', 'Promo III'],
+    id: 'sepatu', barang: ['matras latihan'], unit: 'lembar', per: 'lembar', jenis: 'promo', potong: 'potongan', skema: ['Promo I', 'Promo II', 'Promo III'],
     urut: ['n', 'h', 'd1', 'd2', 'mi', 'c', 'M'],
-    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Pelatih sebuah klub futsal remaja perlu membeli ${n} pasang sepatu untuk pemainnya. Ia boleh membeli lebih banyak sebagai cadangan asalkan total bayarnya lebih kecil. Toko olahraga menjual sepatu itu seharga ${rp(h)} per pasang; semua sepatu dibayar sekaligus dalam satu transaksi dengan satu promo saja. Promo I: diskon ${d1}% disusul diskon ${d2}% dari harga setelah diskon pertama, berlaku bila membeli sedikitnya ${mi} pasang. Promo II: potongan ${c}% dari total harga, dengan potongan paling banyak ${rp(M)}. Promo III: dari setiap empat pasang yang diambil, hanya tiga pasang yang dibayar.`)],
-    tanya: ({ n }) => `Total pembayaran paling kecil agar pelatih memperoleh paling sedikit ${n} pasang sepatu adalah ....`,
+    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Pelatih sebuah perguruan pencak silat remaja perlu membeli ${n} lembar matras untuk tempat berlatih. Ia boleh membeli lebih banyak sebagai cadangan asalkan total bayarnya lebih kecil. Toko olahraga menjual matras itu seharga ${rp(h)} per lembar; semua matras dibayar sekaligus dalam satu transaksi dengan satu promo saja. Promo I: diskon ${d1}% disusul diskon ${d2}% dari harga setelah diskon pertama, berlaku bila membeli sedikitnya ${mi} lembar. Promo II: potongan ${c}% dari total harga, dengan potongan paling banyak ${rp(M)}. Promo III: dari setiap empat lembar yang diambil, hanya tiga lembar yang dibayar.`)],
+    tanya: ({ n }) => `Total pembayaran paling kecil agar pelatih memperoleh paling sedikit ${n} lembar matras adalah ....`,
   },
   {
-    id: 'lampu', barang: ['lampu tenaga surya'], unit: 'unit', per: 'unit', jenis: 'kupon', potong: 'potongan', skema: ['kupon grosir', 'kupon hemat', 'kupon paket'],
+    id: 'lampu', barang: ['tempat sampah terpilah'], unit: 'unit', per: 'unit', jenis: 'kupon', potong: 'potongan', skema: ['kupon grosir', 'kupon hemat', 'kupon paket'],
     urut: ['h', 'd1', 'd2', 'mi', 'c', 'M', 'n'],
-    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Di sebuah lokapasar, lampu tenaga surya dijual seharga ${rp(h)} per unit. Seluruh pesanan dibayar sekaligus dalam satu transaksi, dan pada transaksi itu pembeli hanya dapat memasang satu kupon. Kupon grosir memberi diskon ${d1}% lalu diskon ${d2}% dari harga setelah diskon pertama untuk pesanan minimal ${mi} unit. Kupon hemat memberi potongan ${c}% dari total pesanan, dengan potongan maksimal ${rp(M)}. Kupon paket membuat setiap empat unit yang dipesan cukup dibayar tiga unit. Pengurus balai warga memerlukan ${n} lampu untuk jalan kampung dan bersedia memesan lebih banyak bila total bayarnya lebih kecil.`)],
-    tanya: ({ n }) => `Biaya paling kecil yang dibayar pengurus untuk memperoleh sekurang-kurangnya ${n} lampu adalah ....`,
+    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Di sebuah toko perlengkapan rumah tangga, tempat sampah terpilah dijual seharga ${rp(h)} per unit. Seluruh pesanan dibayar sekaligus dalam satu transaksi, dan pada transaksi itu pembeli hanya dapat memakai satu kupon. Kupon grosir memberi diskon ${d1}% lalu diskon ${d2}% dari harga setelah diskon pertama untuk pesanan minimal ${mi} unit. Kupon hemat memberi potongan ${c}% dari total pesanan, dengan potongan maksimal ${rp(M)}. Kupon paket membuat setiap empat unit yang dipesan cukup dibayar tiga unit. Pengurus RW memerlukan ${n} tempat sampah untuk gang-gang di wilayahnya dan bersedia memesan lebih banyak bila total bayarnya lebih kecil.`)],
+    tanya: ({ n }) => `Biaya paling kecil yang dibayar pengurus RW untuk memperoleh sekurang-kurangnya ${n} tempat sampah adalah ....`,
   },
   {
     id: 'pot', barang: ['pot keramik'], unit: 'pot', per: 'buah', jenis: 'pilihan', potong: 'potongan', skema: ['pilihan ketiga', 'pilihan kedua', 'pilihan pertama'], susun: [2, 1, 0],
@@ -496,10 +496,10 @@ const CERITA_SKEMA: CeritaSkema[] = [
     tanya: ({ n }) => `Biaya paling kecil agar pemilik kafe memperoleh paling sedikit ${n} pot adalah ....`,
   },
   {
-    id: 'helm', barang: ['helm'], unit: 'helm', per: 'buah', jenis: 'paket', potong: 'potongan', skema: ['paket grosir', 'paket hemat', 'paket gratis'], susun: [1, 2, 0],
+    id: 'helm', barang: ['selendang'], unit: 'selendang', per: 'helai', jenis: 'paket', potong: 'potongan', skema: ['paket grosir', 'paket hemat', 'paket gratis'], susun: [1, 2, 0],
     urut: ['n', 'h', 'c', 'M', 'd1', 'd2', 'mi'],
-    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Pengurus klub sepeda remaja hendak membeli ${n} helm untuk anggota baru dan boleh membeli lebih banyak sebagai persediaan bila total bayarnya lebih kecil. Sebuah toko menjual helm itu seharga ${rp(h)} per buah dan memberi tiga paket; semua helm dibayar sekaligus dalam satu transaksi dengan satu paket saja. Paket hemat: potongan ${c}% dari total belanja, paling besar ${rp(M)}. Paket gratis: dari setiap empat helm yang dibeli, satu helm tidak dibayar. Paket grosir: diskon ${d1}%, lalu diskon ${d2}% dari harga setelah diskon pertama, bagi pembelian sekurang-kurangnya ${mi} helm.`)],
-    tanya: ({ n }) => `Biaya paling kecil untuk memperoleh paling sedikit ${n} helm adalah ....`,
+    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Pengurus sanggar tari anak hendak membeli ${n} selendang untuk penari baru dan boleh membeli lebih banyak sebagai persediaan bila total bayarnya lebih kecil. Sebuah toko kain menjual selendang itu seharga ${rp(h)} per helai dan memberi tiga paket; semua selendang dibayar sekaligus dalam satu transaksi dengan satu paket saja. Paket hemat: potongan ${c}% dari total belanja, paling besar ${rp(M)}. Paket gratis: dari setiap empat selendang yang dibeli, satu selendang tidak dibayar. Paket grosir: diskon ${d1}%, lalu diskon ${d2}% dari harga setelah diskon pertama, bagi pembelian sekurang-kurangnya ${mi} selendang.`)],
+    tanya: ({ n }) => `Biaya paling kecil untuk memperoleh paling sedikit ${n} selendang adalah ....`,
   },
   {
     id: 'kamus', barang: ['kamus'], unit: 'kamus', per: 'buah', jenis: 'cara', potong: 'potongan', skema: ['cara pertama', 'cara kedua', 'cara ketiga'],
@@ -524,7 +524,7 @@ const CERITA_SKEMA: CeritaSkema[] = [
   {
     id: 'jas-hujan', barang: ['jas hujan'], unit: 'potong', per: 'potong', jenis: 'tawaran', potong: 'potongan', skema: ['Tawaran I', 'Tawaran II', 'Tawaran III'],
     urut: ['n', 'h', 'd1', 'd2', 'mi', 'c', 'M'],
-    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Menjelang musim hujan, pemilik usaha jasa antar membelikan jas hujan untuk ${n} kurirnya; kelebihan jas hujan boleh disimpan sebagai cadangan bila membuat total bayarnya lebih kecil. Penjual menetapkan harga ${rp(h)} per potong dan memberi tiga tawaran; semua jas hujan dibayar sekaligus dalam satu transaksi dengan satu tawaran saja. Tawaran I berupa diskon ${d1}% yang dilanjutkan diskon ${d2}% dari harga setelah diskon pertama untuk pembelian sedikitnya ${mi} potong. Tawaran II berupa potongan ${c}% dari total belanja dengan potongan tertinggi ${rp(M)}. Tawaran III berupa harga tiga potong untuk setiap empat potong yang diambil.`)],
+    stem: ({ h, n, d1, d2, c, M, mi }) => [p(`Menjelang musim hujan, pengelola area parkir sebuah stadion membelikan jas hujan untuk ${n} juru parkirnya; kelebihan jas hujan boleh disimpan sebagai cadangan bila membuat total bayarnya lebih kecil. Penjual menetapkan harga ${rp(h)} per potong dan memberi tiga tawaran; semua jas hujan dibayar sekaligus dalam satu transaksi dengan satu tawaran saja. Tawaran I berupa diskon ${d1}% yang dilanjutkan diskon ${d2}% dari harga setelah diskon pertama untuk pembelian sedikitnya ${mi} potong. Tawaran II berupa potongan ${c}% dari total belanja dengan potongan tertinggi ${rp(M)}. Tawaran III berupa harga tiga potong untuk setiap empat potong yang diambil.`)],
     tanya: ({ n }) => `Biaya paling kecil untuk memperoleh paling sedikit ${n} jas hujan adalah ....`,
   },
 ];

@@ -29,6 +29,7 @@ import { PENJAWAB_SISTEM, SISTEM, blokHindari, perkiraanToken, promptKelompok, p
 import { biaya, kurangiDraf, rencanaAI, rencanaKelompok, susunPermintaan, SUBTES_AI, type Kelompok } from '@/lib/ai/rencana';
 import { namaTerpakai, topikTerpakai } from '@/lib/ai/ragam';
 import { peringatanLokal, qcLokal } from '@/lib/ai/qc';
+import { kunciMenonjol } from '@/lib/variasi/famili';
 import { BANK_ACC } from '@/lib/bank';
 import { barisSubtes } from '@/lib/mapping';
 import { isiBatch } from '@/lib/rakit';
@@ -251,8 +252,9 @@ async function main() {
         if (r.kunci && q.kunci_pg !== r.kunci) masalah.push(`soal ${i + 1}: kunci ${q.kunci_pg}, diminta ${r.kunci}`);
         if (q.bentuk === 'pg' && q.opsi.length === 5) {
           const L = q.opsi.map((o) => o.length), k = 'ABCDE'.indexOf(q.kunci_pg);
-          // Opsi yang sama panjang (mis. urutan nomor kalimat) bukan petunjuk; yang ditandai hanya kunci satu-satunya terpanjang.
-          if (k >= 0 && L[k] === Math.max(...L) && Math.max(...L) > 20 && L.filter((x) => x === L[k]).length === 1) masalah.push(`soal ${i + 1}: kunci menjadi opsi terpanjang (${L.join('/')})`);
+          // Kunci paling panjang atau paling pendek sendiri dengan selisih yang terlihat (QC tim akademik 1 Desember 2026).
+          const menonjol = k >= 0 ? kunciMenonjol(q.opsi, k) : null;
+          if (menonjol) masalah.push(`soal ${i + 1}: kunci menjadi opsi paling ${menonjol} sendiri (${L.join('/')})`);
         }
       });
       if (/SATU (teks bacaan|stimulus)/.test(md)) {

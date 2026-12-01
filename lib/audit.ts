@@ -1,8 +1,9 @@
 import { BARIS, SUBTES_INFO, barisSubtes, sebaranLatsol } from './mapping';
 import { artefakAngka } from './richtext';
-import { STANDAR, bacaanSesuai, masalahFormat } from './standar';
+import { STANDAR, STANDAR_LATSOL, bacaanSesuai, masalahFormat, simpangLatsol } from './standar';
 import type { Batch, Soal } from './types';
 import { sidikIsi } from './variasi/famili';
+import { konteksSoal } from './variasi/konteks';
 import { kerangkaSoal, skenarioSoal } from './variasi/skenario';
 
 export type HasilAudit = { ok: boolean; galat: string[]; peringatan: string[]; kunci: Record<string, number[]>; tingkat: Record<string, number> };
@@ -88,7 +89,7 @@ export function auditBatch(b: Batch): HasilAudit {
       const ids = pk.subtes[subtes] ?? [];
       const target = pk.jenis === 'to'
         ? Object.fromEntries(barisSubtes(subtes).filter((x) => x.kuotaTO > 0).map((x) => [x.id, x.kuotaTO]))
-        : sebaranLatsol(subtes, b.pengaturan.latsol, b.pengaturan.latsolBlok, b.pengaturan.latsolBab)[pk.nomor - 1] ?? {};
+        : sebaranLatsol(subtes, b.pengaturan.latsol, b.pengaturan.latsolBlok, b.pengaturan.latsolBab, b.pengaturan.latsolKelompok)[pk.nomor - 1] ?? {};
       const kuota = pk.jenis === 'to' ? SUBTES_INFO[subtes].soalTO : SUBTES_INFO[subtes].soalLatsol;
       const kurang = b.kekurangan.filter((k) => k.paketId === pk.id && k.subtes === subtes).reduce((a, k) => a + k.kurang, 0);
       if (ids.length + kurang !== kuota) galat.push(`${pk.id} ${subtes}: ${ids.length} soal + ${kurang} kurang ≠ kuota ${kuota}`);
@@ -106,7 +107,9 @@ export function auditBatch(b: Batch): HasilAudit {
         peta.set(id, pk.id);
         if (pk.jenis === 'latsol' && pakaiTO.has(id) && !b.pengaturan.ulangLatsol) galat.push(`${id} dipakai di ${pakaiTO.get(id)} dan ${pk.id}`);
         // Sidik tersimpan dan sidik isi (tanpa urutan opsi): soal variasi lama menyimpan sidik yang ikut menghitung urutan opsi.
-        for (const k of new Set([s.sidik, 'isi:' + sidikIsi(s)])) {
+        // Soal bacaan dibandingkan bersama bacaannya: soal pengurutan kalimat di dua bacaan berbeda bisa ber-stem dan beropsi sama
+        // persis (mis. "Kalimat (6)–(10) … (7)-(10)-(9)-(6)-(8)"), padahal isinya berbeda (1 Desember 2026).
+        for (const k of new Set([s.sidik, 'isi:' + sidikIsi(s) + (s.stimulusId ? '@' + s.stimulusId : '')])) {
           const lain = sidik.get(k);
           if (lain && lain !== id) galat.push(`${id} kembar isi dengan ${lain}`);
           sidik.set(k, id);
@@ -123,6 +126,12 @@ export function auditBatch(b: Batch): HasilAudit {
           if (lain) peringatan.push(`${pk.id} ${subtes} ${id}: kerangka cerita sama dengan ${lain} (${kr})`);
           else kerangka.set(kr, `${pk.id} ${subtes} ${id}`);
         }
+        // Konteks stimulus PU (pelaku/latar pembuka, lib/variasi/konteks.ts) sebaiknya tidak terulang di batch (QC 30 Nov 2026).
+        for (const kt of konteksSoal(s)) {
+          const lain = kerangka.get(kt);
+          if (lain) peringatan.push(`${pk.id} ${subtes} ${id}: konteks stimulus sama dengan ${lain} (${kt.slice(8)})`);
+          else kerangka.set(kt, `${pk.id} ${subtes} ${id}`);
+        }
         if (s.stimulusId) {
           const sp = stimPaket.get(s.stimulusId);
           if (sp && sp !== pk.id && !(b.pengaturan.ulangLatsol && pk.jenis === 'latsol')) galat.push(`stimulus ${s.stimulusId} terpecah di ${sp} dan ${pk.id}`);
@@ -138,6 +147,11 @@ export function auditBatch(b: Batch): HasilAudit {
       }
       for (const [barisId, n] of Object.entries(per)) if (n > (target[barisId] ?? 0)) galat.push(`${pk.id} ${subtes}: subbab ${barisId} ${n} soal, kuota ${target[barisId] ?? 0}`);
       if (b.pengaturan.standar && pk.jenis === 'to') periksaStandar(b, pk.id, subtes, ids, kurang, galat, peringatan);
+      // Standar latsol (panduan produksi F.2, QC 1 Desember 2026): 4 HOTS, minimal 1 Table dan 1 Short Answer.
+      if (b.pengaturan.standar && b.pengaturan.latsolKelompok && pk.jenis === 'latsol' && !kurang) {
+        const xs = ids.map((id) => b.soal[id]).filter(Boolean);
+        if (simpangLatsol(xs)) peringatan.push(`${pk.id} ${subtes}: HOTS ${xs.filter((s) => s.tingkat === 'hots').length}, Table ${xs.filter((s) => s.bentuk === 'bs').length}, Short Answer ${xs.filter((s) => s.bentuk === 'isian').length}; standar latsol ${STANDAR_LATSOL.hots} HOTS, minimal ${STANDAR_LATSOL.bs} Table dan ${STANDAR_LATSOL.isian} Short Answer`);
+      }
     }
     const k = kunci[pk.id], total = k.reduce((a, x) => a + x, 0);
     if (total >= 50 && Math.max(...k) > total * 0.32) peringatan.push(`${pk.id}: sebaran kunci timpang A–E ${k.join('/')}`);

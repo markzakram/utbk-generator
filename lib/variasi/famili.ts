@@ -213,8 +213,9 @@ export function soalPG(r: Rng, a: {
   const semua: Opsi[] = [{ teks: a.kunci }, ...a.pengecoh];
   const unik = new Set(semua.map((o) => o.teks.replace(/\s+/g, ' ').trim()));
   if (unik.size !== 5 || semua.some((o) => !o.teks.trim() || artefakAngka(o.teks))) return null;
-  // Kunci yang paling panjang sendiri mudah ditebak (QC tim akademik, PU nomor 7 dan 12).
-  if (!a.urutan && kunciTerpanjang(semua.map((o) => o.teks), 0)) return null;
+  // Kunci yang paling panjang sendiri (QC tim akademik, PU nomor 7 dan 12) atau paling pendek sendiri (QC 1 Desember 2026)
+  // mudah ditebak tanpa mengerjakan.
+  if (!a.urutan && kunciMenonjol(semua.map((o) => o.teks), 0)) return null;
   const urut = a.urutan ? a.urutan.map((t) => semua.find((o) => o.teks === t)!) : r.shuffle(semua);
   const kunci = urut.findIndex((o) => o.teks === a.kunci);
   const huruf = 'ABCDE';
@@ -257,10 +258,26 @@ export function soalPernyataan(r: Rng, a: {
  * panjangnya tidak memberi petunjuk.
  */
 export function kunciTerpanjang(opsi: string[], kunci: number): boolean {
-  const pj = opsi.map((o) => o.replace(/\$[^$]*\$/g, 'x').trim().length);
-  if (pj[kunci] < 30) return false;
-  const lain = Math.max(...pj.filter((_, i) => i !== kunci));
-  return pj[kunci] > lain * 1.15 && pj[kunci] - lain >= 8;
+  return kunciMenonjol(opsi, kunci) === 'panjang';
+}
+
+/** Panjang opsi seperti yang terbaca peserta: rumus LaTeX dihitung satu huruf, spasi beruntun satu. */
+const panjangOpsi = (o: string) => o.replace(/\$[^$]*\$/g, 'x').replace(/\s+/g, ' ').trim().length;
+/**
+ * Kunci yang menonjol karena panjangnya (QC tim akademik 1 Desember 2026: "jawaban yang benar jangan panjang sendiri atau
+ * pendek sendiri"): kunci satu-satunya terpanjang atau terpendek dengan selisih yang terlihat, yaitu paling sedikit 8 huruf
+ * dan 12% dari opsi terdekat (selisih satu kata "tidak" pada pernyataan logika belum terlihat menonjol). Selisih kecil wajar dan dibiarkan: bila kunci tidak pernah boleh menjadi opsi terpanjang atau
+ * terpendek, peserta justru bisa membuang kedua opsi itu. Opsi yang semuanya pendek (di bawah 20 huruf: angka, kata, nama)
+ * tidak dinilai karena panjangnya tidak memberi petunjuk.
+ */
+export function kunciMenonjol(opsi: string[], kunci: number): 'panjang' | 'pendek' | null {
+  const pj = opsi.map(panjangOpsi);
+  if (Math.max(...pj) < 20) return null;
+  const k = pj[kunci], lain = pj.filter((_, i) => i !== kunci);
+  const atas = Math.max(...lain), bawah = Math.min(...lain);
+  if (k > atas && k - atas >= 8 && k >= atas * 1.12) return 'panjang';
+  if (k < bawah && bawah - k >= 8 && bawah >= k * 1.12) return 'pendek';
+  return null;
 }
 
 export function soalIsian(a: {
