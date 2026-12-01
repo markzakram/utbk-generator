@@ -769,11 +769,14 @@ HOTS, Table, dan Short Answer ditetapkan per soal, dan huruf kunci dibagi rata.
 - **9 soal stok umum tanpa tanda latsol**, untuk TO maupun latsol: HOTS PU-003/005/013/014/015, HOTS PK-076/079, dan Table PK-073/081. Ditulis 2 subagen, lolos penjawab buta 9/9; stok AI kini 2.943.
 - **Cadangan benturan skenario di TO.** Bila skenario logika di TO berbenturan dan tidak ada pengganti sejenis, `tukarBerulang` kini mengambil calon berbentuk sama, lalu sama-sama HOTS/nonHOTS, lalu calon apa pun. Sebelumnya nomor itu dibiarkan kosong (seed SNBT-27 TO 10 sempat kurang 1 PU).
 
+- **8 soal Table PK** (PK-070, 072, 074, 076, 078, 079, 083, 088; tingkat sedang; stok umum). Sebelumnya soal Table PK hanya ada di tiga subbab (PK-084 variasi, PK-073, PK-081). Karena kuota TO 1 per subbab, Table kedua tiap TO harus dari PK-073 atau PK-081. Pada SNBT-27, TO 8–10 hanya mendapat 1 Table, dan latsol 4 dan 5 (yang tidak memuat PK-084) tidak mendapat Table. Ditulis 2 subagen, lolos penjawab buta 8/8; stok AI kini 2.951.
+
 Hasil pada 6 seed (UTBK-2027, PILOT-7, COBA-1, SNBT-27, UJI-A, UJI-B):
 - Tidak ada nomor kosong, tidak ada galat, dan kunci menonjol 0.
-- Konteks PU antar-TO 1–2 per batch, turun dari 0–3 karena TO punya soal PU baru.
-- Standar PU TO tetap 10/10.
-- Latsol 35/35 di 5 seed. Di SNBT-27, latsol 4 dan 5 PK tidak punya Table, karena soal Table PK seed itu habis dipakai TO; TO PK-nya pun hanya 7/10, keterbatasan stok Table PK yang sudah ada sebelumnya.
+- Latsol 35/35 di keenam seed.
+- Konteks PU antar-TO 1–2 per batch.
+- Standar PU dan PK TO 10/10, termasuk bentuk PK SNBT-27 yang dulu 5/10.
+- Standar TO yang kadang di bawah 10/10 tinggal HOTS/bentuk LBI dan LBE, sama seperti sebelum QC ini.
 
 Batch v5 dirakit sebelum aturan ini, tetapi latsolnya sudah 35/35 karena TO-nya tidak dirakit ulang.
 
@@ -786,12 +789,13 @@ Batch v5 dirakit sebelum aturan ini, tetapi latsolnya sudah 35/35 karena TO-nya 
 - `verify:famili` 48.774 cek;
 - `verify:ai` 505 cek;
 - `verify:baca` 17 cek;
-- `verify:rumus` 112.035 cek, termasuk rumus soal baru.
+- `verify:rumus` 115.246 cek, termasuk rumus soal baru.
 
-**Pemakaian token.** ±7,2 juta token subagen:
+**Pemakaian token.** ±7,7 juta token subagen:
 - tahap 1, 13 penulis dan 5 penjawab buta: ±3,9 juta;
 - tahap 2, 9 penulis dan 3 penjawab buta: ±2,8 juta;
-- 9 soal stok umum, 2 penulis dan 1 penjawab buta: ±0,5 juta.
+- 9 soal stok umum, 2 penulis dan 1 penjawab buta: ±0,5 juta;
+- 8 soal Table PK, 2 penulis dan 1 penjawab buta: ±0,5 juta.
 
 ## Stok AI dan paket akhir · 4 November 2026 (sebelum standar)
 
