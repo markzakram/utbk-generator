@@ -890,7 +890,7 @@ Permintaan pengguna: periksa seluruh hasil generator dan pastikan revisi QC tim 
   - TO-2, TO-3, TO-4, dan TO-6 PU; TO-4 PBM; TO-5 PM;
   - Latsol 1–5 PU dan PK;
   - ditambah naskah, kunci, CSV, dan JSON.
-- **v6 tetap ada.**
+- **v6 dihapus** atas permintaan pengguna; v7 menggantikannya.
 
 **Yang belum bisa ditutup tanpa soal baru.**
 - 9 konteks latsol vs TO di v7 (mis. kereta komuter, futsal, kantin, klinik tidur). Tidak ada soal sejenis bersubbab sama yang bersih, karena sebaran subbab latsol per paket harus tetap. Antar-TO tetap 0.

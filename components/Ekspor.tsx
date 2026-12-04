@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { csvBatch } from '@/lib/ekspor/data';
-import { dokumenKunci, dokumenNaskah, dokumenSiadu, ukuranGambar, type MuatGambar } from '@/lib/ekspor/word';
+import { berkasSiadu, dokumenKunci, dokumenNaskah, dokumenSiadu, ukuranGambar, type MuatGambar } from '@/lib/ekspor/word';
 import type { Batch } from '@/lib/types';
 import type { Tampilan } from './Aplikasi';
 import KartuSoal from './KartuSoal';
 
-type Pilihan = { siadu: boolean; soal: boolean; pembahasan: boolean; kunci: boolean; csv: boolean; json: boolean };
+type Pilihan = { siadu: boolean; siaduLatex: boolean; soal: boolean; pembahasan: boolean; kunci: boolean; csv: boolean; json: boolean };
 
 function unduh(data: BlobPart, nama: string, tipe: string) {
   const url = URL.createObjectURL(new Blob([data], { type: tipe }));
@@ -35,7 +35,7 @@ const muatGambar: MuatGambar = async (src) => {
 };
 
 export default function Ekspor({ batch, buka }: { batch: Batch | null; buka: (t: Tampilan) => void }) {
-  const [pilih, setPilih] = useState<Pilihan>({ siadu: true, soal: true, pembahasan: true, kunci: true, csv: true, json: true });
+  const [pilih, setPilih] = useState<Pilihan>({ siadu: true, siaduLatex: true, soal: true, pembahasan: true, kunci: true, csv: true, json: true });
   const [paket, setPaket] = useState<string>('semua');
   const [proses, setProses] = useState<string | null>(null);
   const [cetak, setCetak] = useState<null | 'soal' | 'pembahasan'>(null);
@@ -57,13 +57,15 @@ export default function Ekspor({ batch, buka }: { batch: Batch | null; buka: (t:
     const berkas: Record<string, Uint8Array> = {};
     const tambah = async (nama: string, doc: InstanceType<typeof D.Document>) => { berkas[nama] = new Uint8Array(await (await D.Packer.toBlob(doc)).arrayBuffer()); };
     try {
-      if (pilih.siadu) {
+      // Dua keluaran SiAdu: equation Word (siadu-equation/) dan rumus teks $$LaTeX$$ (siadu-latex/).
+      const cara = ([['equation', pilih.siadu], ['latex', pilih.siaduLatex]] as const).filter(([, ya]) => ya).map(([c]) => c);
+      if (cara.length) {
         let n = 0;
-        const total = daftar.reduce((a, pk) => a + batch.pengaturan.subtes.filter((s) => (pk.subtes[s] ?? []).length).length, 0);
-        for (const pk of daftar) for (const s of batch.pengaturan.subtes) {
+        const total = cara.length * daftar.reduce((a, pk) => a + batch.pengaturan.subtes.filter((s) => (pk.subtes[s] ?? []).length).length, 0);
+        for (const c of cara) for (const pk of daftar) for (const s of batch.pengaturan.subtes) {
           if (!(pk.subtes[s] ?? []).length) continue;
-          setProses(`Menyiapkan SiAdu ${pk.id} ${s} (${++n}/${total})…`);
-          await tambah(`siadu/${pk.id.replace(' ', '-')}/${pk.id.replace(' ', '-')}-${s}-siadu.docx`, await dokumenSiadu(D, muatGambar, batch, pk, s));
+          setProses(`Menyiapkan SiAdu ${c === 'latex' ? 'LaTeX' : 'equation'} ${pk.id} ${s} (${++n}/${total})…`);
+          await tambah(berkasSiadu(pk, s, c), await dokumenSiadu(D, muatGambar, batch, pk, s, true, c));
         }
       }
       if (pilih.soal) { setProses('Menyiapkan naskah soal…'); await tambah('naskah-soal.docx', await dokumenNaskah(D, muatGambar, batch, daftar, 'soal')); }
@@ -95,7 +97,7 @@ export default function Ekspor({ batch, buka }: { batch: Batch | null; buka: (t:
           </div>
           <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
             <legend className="small" style={{ marginBottom: 6 }}>Isi ZIP</legend>
-            {([['siadu', 'Word format input SiAdu (per paket × subtes)'], ['soal', 'Naskah soal (Word, rumus bisa disunting)'], ['pembahasan', 'Naskah soal + pembahasan (Word)'],
+            {([['siadu', 'Word SiAdu, rumus equation Word (folder siadu-equation)'], ['siaduLatex', 'Word SiAdu, rumus teks $$LaTeX$$ (folder siadu-latex)'], ['soal', 'Naskah soal (Word, rumus bisa disunting)'], ['pembahasan', 'Naskah soal + pembahasan (Word)'],
               ['kunci', 'Kunci jawaban (Word)'], ['csv', 'CSV per soal'], ['json', 'JSON batch (cadangan, bisa dibuka lagi)']] as const).map(([k, label]) => (
               <label key={k} className="row" style={{ gap: 8, padding: '4px 0', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <input type="checkbox" checked={pilih[k]} onChange={(e) => setPilih({ ...pilih, [k]: e.target.checked })} />{label}
@@ -111,7 +113,7 @@ export default function Ekspor({ batch, buka }: { batch: Batch | null; buka: (t:
         </section>
         <section className="card side">
           <h2>Catatan SiAdu</h2>
-          <p className="small" style={{ marginTop: 0 }}>Format Word mengikuti dokumen guru: Soal N, Category, Lesson, Chapter, Bentuk Soal, Tingkat Kesulitan, soal, Jawaban, Pembahasan. Rumus ditulis <code>$$LaTeX$$</code>.</p>
+          <p className="small" style={{ marginTop: 0 }}>Format Word mengikuti dokumen guru: Soal N, Category, Lesson, Chapter, Bentuk Soal, Tingkat Kesulitan, soal, Jawaban, Pembahasan. Chapter berisi <code>Paket N</code> (TO N maupun Latsol N), karena nomor soal dalam paket tidak boleh diacak. Ada dua keluaran: rumus sebagai equation Word (folder <code>siadu-equation</code>) atau sebagai teks <code>$$LaTeX$$</code> (folder <code>siadu-latex</code>). Angka tanpa operasi dan kunci Short Answer selalu teks biasa.</p>
           {isiAda && <div className="note amber">Auto Input SiAdu v2.6.1 baru mendukung <strong>Option New</strong>. Soal <strong>Short Answer</strong> (isian) dan <strong>Table</strong> (Benar/Salah) tetap ada di Word, tetapi perlu input manual atau pembaruan importir.</div>}
         </section>
       </div>

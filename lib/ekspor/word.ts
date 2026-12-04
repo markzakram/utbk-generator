@@ -13,6 +13,20 @@ const HURUF = 'ABCDE';
 const TINGKAT: Record<string, string> = { mudah: 'Mudah', sedang: 'Sedang', sulit: 'Sulit', hots: 'Hots' };
 const BENTUK: Record<string, string> = { pg: 'Option New', isian: 'Short Answer', bs: 'Table' };
 
+/**
+ * Isi rumus yang hanya berupa angka (boleh bertanda minus, pemisah ribuan titik, desimal koma, atau persen) sebagai teks biasa,
+ * misalnya "36", "-2", "2,5", "1.250", "40%". Rumus yang memuat operasi, variabel, atau perintah LaTeX lain menghasilkan null.
+ */
+export function angkaSaja(latex: string): string | null {
+  const s = latex.trim().replace(/\{([.,])\}/g, '$1').replace(/\\%/g, '%').replace(/\s+/g, '');
+  return /^[-−]?\d+(?:\.\d{3})*(?:,\d+)?%?$/.test(s) ? s.replace('−', '-') : null;
+}
+
+/** Kunci Short Answer selalu teks polos: tanpa $ dan tanpa perintah LaTeX (peserta mengetik jawabannya). */
+export function kunciPolos(kunci: string): string {
+  return kunci.replace(/\$([^$]*)\$/g, (_, x: string) => angkaSaja(x) ?? x).replace(/\{([.,])\}/g, '$1').replace(/\\%/g, '%').replace(/\$/g, '').trim();
+}
+
 /** Ukuran piksel dari kepala berkas PNG/JPEG/GIF. */
 export function ukuranGambar(data: Uint8Array): { lebar: number; tinggi: number; type: Gambar['type'] } | null {
   const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
@@ -30,7 +44,15 @@ export function ukuranGambar(data: Uint8Array): { lebar: number; tinggi: number;
   return null;
 }
 
-type Opsi = { D: typeof Docx; muat: MuatGambar; siadu: boolean };
+/**
+ * Cara menulis rumus di Word SiAdu (4 Desember 2026, pengguna meminta dua keluaran):
+ * - 'equation': equation Word (OMML), seperti dokumen guru siap input (QC 3); importir SiAdu mengubahnya menjadi $$LaTeX$$.
+ * - 'latex': teks $$LaTeX$$ apa adanya (pembatas tampilan MathJax SiAdu), tanpa equation dan tanpa gambar rumus.
+ * Di kedua cara, angka saja dan kunci Short Answer tetap teks biasa.
+ */
+export type CaraRumus = 'equation' | 'latex';
+
+type Opsi = { D: typeof Docx; muat: MuatGambar; siadu: boolean; rumus?: CaraRumus };
 
 /**
  * Teks sebaris -> run docx. Rumus selalu menjadi equation Word (OMML), sama dengan dokumen guru yang siap input SiAdu
@@ -40,7 +62,9 @@ async function runs(o: Opsi, teks: string, tebal = false): Promise<Docx.Paragrap
   const { D } = o;
   const hasil: Docx.ParagraphChild[] = [];
   // Rumus yang bersebelahan digabung agar SiAdu tidak menerima "$$a$$$$b$$".
-  const bagian = potong(teks).reduce<ReturnType<typeof potong>>((acc, p) => {
+  // Angka saja ($36$, $-2$, $2{,}5$) ditulis sebagai teks biasa, bukan equation: importir SiAdu mengubah setiap equation
+  // menjadi $$...$$, dan angka tanpa operasi tidak perlu LaTeX (permintaan pengguna 4 Desember 2026, tabel PM "Hari ke-").
+  const bagian = potong(teks).map((p) => (p.t === 'math' && angkaSaja(p.s) !== null ? { t: 'teks' as const, s: angkaSaja(p.s)! } : p)).reduce<ReturnType<typeof potong>>((acc, p) => {
     const akhir = acc[acc.length - 1];
     if (o.siadu && p.t === 'math' && akhir?.t === 'math') akhir.s += ' ' + p.s;
     // Tanda $ lepas yang diketik guru di sebelah rumus akan merusak penanda $$ SiAdu.
@@ -51,7 +75,7 @@ async function runs(o: Opsi, teks: string, tebal = false): Promise<Docx.Paragrap
   for (const p of bagian) {
     // Larik puisi dipisah baris baru di dalam satu paragraf (bait).
     if (p.t === 'teks') p.s.split('\n').forEach((x, k) => hasil.push(new D.TextRun({ text: x, bold: tebal || p.b, italics: p.i, strike: p.coret, ...(k ? { break: 1 } : {}) })));
-    else if (p.t === 'math') hasil.push(await rumus(o, p.s));
+    else if (p.t === 'math') hasil.push(o.rumus === 'latex' ? new D.TextRun({ text: `$$${p.s}$$`, bold: tebal }) : await rumus(o, p.s));
     else {
       const g = await o.muat(p.src);
       if (g) hasil.push(gambarRun(D, g, 300));
@@ -121,7 +145,7 @@ async function blok(o: Opsi, xs: Blok[]): Promise<(Docx.Paragraph | Docx.Table)[
 export function teksKunci(s: Soal): string {
   if (s.bentuk === 'pg') return HURUF[s.kunci as number];
   if (s.bentuk === 'bs') return (s.kunci as string[]).map((k, i) => `${i + 1} ${k}`).join('; ');
-  return String(s.kunci);
+  return kunciPolos(String(s.kunci));
 }
 
 async function badanSoal(o: Opsi, s: Soal, stim: Stimulus | undefined, ulangStimulus: boolean) {
@@ -138,16 +162,33 @@ async function badanSoal(o: Opsi, s: Soal, stim: Stimulus | undefined, ulangStim
  * Dokumen Word format input SiAdu (sama dengan dokumen guru): Soal N, Category, Lesson, Chapter, Bentuk Soal,
  * Tingkat Kesulitan, stimulus+stem, opsi/pernyataan, Jawaban, Pembahasan. Stimulus diulang di setiap soal.
  */
-export async function dokumenSiadu(D: typeof Docx, muat: MuatGambar, b: Batch, pk: Paket, subtes: Subtes, denganPembahasan = true) {
-  const o: Opsi = { D, muat, siadu: true };
+/**
+ * Chapter SiAdu: "Paket N" untuk TO N dan juga untuk latsol N, bukan nama subbab (permintaan pengguna 3 Desember 2026).
+ * Urutan nomor dalam satu paket tidak boleh diacak (bacaan bersama berurutan, nomor mengikuti mapping), sama seperti chapter
+ * Reading di TOEFL generator. Pengguna memilih "Paket N" juga untuk latsol, jadi TO N dan Latsol N memakai nama chapter yang sama;
+ * pemisahnya ada di tryout/paket SiAdu tempat berkas diunggah.
+ */
+export const chapterSiadu = (pk: Pick<Paket, 'nomor'>) => `Paket ${pk.nomor}`;
+
+/**
+ * Jalur berkas SiAdu per cara rumus, dua folder sejajar di akar ZIP/output:
+ * `siadu-equation/TO-1/TO-1-PU-siadu-equation.docx` dan `siadu-latex/TO-1/TO-1-PU-siadu-latex.docx`.
+ */
+export const berkasSiadu = (pk: Pick<Paket, 'id'>, subtes: Subtes, cara: CaraRumus = 'equation') => {
+  const p = pk.id.replace(' ', '-');
+  return `siadu-${cara}/${p}/${p}-${subtes}-siadu-${cara}.docx`;
+};
+
+export async function dokumenSiadu(D: typeof Docx, muat: MuatGambar, b: Batch, pk: Paket, subtes: Subtes, denganPembahasan = true, cara: CaraRumus = 'equation') {
+  const o: Opsi = { D, muat, siadu: true, rumus: cara };
   const anak: (Docx.Paragraph | Docx.Table)[] = [
     await para(o, `UTBK SNBT 2027 — ${pk.id} · ${SUBTES_INFO[subtes].nama}`, true),
-    await para(o, `Format input SiAdu · ${(pk.subtes[subtes] ?? []).length} soal · seed ${b.seed} · versi ${b.versi}`),
+    await para(o, `Format input SiAdu · rumus ${cara === 'latex' ? 'teks LaTeX' : 'equation Word'} · ${(pk.subtes[subtes] ?? []).length} soal · seed ${b.seed} · versi ${b.versi}`),
   ];
   for (const [i, id] of (pk.subtes[subtes] ?? []).entries()) {
     const s = b.soal[id];
     anak.push(new D.Paragraph({ style: 'SiaduSoal', keepNext: true, children: [new D.TextRun('Soal ' + (i + 1))] }));
-    anak.push(await para(o, 'Category: UTBK SNBT', true), await para(o, 'Lesson: ' + SUBTES_INFO[subtes].lesson, true), await para(o, 'Chapter: ' + BARIS[s.barisId].label, true));
+    anak.push(await para(o, 'Category: UTBK SNBT', true), await para(o, 'Lesson: ' + SUBTES_INFO[subtes].lesson, true), await para(o, 'Chapter: ' + chapterSiadu(pk), true));
     anak.push(await para(o, 'Bentuk Soal: ' + BENTUK[s.bentuk]), await para(o, 'Tingkat Kesulitan: ' + TINGKAT[s.tingkat]));
     anak.push(...await badanSoal(o, s, s.stimulusId ? b.stimulus[s.stimulusId] : undefined, true));
     anak.push(new D.Paragraph({ style: 'SiaduJawaban', children: [new D.TextRun('Jawaban: ' + teksKunci(s))] }));

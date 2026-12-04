@@ -25,6 +25,8 @@ export function cekSoal(s: Soal): string[] {
     if (!Array.isArray(k) || k.length !== s.pernyataan?.length) g.push('kunci B/S tidak sejumlah pernyataan');
     else if (!k.every((x) => s.kategori?.includes(x))) g.push('kunci B/S di luar kategori');
   } else if (typeof s.kunci !== 'string' || !s.kunci.trim()) g.push('kunci isian kosong');
+  // Short Answer dicocokkan dengan ketikan peserta, jadi kuncinya teks polos tanpa LaTeX (4 Desember 2026).
+  else if (/[$\\{}^]/.test(s.kunci)) g.push('kunci isian memuat LaTeX; Short Answer harus teks polos');
   return g;
 }
 

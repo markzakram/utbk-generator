@@ -38,7 +38,7 @@
       },
       "catatan": [
         "menjalankan npm run generate (scripts/generate.ts); tanpa API key dan tanpa internet",
-        "hasil di output/<batch>-<seed>/: siadu/<paket>/*.docx, naskah-soal.docx, naskah-pembahasan.docx, kunci.docx, soal.csv, batch.json, laporan.txt",
+        "hasil di output/<batch>-<seed>/: siadu-equation/<paket>/*.docx, siadu-latex/<paket>/*.docx, naskah-soal.docx, naskah-pembahasan.docx, kunci.docx, soal.csv, batch.json, laporan.txt",
         "ringkasan menyebut jumlah paket, soal terisi, kurang, dan audit; kekurangan per paket × subtes ada di laporan.txt",
         "soal AI hanya terpakai setelah disetujui di Telaah AI dan diimpor (npm run ai -- impor)"
       ],

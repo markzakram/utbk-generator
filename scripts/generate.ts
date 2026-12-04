@@ -1,7 +1,7 @@
 /**
  * Buat batch paket dari baris perintah dan tulis semua ekspor ke output/<batch>/.
  *   npm run generate -- --profil 10to5latsol --seed UTBK-2027 [--tanpa-variasi] [--tanpa-ai] [--revisi] [--ulang-latsol]
- *                       [--bank tidak|cadangan|utama] [--subtes PU,PK] [--to 10] [--latsol 5] [--ekspor siadu,naskah,kunci,csv,json]
+ *                       [--bank tidak|cadangan|utama] [--subtes PU,PK] [--to 10] [--latsol 5] [--ekspor siadu-equation,siadu-latex,naskah,kunci,csv,json]
  *   npm run generate -- --dari output/<batch>                     ekspor ulang tanpa merakit
  *   npm run generate -- --lanjut output/<batch> --to 1 --seed ..  tambah TO tanpa mengubah paket lama dan tanpa mengulang isinya
  *   npm run generate -- --lanjut output/<batch> --to 0 --latsol 5 --seed ..  tambah latsol dengan cara yang sama
@@ -13,7 +13,7 @@ import { auditBatch } from '@/lib/audit';
 import { csvBatch } from '@/lib/ekspor/data';
 import sharp from 'sharp';
 import { ringkasStandar } from '@/lib/standar';
-import { dokumenKunci, dokumenNaskah, dokumenSiadu, ukuranGambar, type MuatGambar } from '@/lib/ekspor/word';
+import { berkasSiadu, dokumenKunci, dokumenNaskah, dokumenSiadu, ukuranGambar, type MuatGambar } from '@/lib/ekspor/word';
 import { lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
 import { SUBTES, type Batch, type Pengaturan, type ProfilId, type Subtes } from '@/lib/types';
 
@@ -34,7 +34,7 @@ if (arg('bank')) {
   if (!['tidak', 'cadangan', 'utama'].includes(arg('bank')!)) throw new Error('--bank harus tidak, cadangan, atau utama');
   p.pakaiBank = arg('bank') as Pengaturan['pakaiBank'];
 }
-const ekspor = new Set((arg('ekspor') ?? 'siadu,naskah,kunci,csv,json').split(','));
+const ekspor = new Set((arg('ekspor') ?? 'siadu-equation,siadu-latex,naskah,kunci,csv,json').split(','));
 
 export const muatGambarFs: MuatGambar = async (src) => {
   // Visual soal berupa SVG diubah menjadi PNG, karena Word dan SiAdu memerlukan gambar raster.
@@ -69,12 +69,15 @@ async function main() {
   const keluar = path.join(AKAR, 'output', `${b.id}-${p.seed}`);
   fs.mkdirSync(keluar, { recursive: true });
   const tulis = async (nama: string, doc: D.Document) => fs.writeFileSync(path.join(keluar, nama), await D.Packer.toBuffer(doc));
-  if (ekspor.has('siadu')) {
+  // Dua keluaran SiAdu (4 Desember 2026): siadu-equation/ dengan equation Word dan siadu-latex/ dengan rumus teks $$LaTeX$$.
+  // "siadu" di --ekspor berarti keduanya.
+  for (const cara of ['equation', 'latex'] as const) {
+    if (!ekspor.has(`siadu-${cara}`) && !ekspor.has('siadu')) continue;
     for (const pk of b.paket) for (const s of p.subtes) {
       if (!(pk.subtes[s] ?? []).length) continue;
-      const dir = path.join(keluar, 'siadu', pk.id.replace(' ', '-'));
-      fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, `${pk.id.replace(' ', '-')}-${s}-siadu.docx`), await D.Packer.toBuffer(await dokumenSiadu(D, muatGambarFs, b, pk, s)));
+      const f = path.join(keluar, berkasSiadu(pk, s, cara));
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, await D.Packer.toBuffer(await dokumenSiadu(D, muatGambarFs, b, pk, s, true, cara)));
     }
   }
   if (ekspor.has('naskah')) {

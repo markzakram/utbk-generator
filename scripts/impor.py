@@ -372,7 +372,8 @@ def main():
                     kunci = kunci_bs(jawaban, kategori, len(pernyataan or []))
                     if kunci is None: masalah.append(f'kunci B/S tidak cocok dengan {len(pernyataan or [])} pernyataan {kategori}: {jawaban[:80]!r}')
                 else:
-                    kunci = lepas_escape(bersih_bintang(jawaban)).strip().rstrip('.')
+                    # Short Answer dicocokkan dengan ketikan peserta: kunci teks polos, tanpa tanda $ rumus (4 Desember 2026).
+                    kunci = lepas_escape(bersih_bintang(jawaban)).replace('$', '').strip().rstrip('.')
                     if not kunci: masalah.append('kunci isian kosong')
                 materi = re.sub(r'\s+', ' ', bersih_bintang(meta.get('materi', ''))).strip()
                 baris_id = peta_materi(materi, subtes, baris_map[subtes], override)
