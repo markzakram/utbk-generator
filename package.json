@@ -11,6 +11,7 @@
     "mapping": "python -I scripts/mapping.py",
     "impor": "python -I scripts/ekstrak.py && python -I scripts/impor.py",
     "generate": "tsx scripts/generate.ts",
+    "lip": "tsx scripts/lip.ts",
     "ai": "tsx scripts/ai.ts",
     "verify": "npm run verify:mapping && npm run verify:impor && npm run verify:rakit && npm run verify:famili && npm run verify:ai && npm run verify:baca && npm run verify:rumus",
     "verify:baca": "tsx scripts/verify-baca.ts",

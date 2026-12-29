@@ -1,0 +1,283 @@
+import { isian, par, pg, tab, tabelBS, urut, type PaketLip } from './tipe';
+import { grafikXY, jaringMakanan } from './visual';
+
+export const TO_09: PaketLip = {
+  nomor: 9, versi: 1,
+  bacaan: [
+    {
+      bidang: 'Fisika', topik: 'Laju perahu', visual: 'Grafik laju terhadap jumlah penumpang', rekaan: 'Data simulasi',
+      isi: [
+        ...par('**Perahu Penyeberangan Sungai Lamat**',
+          'Perahu motor membawa warga menyusuri sungai. Mesin perahu selalu dijalankan dengan tenaga yang sama. **Laju terhadap air** adalah laju perahu jika airnya diam. Air sungai sendiri mengalir dengan laju 1 meter per sekon (m/s). Jika perahu searah arus, laju terhadap tepi sungai adalah laju terhadap air ditambah laju arus. Jika perahu melawan arus, laju arus menjadi pengurang.',
+          'Makin banyak penumpang, makin dalam badan perahu terbenam sehingga hambatan air bertambah. Grafik berikut menunjukkan hasil pengujian.'),
+        grafikXY({ judul: 'Laju perahu terhadap air', x: { nama: 'Jumlah penumpang (orang)', min: 0, maks: 10, langkah: 1 }, y: { nama: 'Laju terhadap air (m/s)', min: 0, maks: 7, langkah: 0.5 }, seri: [{ nama: 'Laju', titik: [[0, 6], [2, 5.8], [4, 5.5], [6, 5], [8, 4], [10, 2.5]] }] }),
+        ...par('*Data simulasi.*',
+          'Waktu tempuh dihitung dengan membagi jarak dengan laju terhadap tepi sungai. Pengujian hanya dilakukan sampai 10 penumpang karena jumlah itu merupakan batas aman yang ditetapkan pengelola dermaga. Arus sungai dianggap tetap selama pengujian. Setiap pengujian diulang tiga kali pada pagi hari, ketika angin masih lemah.'),
+      ],
+      butir: [
+        pg('Mesin perahu dimatikan dan perahu hanyut terbawa arus. Berapa lajunya menurut pengertian dalam bacaan?', 'Nol terhadap air dan 1 m/s terhadap tepi sungai', [
+          ['Nol terhadap air dan nol terhadap tepi sungai karena mesinnya mati', 'Arus tetap membawa perahu melewati tepi sungai.'],
+          ['1 m/s terhadap air dan nol terhadap tepi sungai', 'Keduanya tertukar.'],
+          ['1 m/s terhadap air dan 1 m/s terhadap tepi sungai', 'Perahu bergerak bersama air, jadi lajunya terhadap air nol.'],
+          ['6 m/s terhadap air dan 7 m/s terhadap tepi sungai', 'Nilai ini berlaku untuk perahu kosong dengan mesin menyala dan searah arus.']],
+        { konsep: 'Pemahaman konsep dasar: menerapkan dua acuan laju pada keadaan baru.', bukti: 'Pengertian “Laju terhadap air” dan kalimat tentang arah arus.', langkah: ['Tanpa mesin, perahu tidak bergerak terhadap air di sekitarnya.', 'Air bergerak 1 m/s terhadap tepi, jadi perahu ikut bergerak 1 m/s terhadap tepi.'], cepat: 'Bayangkan daun yang hanyut: diam terhadap air, bergerak terhadap tepi.' }),
+        urut('Saat melawan arus, perahu harus memiliki laju paling sedikit 4 m/s terhadap tepi sungai. Berapa penumpang paling banyak yang dapat dibawa?', [
+          ['2 orang', 'Syaratnya terpenuhi, tetapi jumlah penumpang masih dapat ditambah.'],
+          ['4 orang', 'Pada 4 orang lajunya 5,5 m/s terhadap air, jadi masih ada kelebihan.'],
+          ['6 orang'],
+          ['8 orang', 'Laju 4 m/s pada 8 orang adalah laju terhadap air. Terhadap tepi, lajunya hanya 3 m/s.'],
+          ['10 orang', 'Pada 10 orang lajunya terhadap tepi hanya $2{,}5 - 1 = 1{,}5$ m/s.']],
+        { konsep: 'Interpretasi grafik: mengubah syarat menjadi nilai sumbu tegak, lalu membaca sumbu mendatar.', bukti: 'Kalimat “Jika perahu melawan arus, laju arus menjadi pengurang” dan garis pada grafik.', visual: 'Laju 5 m/s terhadap air pada 6 penumpang.', langkah: ['Laju terhadap air yang diperlukan: $4 + 1 = 5$ m/s.', 'Pada grafik, laju 5 m/s terletak pada 6 penumpang.', 'Jika penumpang lebih banyak, lajunya kurang dari 5 m/s.'], cepat: 'Tambahkan laju arus dahulu, baru membaca grafik.' }),
+        isian(['Perahu dengan 8 penumpang menempuh jarak 1.200 meter melawan arus. Berapa sekon waktu yang diperlukan?', 'Tuliskan jawaban berupa angka saja, tanpa satuan.'], '400',
+          ['Jawaban 300 memakai laju terhadap air tanpa mengurangi laju arus.', 'Jawaban 240 menambahkan laju arus, padahal perahu melawan arus.'],
+        { konsep: 'Perhitungan kontekstual: menentukan laju terhadap tepi, lalu menghitung waktu.', bukti: 'Titik 8 penumpang pada grafik, laju arus 1 m/s, dan cara menghitung waktu tempuh.', visual: 'Laju 4 m/s terhadap air pada 8 penumpang.', langkah: ['Laju terhadap tepi: $4 - 1 = 3$ m/s.', 'Waktu: $\\frac{1.200}{3} = 400$ sekon.'], cepat: 'Melawan arus berarti kurangi 1 dari laju pada grafik.' }),
+        pg('Seorang penumpang menyatakan, “Lajunya turun 1,5 m/s dari 8 ke 10 orang. Jadi, dengan 12 orang lajunya pasti 1 m/s.” Bagaimana penilaian yang tepat?', 'Tidak dapat dipastikan, sebab 12 orang di luar rentang uji dan penurunannya tidak tetap.', [
+          ['Dapat dipastikan, sebab laju perahu selalu berkurang 1,5 m/s setiap kali dua orang penumpang naik ke perahu.', 'Dari 0 ke 2 orang, lajunya hanya berkurang 0,2 m/s.'],
+          ['Dapat dipastikan, sebab grafik sudah menunjukkan laju untuk 12 penumpang.', 'Grafik berakhir pada 10 penumpang.'],
+          ['Tidak dapat dipastikan, sebab laju perahu tidak dipengaruhi jumlah penumpang.', 'Grafik menunjukkan laju berkurang jika penumpang bertambah.'],
+          ['Tidak dapat dipastikan, sebab arus sungai berhenti ketika penumpangnya banyak.', 'Arus sungai dianggap tetap.']],
+        { konsep: 'Menilai keakuratan informasi: memeriksa ramalan di luar rentang pengukuran.', bukti: 'Kalimat “Pengujian hanya dilakukan sampai 10 penumpang” dan bentuk garis yang makin curam.', langkah: ['Penurunan laju setiap dua orang: 0,2; 0,3; 0,5; 1; dan 1,5 m/s. Nilainya tidak tetap.', 'Tidak ada pengujian pada 12 orang.', 'Karena itu, kata “pasti” tidak didukung data.'], cepat: 'Periksa dua hal: rentang uji dan pola penurunannya.' }),
+      ],
+    },
+    {
+      bidang: 'Biologi', topik: 'Ekosistem hutan kota', visual: 'Jaring makanan hutan kota', rekaan: 'Data simulasi',
+      isi: [
+        ...par('**Siapa yang Menjaga Daun Mahoni**',
+          'Daun mahoni di hutan kota Taman Rimba sering berlubang karena dimakan ulat. Petugas taman mengusulkan penyemprotan racun serangga. Seorang mahasiswi biologi meminta waktu untuk memeriksa peran burung lebih dahulu. Menurutnya, racun dapat ikut membunuh serangga lain yang berguna dan mengurangi makanan burung. Ia menyusun hubungan makan berikut dari pengamatan selama dua bulan.'),
+        jaringMakanan({ judul: 'Jaring makanan di Taman Rimba',
+          organisme: [{ id: 'daun', nama: 'Daun mahoni', x: 200, y: 335 }, { id: 'rumput', nama: 'Biji rumput', x: 460, y: 335 }, { id: 'ulat', nama: 'Ulat', x: 120, y: 240 }, { id: 'belalang', nama: 'Belalang', x: 300, y: 240 }, { id: 'cinenen', nama: 'Burung cinenen', x: 200, y: 145 }, { id: 'pipit', nama: 'Burung pipit', x: 460, y: 215 }, { id: 'alap', nama: 'Alap-alap', x: 330, y: 65 }],
+          panah: [['daun', 'ulat'], ['daun', 'belalang'], ['rumput', 'pipit'], ['ulat', 'cinenen'], ['belalang', 'cinenen'], ['cinenen', 'alap'], ['pipit', 'alap']] }),
+        ...par('Ia kemudian menutup beberapa dahan dengan jaring. Lubang jaring itu cukup besar bagi serangga, tetapi terlalu kecil bagi burung. Dahan lain pada pohon yang sama dibiarkan terbuka sebagai pembanding. Setelah enam minggu, daun yang berlubang pada setiap perlakuan dihitung.'),
+        tab(['Perlakuan', 'Daun yang diperiksa', 'Daun yang rusak'], ['Dahan terbuka', '120', '18'], ['Dahan berjaring', '150', '60']),
+        ...par('*Data simulasi.*', 'Jaring itu juga membuat dahan sedikit lebih teduh daripada dahan yang terbuka. Mahasiswi itu mencatat hal tersebut sebagai kelemahan percobaannya dan berencana memperbaikinya pada pengamatan bulan berikutnya.'),
+      ],
+      butir: [
+        pg('Petugas taman menduga daun di dalam jaring lebih rusak karena keadaan yang teduh, bukan karena burung tidak dapat masuk. Pembanding mana yang paling tepat ditambahkan?', 'Dahan berjaring serupa yang diberi beberapa bukaan besar untuk burung', [
+          ['Dahan berjaring serupa yang diberi racun serangga di seluruh permukaan daunnya', 'Racun mengurangi serangga dan tidak memisahkan pengaruh teduh dari burung.'],
+          ['Dahan terbuka pada pohon jenis lain yang daunnya lebih tebal', 'Jenis pohonnya berubah sehingga ada perbedaan baru.'],
+          ['Dahan berjaring serupa yang diamati selama dua belas minggu', 'Waktu yang lebih lama tidak memisahkan kedua penjelasan.'],
+          ['Dahan terbuka yang dihitung daunnya oleh dua orang petugas', 'Penghitung tambahan hanya memeriksa ketelitian.']],
+        { konsep: 'Analisis eksperimen: membuat pembanding yang sama teduh, tetapi dapat dimasuki burung.', bukti: 'Kalimat “Jaring itu juga membuat dahan sedikit lebih teduh”.', langkah: ['Jaring mengubah dua hal: burung terhalang dan dahan menjadi teduh.', 'Jaring dengan bukaan besar tetap meneduhkan, tetapi burung dapat masuk.', 'Jika kerusakannya rendah seperti dahan terbuka, penjelasan burung menguat.'], cepat: 'Pertahankan teduhnya, kembalikan burungnya.' }),
+        urut('Berapa selisih persentase daun yang rusak antara dahan berjaring dan dahan terbuka?', [
+          ['15 poin persentase', 'Nilai ini adalah persentase kerusakan pada dahan terbuka.'],
+          ['25 poin persentase'],
+          ['28 poin persentase', 'Nilai ini membagi selisih 42 daun dengan 150, padahal jumlah daun kedua perlakuan berbeda.'],
+          ['40 poin persentase', 'Nilai ini adalah persentase kerusakan pada dahan berjaring.'],
+          ['42 poin persentase', 'Nilai ini adalah selisih jumlah daun, bukan selisih persentase.']],
+        { konsep: 'Perhitungan kontekstual: menghitung proporsi dengan penyebut masing-masing.', bukti: 'Kedua baris tabel.', langkah: ['Dahan terbuka: $\\frac{18}{120} \\times 100\\% = 15\\%$.', 'Dahan berjaring: $\\frac{60}{150} \\times 100\\% = 40\\%$.', 'Selisihnya $40 - 15 = 25$ poin persentase.'], cepat: 'Ubah kedua baris menjadi persen dahulu karena jumlah daunnya berbeda.' }),
+        pg('Bagaimana hilangnya burung cinenen dapat menambah kerusakan daun menurut jaring makanan?', 'Ulat dan belalang bertambah, lalu lebih banyak daun dimakan.', [
+          ['Burung pipit bertambah karena kehilangan pesaingnya, lalu burung itu memakan daun mahoni.', 'Burung pipit memakan biji rumput, bukan daun.'],
+          ['Alap-alap bertambah karena kehilangan mangsanya, lalu memakan daun mahoni.', 'Alap-alap memakan burung, bukan daun.'],
+          ['Ulat dan belalang berkurang karena kehilangan makanan, lalu daun menjadi rusak.', 'Cinenen adalah pemakan keduanya, bukan makanannya.'],
+          ['Biji rumput bertambah, lalu menutupi daun mahoni dari cahaya.', 'Jaring makanan tidak menunjukkan hubungan antara biji rumput dan daun mahoni.']],
+        { konsep: 'Menjelaskan proses: menelusuri akibat hilangnya satu pemakan.', bukti: 'Panah ulat dan belalang menuju burung cinenen serta panah daun menuju ulat dan belalang.', visual: 'Panah yang masuk ke burung cinenen dan panah yang keluar dari daun mahoni.', langkah: ['Cinenen memakan ulat dan belalang.', 'Tanpa cinenen, keduanya bertambah.', 'Ulat dan belalang memakan daun mahoni, jadi kerusakan daun bertambah.'], cepat: 'Mulai dari cinenen, telusuri panah ke bawah sampai daun.' }),
+        pg('Simpulan mana yang paling kuat berdasarkan percobaan enam minggu itu?', 'Daun pada dahan yang dijaring lebih banyak rusak daripada daun pada dahan terbuka.', [
+          ['Burung cinenen mampu melindungi semua jenis pohon di hutan kota mana pun dari serangan ulat sepanjang tahun.', 'Percobaan hanya memakai pohon mahoni di satu taman selama enam minggu.'],
+          ['Keteduhan terbukti tidak memengaruhi kerusakan daun mahoni di taman itu.', 'Pengaruh teduh belum dipisahkan dari pengaruh burung.'],
+          ['Racun serangga tidak akan mengurangi jumlah ulat di Taman Rimba.', 'Racun serangga tidak diuji.'],
+          ['Burung alap-alap harus diusir agar burung cinenen menjadi lebih banyak.', 'Percobaan tidak menguji pengaruh alap-alap.']],
+        { konsep: 'Menilai ketepatan simpulan: menyatakan hasil tanpa memastikan sebab yang belum terpisah.', bukti: 'Kerusakan 15% pada dahan terbuka dan 40% pada dahan berjaring.', langkah: ['Data langsung menunjukkan perbedaan kerusakan.', 'Penyebabnya masih dapat berupa burung yang terhalang atau keadaan teduh.', 'Simpulan yang kuat hanya menyatakan perbedaan antarperlakuan.'], cepat: 'Pilih kalimat yang dapat dibaca langsung dari tabel.' }),
+      ],
+    },
+    {
+      bidang: 'Kimia', topik: 'Elektrode dan redoks', rekaan: 'Data simulasi; tegangan dibulatkan',
+      isi: [
+        ...par('**Baterai dari Buah Lemon**',
+          'Dua keping logam yang berbeda ditancapkan ke dalam lemon dapat menghasilkan listrik. Keping itu disebut elektrode. Pada satu keping, atom logam melepas elektron dan larut menjadi ion. Peristiwa pelepasan elektron disebut **oksidasi**. Elektron mengalir melalui kabel menuju keping yang lain. Di sana, ion hidrogen dari sari lemon menerima elektron. Peristiwa penerimaan elektron disebut **reduksi**.',
+          'Logam memiliki kecenderungan melepas elektron yang berbeda. Jika dua logam dipasangkan, logam yang lebih mudah melepas elektron akan mengalami oksidasi. Makin besar perbedaan kecenderungannya, makin besar tegangan yang dihasilkan. Hasil pengujian dengan lemon yang sama adalah sebagai berikut.'),
+        tab(['Keping pertama', 'Keping kedua', 'Tegangan (V)', 'Keping yang larut'], ['Magnesium', 'Tembaga', '1,6', 'Magnesium'], ['Seng', 'Tembaga', '0,9', 'Seng'], ['Besi', 'Tembaga', '0,5', 'Besi'], ['Tembaga', 'Tembaga', '0', 'Tidak ada']),
+        ...par('*Data simulasi. Tegangan dibulatkan.*', 'Baterai lemon berhenti bekerja ketika keping yang larut sudah habis atau ketika kabelnya dilepas. Tanpa kabel, elektron tidak lagi memiliki jalan menuju keping yang lain.'),
+      ],
+      butir: [
+        pg('Apa perbedaan oksidasi dan reduksi menurut bacaan?', 'Oksidasi melepas elektron, sedangkan reduksi menerima elektron.', [
+          ['Oksidasi menerima elektron, sedangkan reduksi melepas elektron.', 'Arah keduanya tertukar.'],
+          ['Oksidasi terjadi di kabel, sedangkan reduksi terjadi di dalam buah lemon.', 'Kabel hanya menjadi jalan bagi elektron.'],
+          ['Oksidasi menghasilkan ion hidrogen, sedangkan reduksi menghasilkan ion logam.', 'Ion logam terbentuk pada oksidasi, dan ion hidrogen berasal dari sari lemon.'],
+          ['Oksidasi memerlukan dua logam, sedangkan reduksi memerlukan satu logam.', 'Bacaan membedakan keduanya dari perpindahan elektron.']],
+        { konsep: 'Pemahaman bacaan: membedakan dua proses yang berpasangan.', bukti: 'Kalimat “Peristiwa pelepasan elektron disebut oksidasi” dan “Peristiwa penerimaan elektron disebut reduksi”.', langkah: ['Oksidasi adalah pelepasan elektron.', 'Reduksi adalah penerimaan elektron.'], cepat: 'Oksidasi melepas, reduksi menerima.' }),
+        pg('Keping magnesium dan keping seng dipasangkan pada lemon yang sama. Perkiraan mana yang paling tepat?', 'Magnesium larut dan tegangannya sekitar 0,7 V.', [
+          ['Magnesium larut dan tegangannya sekitar 2,5 V karena kedua tegangan pada tabel dijumlahkan.', 'Tegangan bergantung pada perbedaan kecenderungan, jadi nilainya dikurangkan.'],
+          ['Seng larut dan tegangannya sekitar 0,7 V.', 'Tegangannya tepat, tetapi magnesium lebih mudah melepas elektron.'],
+          ['Tidak ada yang larut karena keduanya sama-sama larut jika dipasangkan dengan tembaga.', 'Kecenderungan keduanya berbeda, jadi tetap ada tegangan.'],
+          ['Seng larut dan tegangannya sekitar 1,6 V.', 'Nilai 1,6 V berlaku untuk magnesium dan tembaga.']],
+        { konsep: 'Memadukan informasi: menggabungkan aturan perbedaan kecenderungan dengan data tabel.', bukti: 'Kalimat “Makin besar perbedaan kecenderungannya, makin besar tegangan” serta baris magnesium dan seng.', langkah: ['Terhadap tembaga, magnesium berselisih 1,6 V, sedangkan seng 0,9 V. Jadi, magnesium lebih mudah melepas elektron.', 'Selisih magnesium dan seng: $1{,}6 - 0{,}9 = 0{,}7$ V.', 'Magnesium mengalami oksidasi dan larut.'], cepat: 'Tembaga adalah acuan bersama. Kurangkan kedua tegangannya.' }),
+        tabelBS('Tentukan Benar atau Salah untuk setiap pernyataan berdasarkan bacaan dan tabel.', [
+          ['Pada pasangan besi dan tembaga, elektron mengalir di dalam kabel dari tembaga menuju besi.', false, 'Besi larut, jadi besi melepas elektron. Elektron mengalir dari besi menuju tembaga.'],
+          ['Dua keping logam yang sama tidak menghasilkan tegangan karena kecenderungannya tidak berbeda.', true, 'Pasangan tembaga dan tembaga menghasilkan 0 V.'],
+          ['Di antara ketiga logam yang larut, seng paling mudah melepas elektron.', false, 'Tegangan terbesar dihasilkan magnesium, jadi magnesium paling mudah melepas elektron.']],
+        { konsep: 'Menilai kebenaran pernyataan: menerapkan arah aliran elektron dan membandingkan tegangan.', bukti: 'Kolom “Keping yang larut” dan kolom tegangan.', langkah: ['Keping yang larut adalah pelepas elektron.', 'Elektron mengalir dari keping yang larut ke keping lainnya.', 'Bandingkan tegangan ketiga logam terhadap tembaga.'], cepat: 'Keping yang larut selalu menjadi pangkal aliran elektron.' }),
+        pg('Penerapan mana yang paling sesuai dengan mekanisme pada bacaan?', 'Balok seng ditempelkan pada lambung kapal baja agar seng yang larut, bukan bajanya.', [
+          ['Cat tebal dilapiskan pada lambung kapal baja agar air laut tidak menyentuh permukaannya sama sekali.', 'Cat bekerja dengan menghalangi sentuhan, bukan dengan memasangkan dua logam.'],
+          ['Pelampung karet dipasang di sisi kapal baja agar tidak rusak ketika terbentur dermaga.', 'Pelampung melindungi kapal dari benturan.'],
+          ['Air laut dipompa keluar dari ruang mesin agar kapal baja tetap mengapung.', 'Penerapan ini menyangkut daya apung.'],
+          ['Lampu dipasang di haluan kapal baja agar terlihat oleh kapal lain pada malam hari.', 'Penerapan ini tidak memakai perbedaan logam.']],
+        { konsep: 'Mengaitkan mekanisme bacaan dengan penerapan nyata.', bukti: 'Kalimat “logam yang lebih mudah melepas elektron akan mengalami oksidasi” serta tegangan seng dan besi.', langkah: ['Baja sebagian besar terdiri atas besi.', 'Tabel menunjukkan seng lebih mudah melepas elektron daripada besi.', 'Jika keduanya berhubungan di air laut, seng yang mengalami oksidasi sehingga baja terlindungi.'], cepat: 'Cari dua logam yang dipasangkan dan salah satunya dikorbankan.' }),
+      ],
+    },
+    {
+      bidang: 'Sejarah', topik: 'Perdagangan rempah', rekaan: 'Tabel gudang simulasi. Fakta: pelayaran hongi, pemusnahan pohon cengkih, dan penguasaan VOC atas Kepulauan Ambon pada 1656 (Universiteit Leiden, berita 2023 tentang penelitian Tristan Mostert; Mostert, “Spice War”; Ensiklopedia STEKOM, “Pelayaran Hongi”)',
+      isi: [
+        ...par('**Pohon yang Ditebang agar Harga Bertahan**',
+          'Pada abad ke-17, cengkih dari Kepulauan Maluku diperebutkan banyak pedagang. VOC ingin menjadi satu-satunya pembeli. Keadaan ketika satu pihak menguasai seluruh perdagangan suatu barang disebut **monopoli**. Monopoli menghapus **persaingan**, yaitu keadaan ketika penjual dapat memilih di antara beberapa pembeli.',
+          'Monopoli sukar dijaga selama cengkih tumbuh di banyak pulau. Karena itu, armada perahu dikirim untuk memusnahkan pohon cengkih di luar daerah yang ditentukan. Perjalanan itu dikenal sebagai pelayaran hongi. Dengan mengurangi jumlah cengkih, VOC berusaha mempertahankan harganya di Eropa. Pada 1656, sesudah peperangan yang panjang, VOC menguasai Kepulauan Ambon.',
+          'Untuk memahami kaitan jumlah dan harga, siswa mempelajari catatan gudang simulasi berikut.'),
+        tab(['Keadaan', 'Cengkih yang tersedia (ton)', 'Harga jual per kg', 'Bagian yang diterima petani per kg'], ['Banyak pembeli', '500', '40 keping', '16 keping'], ['Satu pembeli', '300', '70 keping', '7 keping']),
+        ...par('*Tabel adalah data simulasi, bukan catatan VOC.*',
+          'Sebagian besar surat dari masa itu ditulis oleh pegawai VOC. Suara penduduk yang kehilangan kebunnya jarang tercatat.'),
+      ],
+      butir: [
+        pg('Bagaimana hubungan antara “monopoli” dan “persaingan” dalam bacaan?', 'Monopoli membuat persaingan antarpembeli hilang.', [
+          ['Monopoli membuat persaingan antarpembeli makin ramai.', 'Bacaan menyatakan monopoli menghapus persaingan.'],
+          ['Persaingan adalah nama lain bagi monopoli atas satu barang.', 'Keduanya merupakan keadaan yang berlawanan.'],
+          ['Persaingan muncul setelah satu pembeli menguasai seluruh barang.', 'Jika hanya ada satu pembeli, persaingan justru hilang.'],
+          ['Monopoli dan persaingan sama-sama memberi petani banyak pilihan.', 'Pilihan hanya ada dalam persaingan.']],
+        { konsep: 'Hubungan kata dalam konteks: menentukan hubungan dua istilah yang berlawanan.', bukti: 'Kalimat “Monopoli menghapus persaingan”.', langkah: ['Monopoli berarti satu pihak menguasai perdagangan.', 'Persaingan memerlukan beberapa pembeli.', 'Jika monopoli terjadi, persaingan antarpembeli hilang.'], cepat: 'Perhatikan kata kerja “menghapus”.' }),
+        pg('Apa gagasan utama bacaan tersebut?', 'VOC membatasi cengkih dan pembelinya untuk menjaga keuntungan, dan penduduk menanggung akibatnya.', [
+          ['VOC menanam lebih banyak cengkih di semua pulau agar harganya di Eropa menjadi murah bagi para pembeli.', 'VOC justru mengurangi jumlah cengkih untuk mempertahankan harga.'],
+          ['VOC menguasai Kepulauan Ambon pada 1656 sesudah peperangan yang panjang.', 'Pernyataan ini hanya satu peristiwa.'],
+          ['Semua perdagangan rempah di dunia selalu berakhir dengan peperangan.', 'Cakupannya terlalu luas.'],
+          ['Surat pegawai VOC merupakan sumber yang lengkap tentang kehidupan penduduk.', 'Bacaan menyatakan suara penduduk jarang tercatat.']],
+        { konsep: 'Gagasan utama: merangkum tujuan, cara, dan akibat kebijakan.', bukti: 'Kalimat tentang satu-satunya pembeli, pemusnahan pohon, harga di Eropa, dan penduduk yang kehilangan kebun.', langkah: ['Tujuannya menjadi satu-satunya pembeli dan mempertahankan harga.', 'Caranya memusnahkan pohon di luar daerah yang ditentukan.', 'Akibatnya, penduduk kehilangan kebun dan pilihan pembeli.'], cepat: 'Pilih opsi yang memuat cara, tujuan, dan akibat.' }),
+        pg('Kalimat laporan mana yang sesuai dengan data simulasi pada tabel?', 'Dengan satu pembeli, petani menerima 10 persen dari harga jual cengkih.', [
+          ['Dengan banyak pembeli, petani menerima 16 persen dari harga jual cengkih.', 'Bagiannya $\\frac{16}{40} \\times 100\\% = 40\\%$. Angka 16 adalah keping.'],
+          ['Dengan satu pembeli, harga jual cengkih naik 30 persen.', 'Harganya naik 30 keping, yaitu $\\frac{30}{40} \\times 100\\% = 75\\%$.'],
+          ['Dengan satu pembeli, cengkih yang tersedia berkurang 300 ton.', 'Cengkih berkurang 200 ton. Angka 300 adalah sisanya.'],
+          ['Dengan banyak pembeli, petani menerima 7 keping untuk setiap kilogram.', 'Nilai 7 keping berlaku pada keadaan satu pembeli.']],
+        { konsep: 'Ketepatan data: memeriksa penyebut, satuan, dan keadaan yang dimaksud.', bukti: 'Baris “Satu pembeli”: harga jual 70 keping dan bagian petani 7 keping.', langkah: ['Bagian petani: $\\frac{7}{70} \\times 100\\% = 10\\%$ dari harga jual.'], cepat: '7 dari 70 adalah sepersepuluh.' }),
+        pg('Seorang penulis menyatakan, “Surat-surat VOC jarang menyebut keluhan penduduk. Jadi, penduduk tidak keberatan pohonnya ditebang.” Bagaimana penilaian yang tepat?', 'Tidak akurat, sebab surat itu ditulis pegawai VOC sehingga suara penduduk tidak tercatat.', [
+          ['Akurat, sebab surat yang ditulis pada masa itu selalu memuat semua keluhan penduduk di setiap pulau.', 'Bacaan menyatakan suara penduduk jarang tercatat.'],
+          ['Akurat, sebab penduduk menerima harga yang lebih tinggi setelah pohonnya ditebang.', 'Data simulasi justru menunjukkan bagian petani lebih kecil.'],
+          ['Tidak akurat, sebab pelayaran hongi dilakukan untuk menanam pohon cengkih baru.', 'Pelayaran hongi memusnahkan pohon cengkih.'],
+          ['Tidak akurat, sebab tidak ada satu pun surat yang tersisa dari masa itu.', 'Bacaan menyebut surat dari masa itu ada, tetapi sebagian besar ditulis pegawai VOC.']],
+        { konsep: 'Menilai keakuratan informasi: mempertimbangkan siapa yang menulis sumber.', bukti: 'Dua kalimat terakhir bacaan.', langkah: ['Penulis surat adalah pegawai VOC, bukan penduduk.', 'Keluhan yang tidak tercatat tidak berarti tidak ada.', 'Jadi, simpulan penulis tidak didukung sumber itu.'], cepat: 'Tanyakan siapa penulis sumbernya dan siapa yang tidak terwakili.' }),
+      ],
+    },
+    {
+      bidang: 'Sosiologi', topik: 'Penggerak pasar komunitas', rekaan: 'Kisah, tokoh, dan data rekaan',
+      isi: [
+        ...par('**Pasar Minggu di Antara Dua Kampung**',
+          'Kampung Hulu dan Kampung Hilir dipisahkan sebuah jembatan. Sesudah perselisihan soal parkir pada 2022, warganya jarang saling menyapa. Yohana, guru taman kanak-kanak, mencoba memulihkan hubungan itu. Dua sumber berikut merekam usahanya.',
+          '**Sumber 1. Catatan pasar Minggu, 2025**'),
+        tab(['Bulan', 'Lapak milik satu kampung', 'Lapak gabungan dua kampung', 'Perselisihan yang dilaporkan'], ['Februari', '18', '0', '5'], ['Mei', '12', '6', '2'], ['Agustus', '6', '15', '0']),
+        ...par('**Sumber 2. Cerita Yohana kepada mahasiswa**',
+          '“Pasar pertama malah seperti dua pasar. Orang Hulu berjualan di sisi utara, orang Hilir di sisi selatan. Saya hampir menyerah. Lalu saya ingat cara anak-anak di kelas berbagi satu kotak krayon. Mulai April saya ubah aturannya: sewa lapak gratis, asal pemiliknya dari dua kampung. Mereka terpaksa menghitung uang bersama, bergantian menjaga, lalu lama-lama bergantian menjenguk orang sakit.”',
+          'Pasar itu diadakan di atas jembatan yang dahulu menjadi batas kedua kampung.',
+          '*Kisah, tokoh, dan data dalam bacaan ini rekaan.*'),
+      ],
+      butir: [
+        pg('Tindakan apa yang dilakukan Yohana ketika pasar pertamanya terbelah menjadi dua sisi?', 'Menggratiskan lapak yang dikelola bersama oleh warga dua kampung', [
+          ['Memindahkan pasar ke halaman taman kanak-kanak agar warga tidak lagi berselisih soal parkir', 'Pasar tetap diadakan di atas jembatan.'],
+          ['Melarang warga Kampung Hulu berjualan di sisi utara jembatan', 'Tidak ada larangan berdasarkan tempat.'],
+          ['Menutup pasar sampai kedua kampung menandatangani perjanjian', 'Ia hampir menyerah, tetapi pasarnya terus berjalan.'],
+          ['Menyewakan lapak dengan harga lebih tinggi kepada pendatang', 'Ia justru menggratiskan lapak gabungan.']],
+        { konsep: 'Menggali informasi teks personal inspiratif: menunjuk keputusan tokoh saat usahanya belum berhasil.', bukti: 'Kalimat “saya ubah aturannya: sewa lapak gratis, asal pemiliknya dari dua kampung”.', langkah: ['Hambatannya adalah warga tetap terpisah di dalam pasar.', 'Yohana mengubah aturan sewa agar warga dua kampung mengelola lapak bersama.'], cepat: 'Cari kalimat sesudah “Saya hampir menyerah”.' }),
+        pg('Di mana pasar Minggu itu diadakan?', 'Di atas jembatan pemisah kedua kampung', [
+          ['Di halaman taman kanak-kanak tempat Yohana mengajar', 'Taman kanak-kanak hanya disebut sebagai tempat Yohana mengajar.'],
+          ['Di sisi utara Kampung Hulu', 'Sisi utara adalah tempat berjualan warga Hulu pada pasar pertama.'],
+          ['Di tempat parkir yang diperselisihkan', 'Parkir adalah pokok perselisihan, bukan tempat pasar.'],
+          ['Di rumah warga secara bergantian', 'Yang dilakukan bergantian adalah menjaga lapak dan menjenguk orang sakit.']],
+        { konsep: 'Pemahaman informasi eksplisit: menemukan tempat yang tertulis langsung.', bukti: 'Kalimat “Pasar itu diadakan di atas jembatan yang dahulu menjadi batas”.', langkah: ['Tempatnya disebut langsung pada kalimat sesudah kutipan Yohana.'], cepat: 'Cari kata “diadakan”.' }),
+        pg('Penjelasan mana yang paling tepat jika kedua sumber dipadukan?', 'Perselisihan berkurang ketika makin banyak warga dua kampung mengelola lapak bersama.', [
+          ['Perselisihan berkurang ketika makin banyak warga berhenti berjualan karena sewa lapaknya menjadi lebih mahal setiap bulan.', 'Jumlah seluruh lapak bertambah, dan lapak gabungan gratis.'],
+          ['Perselisihan berkurang sejak Februari karena pasar pertama langsung menyatukan warga.', 'Pada Februari ada 5 perselisihan dan belum ada lapak gabungan.'],
+          ['Perselisihan berkurang karena warga Hulu dan Hilir berjualan di sisi yang terpisah.', 'Keadaan terpisah terjadi ketika perselisihan masih banyak.'],
+          ['Perselisihan berkurang karena jembatan dibongkar dan batas kampung dihapus.', 'Jembatan tetap ada dan menjadi tempat pasar.']],
+        { konsep: 'Memadukan informasi: mencocokkan perubahan angka dengan perubahan aturan.', bukti: 'Kolom lapak gabungan (0, 6, 15) dan perselisihan (5, 2, 0) serta aturan baru mulai April.', langkah: ['Tabel menunjukkan lapak gabungan bertambah sementara perselisihan berkurang.', 'Yohana menjelaskan bahwa aturan baru membuat warga bekerja bersama dan akhirnya saling menjenguk.', 'Gabungannya menunjukkan kerja bersama berjalan seiring dengan membaiknya hubungan.'], cepat: 'Bandingkan arah dua kolom terakhir, lalu cari alasannya pada cerita.' }),
+        pg('Tindakan mana yang menerapkan pelajaran dari keputusan Yohana?', 'Guru membentuk kelompok tugas yang anggotanya berasal dari dua kelas yang pernah bertengkar.', [
+          ['Guru memisahkan jadwal istirahat dua kelas yang pernah bertengkar agar mereka tidak bertemu di halaman.', 'Pemisahan mencegah pertemuan, tetapi tidak memulihkan hubungan.'],
+          ['Guru memberi hadiah kepada kelas yang lebih dahulu meminta maaf.', 'Hadiah untuk satu pihak dapat menimbulkan persaingan baru.'],
+          ['Guru meminta dua kelas itu menulis kesalahan kelas yang lain.', 'Cara ini memperkuat sikap saling menyalahkan.'],
+          ['Guru mengadakan lomba antara dua kelas yang pernah bertengkar.', 'Lomba menempatkan keduanya sebagai lawan, bukan rekan kerja.']],
+        { konsep: 'Merefleksikan nilai: memulihkan hubungan melalui kerja yang saling bergantung.', bukti: 'Kalimat “Mereka terpaksa menghitung uang bersama, bergantian menjaga”.', langkah: ['Yohana membuat dua pihak saling membutuhkan dalam satu pekerjaan.', 'Kelompok campuran melakukan hal yang sama bagi dua kelas.'], cepat: 'Cari tindakan yang membuat kedua pihak bekerja di sisi yang sama.' }),
+      ],
+    },
+    {
+      bidang: 'Ekonomi', topik: 'Permintaan rempah', visual: 'Kurva permintaan rempah', rekaan: 'Data simulasi',
+      isi: [
+        ...par('**Kayu Manis untuk Dua Pembeli**',
+          'Sebuah toko rempah menjual kayu manis kepada dua kelompok pembeli. Restoran memakainya sebagai bumbu utama dan sukar menggantinya. Rumah tangga memakainya sesekali untuk minuman dan mudah menggantinya dengan jahe. Toko itu mencatat permintaan setiap kelompok pada berbagai harga.'),
+        grafikXY({ judul: 'Permintaan kayu manis per bulan', x: { nama: 'Jumlah yang diminta (kg)', min: 0, maks: 70, langkah: 10 }, y: { nama: 'Harga (ribu rupiah per kg)', min: 40, maks: 120, langkah: 10 }, seri: [{ nama: 'Restoran', titik: [[30, 110], [45, 50]] }, { nama: 'Rumah tangga', titik: [[10, 90], [60, 40]], putus: true }], titik: [[40, 70, 'A'], [35, 90, 'B'], [30, 70, 'C'], [10, 90, 'D']] }),
+        ...par('*Data simulasi. Harga jahe dan jumlah pembeli dianggap tetap.*',
+          'Bulan lalu harga kayu manis Rp70.000 per kg. Restoran membeli di titik A, sedangkan rumah tangga di titik C. Bulan ini pasokan berkurang sehingga harganya naik menjadi Rp90.000 per kg. Pembelian berpindah ke titik B dan titik D.',
+          'Pemilik toko menyimpulkan bahwa pengaruh kenaikan harga bergantung pada mudah atau sukarnya pembeli menemukan pengganti. Ia mengingatkan bahwa catatannya hanya berasal dari satu toko dalam dua bulan. Toko lain mungkin memiliki pelanggan dengan kebiasaan memasak yang berbeda.'),
+      ],
+      butir: [
+        pg('Seorang pegawai menyatakan, “Kenaikan harga yang sama mengurangi pembelian semua pelanggan dengan besar yang sama.” Bagaimana grafik menguji pernyataan itu?', 'Keliru, sebab pembelian restoran turun 5 kg, sedangkan rumah tangga turun 20 kg.', [
+          ['Benar, sebab harga bagi restoran dan rumah tangga sama-sama naik dari Rp70.000 menjadi Rp90.000 per kilogram.', 'Kenaikan harganya sama, tetapi penurunan pembeliannya berbeda.'],
+          ['Benar, sebab kedua garis permintaan menurun ke arah kanan bawah.', 'Kedua garis menurun, tetapi kemiringannya berbeda.'],
+          ['Keliru, sebab pembelian restoran turun 20 kg, sedangkan rumah tangga turun 5 kg.', 'Nilai kedua kelompok tertukar.'],
+          ['Keliru, sebab pembelian restoran justru naik ketika harga kayu manis naik.', 'Pembelian restoran turun dari 40 kg menjadi 35 kg.']],
+        { konsep: 'Menilai kesesuaian isi: membandingkan perubahan dua kelompok pada kenaikan harga yang sama.', bukti: 'Titik A dan B pada garis restoran serta titik C dan D pada garis rumah tangga.', visual: 'Jumlah yang diminta pada titik A, B, C, dan D.', langkah: ['Restoran: dari 40 kg (A) menjadi 35 kg (B), turun 5 kg.', 'Rumah tangga: dari 30 kg (C) menjadi 10 kg (D), turun 20 kg.', 'Penurunannya tidak sama walaupun kenaikan harganya sama.'], cepat: 'Bandingkan jarak mendatar A ke B dengan C ke D.' }),
+        pg('Pernyataan mana yang merangkum bacaan dengan paling tepat?', 'Kenaikan harga lebih banyak mengurangi pembelian kelompok yang mudah menemukan pengganti.', [
+          ['Kenaikan harga membuat semua pembeli kayu manis beralih ke jahe karena rasanya lebih cocok untuk segala masakan.', 'Restoran sukar mengganti kayu manis.'],
+          ['Harga kayu manis naik dari Rp70.000 menjadi Rp90.000 per kilogram dalam sebulan.', 'Pernyataan ini hanya satu rincian.'],
+          ['Restoran selalu membeli lebih banyak rempah daripada rumah tangga di semua toko.', 'Catatan hanya berasal dari satu toko.'],
+          ['Pasokan kayu manis berkurang karena restoran membelinya terlalu banyak.', 'Penyebab berkurangnya pasokan tidak disebutkan.']],
+        { konsep: 'Gagasan utama: merangkum perbedaan tanggapan dan penyebabnya.', bukti: 'Kalimat “pengaruh kenaikan harga bergantung pada mudah atau sukarnya pembeli menemukan pengganti”.', langkah: ['Rumah tangga mudah mengganti kayu manis dengan jahe, dan pembeliannya turun banyak.', 'Restoran sukar menggantinya, dan pembeliannya turun sedikit.', 'Rangkuman memuat hubungan antara pengganti dan penurunan pembelian.'], cepat: 'Cari opsi yang memuat kata “pengganti”.' }),
+        pg('Kalimat mana yang sesuai dengan peringatan pemilik toko?', 'Hasil catatan itu belum tentu berlaku bagi toko lain atau waktu yang lebih panjang.', [
+          ['Hasil catatan itu berlaku bagi semua toko rempah karena rumah tangga di mana pun memiliki kebiasaan yang sama.', 'Pemilik toko justru membatasi cakupan catatannya.'],
+          ['Hasil catatan itu salah karena hanya dibuat oleh satu orang pemilik toko.', 'Ia membatasi cakupannya, bukan menyatakan catatannya salah.'],
+          ['Hasil catatan itu baru berlaku setelah harga kayu manis turun kembali.', 'Tidak ada syarat seperti itu.'],
+          ['Hasil catatan itu tidak boleh dipakai untuk membandingkan dua kelompok pembeli.', 'Perbandingan itu justru dilakukan pemilik toko.']],
+        { konsep: 'Menilai kesesuaian isi: memilih parafrasa yang mempertahankan batas cakupan.', bukti: 'Kalimat “catatannya hanya berasal dari satu toko dalam dua bulan”.', langkah: ['“Hanya satu toko” berarti belum tentu berlaku bagi toko lain.', '“Dua bulan” berarti belum tentu berlaku untuk waktu yang lebih panjang.'], cepat: 'Ubah setiap kata “hanya” menjadi “belum tentu” di luar batas itu.' }),
+        pg(['Bulan berikutnya, harga kayu manis tetap Rp90.000, tetapi pembelian rumah tangga naik dari 10 kg menjadi 25 kg. Pemilik toko menduga harga jahe ikut melonjak.', 'Data mana yang paling membantu memeriksa dugaan itu?'], 'Harga jahe di pasar yang sama pada kedua bulan tersebut', [
+          ['Harga kayu manis di kota lain yang memiliki lebih banyak restoran', 'Harga kayu manis tetap, dan kota lain tidak menunjukkan harga jahe di pasar ini.'],
+          ['Jumlah restoran yang membuka cabang baru pada bulan itu', 'Dugaan itu menyangkut pembelian rumah tangga.'],
+          ['Luas kebun kayu manis yang dipanen pada tahun sebelumnya', 'Luas kebun menyangkut pasokan kayu manis.'],
+          ['Jumlah pegawai toko yang melayani pembeli setiap harinya', 'Jumlah pegawai tidak menjelaskan perubahan pilihan rumah tangga.']],
+        { konsep: 'Menilai relevansi informasi: memilih data tentang faktor yang diduga berubah.', bukti: 'Keterangan “mudah menggantinya dengan jahe” dan anggapan “Harga jahe … dianggap tetap”.', langkah: ['Harga kayu manis tidak berubah, jadi ada faktor lain yang menggeser permintaan.', 'Jika jahe mahal, rumah tangga kembali memakai kayu manis.', 'Perbandingan harga jahe pada kedua bulan langsung menguji dugaan itu.'], cepat: 'Dugaan tentang harga jahe diuji dengan harga jahe.' }),
+      ],
+    },
+    {
+      bidang: 'Cerpen', topik: 'Kios terakhir', rekaan: 'Cerpen orisinal',
+      isi: par('**Kios Terakhir**',
+        'Dari dua puluh kios di lorong itu, tinggal kios jam Koh Liem yang lampunya masih menyala. Yang lain sudah menjadi tempat parkir. Setiap pagi ia membuka pintu pukul delapan tepat, menyetel semua jam dinding, lalu menunggu.',
+        'Pengembang datang membawa map tebal. “Tanda tangan saja, Koh. Uangnya cukup untuk pensiun.” Koh Liem mengangguk sopan dan menyelipkan map itu di bawah kotak sekrup.',
+        '“Wah, laris sekali kios ini,” kata Damar, cucunya, sambil memandang kursi pelanggan yang berdebu sejak bulan lalu.',
+        'Koh Liem tertawa. Ia menunjuk laci paling bawah. Di dalamnya ada tujuh jam tangan, masing-masing diikat kertas kecil bertuliskan nama. “Ini sudah selesai semua. Pemiliknya belum datang.”',
+        '“Kapan mereka titipkan?”',
+        '“Yang ini dua tahun. Yang itu lima.”',
+        'Damar mengambil satu dan membaca alamatnya. Sore itu ia tidak pulang. Ia mengayuh sepeda ke tiga alamat. Di rumah kedua, seorang perempuan tua memegang jam suaminya dengan dua tangan dan lama tidak bicara.',
+        'Seminggu kemudian laci itu kosong. Koh Liem mengeluarkan map dari bawah kotak sekrup, meniup debunya, dan mengambil pena. Sebelum menulis, ia melepas jam dinding terbesar dan menyerahkannya kepada Damar.',
+        '“Sekarang sudah pukul delapan malam,” katanya. “Boleh tutup.”'),
+      butir: [
+        pg('Seandainya Damar tidak mengantarkan jam-jam itu, apa yang paling mungkin terjadi?', 'Koh Liem tetap menunda menandatangani surat dari pengembang.', [
+          ['Pengembang mengantarkan ketujuh jam itu kepada pemiliknya agar kios segera dapat dikosongkan.', 'Pengembang tidak mengetahui isi laci itu.'],
+          ['Koh Liem menjual ketujuh jam itu untuk menambah uang pensiunnya.', 'Ia menyimpannya bertahun-tahun bagi pemiliknya, jadi penjualan tidak sesuai dengan sikapnya.'],
+          ['Pelanggan kembali ramai dan kios-kios lain di lorong itu dibuka lagi.', 'Kios lain sudah menjadi tempat parkir.'],
+          ['Perempuan tua itu datang sendiri untuk mengambil jam suaminya.', 'Jam itu sudah bertahun-tahun tidak diambil.']],
+        { konsep: 'Implikasi: memprediksi akibat jika tindakan tokoh tidak terjadi.', bukti: 'Surat ditandatangani setelah “laci itu kosong”, sedangkan sebelumnya hanya diselipkan di bawah kotak sekrup.', langkah: ['Koh Liem menahan surat ketika laci masih berisi titipan.', 'Ia mengambil pena setelah semua jam kembali kepada pemiliknya.', 'Jika laci masih berisi, alasannya untuk menunda tetap ada.'], cepat: 'Hubungkan laci yang kosong dengan map yang akhirnya dibuka.' }),
+        pg('Majas apa yang tampak pada ucapan “Wah, laris sekali kios ini” ketika Damar memandang kursi pelanggan yang berdebu?', 'Ironi, karena ucapannya berlawanan dengan keadaan sebenarnya', [
+          ['Hiperbola, karena jumlah pelanggan kios itu dilebih-lebihkan sampai tidak masuk akal', 'Tidak ada pelanggan sama sekali. Ucapannya menyatakan kebalikan, bukan membesarkan kenyataan.'],
+          ['Simile, karena kios dibandingkan dengan kios yang lain', 'Tidak ada kata pembanding pada ucapan itu.'],
+          ['Personifikasi, karena kios digambarkan seperti manusia', 'Kios tidak diberi tindakan manusia.'],
+          ['Metafora, karena kursi berdebu disamakan dengan pelanggan', 'Kursi yang berdebu adalah keadaan nyata, bukan perbandingan.']],
+        { konsep: 'Identifikasi majas: membandingkan ucapan dengan keadaan yang digambarkan.', bukti: 'Kata “laris sekali” dan “kursi pelanggan yang berdebu sejak bulan lalu”.', langkah: ['Kursi yang berdebu menunjukkan kios sepi.', 'Damar mengucapkan kebalikannya untuk bergurau. Ciri itu dimiliki ironi.'], cepat: 'Ucapan berlawanan dengan kenyataan berarti ironi.' }),
+        pg('Apa yang dapat disimpulkan tentang alasan Koh Liem belum menandatangani surat pada awal cerita?', 'Ia merasa masih berutang tanggung jawab kepada pemilik jam.', [
+          ['Ia menunggu pengembang menawarkan uang yang lebih banyak daripada tawaran pertama.', 'Tidak ada tawar-menawar, dan ia akhirnya menandatangani surat yang sama.'],
+          ['Ia tidak memahami isi surat yang dibawa oleh pengembang.', 'Tidak ada petunjuk bahwa ia kesulitan memahami surat.'],
+          ['Ia yakin kiosnya akan kembali ramai jika lampunya terus menyala.', 'Ia tidak pernah menyatakan harapan itu, dan akhirnya menutup kios.'],
+          ['Ia ingin mewariskan kios itu agar dilanjutkan oleh Damar.', 'Ia memberikan jam dinding kepada Damar, lalu menutup kiosnya.']],
+        { konsep: 'Pemahaman inferensial: menghubungkan dua petunjuk tentang motif tokoh.', bukti: '“Ini sudah selesai semua. Pemiliknya belum datang” dan surat yang baru diambil setelah laci kosong.', langkah: ['Koh Liem menyimpan jam titipan sampai lima tahun.', 'Ia baru bersedia menutup kios setelah semuanya kembali.', 'Jadi, yang menahannya adalah tanggung jawab kepada pemilik jam.'], cepat: 'Lihat apa yang berubah tepat sebelum ia mengambil pena.' }),
+        pg('Seorang pembaca menyatakan bahwa Damar mulai memahami arti pekerjaan kakeknya. Bukti mana yang paling kuat mendukung pernyataan itu?', '“Sore itu ia tidak pulang. Ia mengayuh sepeda ke tiga alamat.”', [
+          ['“Damar, cucunya, sambil memandang kursi pelanggan yang berdebu sejak bulan lalu”', 'Kutipan ini berasal dari saat ia masih bergurau tentang sepinya kios.'],
+          ['“Kapan mereka titipkan?”', 'Pertanyaan ini menunjukkan rasa ingin tahu, tetapi belum menunjukkan pemahaman melalui tindakan.'],
+          ['“Koh Liem mengangguk sopan dan menyelipkan map itu”', 'Kutipan ini menyangkut Koh Liem.'],
+          ['“Yang lain sudah menjadi tempat parkir.”', 'Kutipan ini menggambarkan keadaan lorong.']],
+        { konsep: 'Menilai relevansi informasi: memilih tindakan yang menunjukkan pemahaman.', bukti: 'Dua kalimat sesudah Damar membaca alamat.', langkah: ['Memahami arti pekerjaan ditunjukkan dengan ikut meneruskannya.', 'Damar mengantarkan jam atas kemauannya sendiri dan menunda pulang.'], cepat: 'Tindakan yang memerlukan pengorbanan lebih kuat daripada pertanyaan.' }),
+        pg('Tafsiran mana yang paling utuh menjelaskan ucapan “Sekarang sudah pukul delapan malam. Boleh tutup”?', 'Koh Liem mengakhiri pekerjaannya dengan tenang karena semua janjinya sudah ditepati.', [
+          ['Koh Liem mengakhiri pekerjaannya dengan marah karena pengembang memaksanya pergi dari lorong itu.', 'Ia mengangguk sopan, dan keputusannya diambil sendiri.'],
+          ['Koh Liem menutup kiosnya malam itu dan akan membukanya lagi keesokan paginya.', 'Ia sudah mengambil pena untuk menandatangani surat.'],
+          ['Koh Liem lupa waktu karena semua jam dindingnya sudah tidak dapat berputar.', 'Ia menyetel semua jam setiap pagi.'],
+          ['Koh Liem menyesal karena tidak menerima uang dari pengembang sejak awal.', 'Tidak ada tanda penyesalan pada penutup cerita.']],
+        { konsep: 'Interpretasi keseluruhan: menghubungkan kebiasaan, titipan, dan penutup cerita.', bukti: '“membuka pintu pukul delapan tepat” (awal), “laci itu kosong” (penyelesaian), dan ucapan terakhir.', langkah: ['Pada awal cerita, Koh Liem setia membuka kios pada pukul delapan pagi.', 'Selama titipan belum kembali, ia tidak menutup usahanya.', 'Setelah laci kosong, pukul delapan malam menjadi tanda bahwa tugasnya selesai.'], cepat: 'Pasangkan “pukul delapan” di awal dengan “pukul delapan” di akhir.' }),
+        pg('Peristiwa mana yang paling sejalan dengan makna cerita tersebut?', 'Penjahit yang akan pensiun menyelesaikan dan mengantar semua pesanan sebelum menyerahkan kuncinya.', [
+          ['Penjahit yang akan pensiun menjual semua kain sisa dengan harga yang sangat murah agar tokonya cepat kosong.', 'Tokonya dikosongkan demi uang, bukan demi tanggung jawab.'],
+          ['Penjahit yang tokonya sepi memasang iklan agar pelanggannya kembali ramai.', 'Usahanya mencari pelanggan, bukan menepati janji.'],
+          ['Penjahit yang tokonya digusur meminta uang ganti rugi yang lebih besar.', 'Masalahnya menyangkut uang.'],
+          ['Penjahit yang sudah tua mengajari cucunya memakai mesin jahit baru.', 'Kesamaannya hanya pada hubungan kakek dan cucu.']],
+        { konsep: 'Menghubungkan informasi dengan konteks lain: mencocokkan peran setiap unsur.', bukti: 'Koh Liem baru menutup kios setelah semua titipan kembali.', langkah: ['Pesanan jahitan berperan seperti jam titipan.', 'Menyerahkan kunci berperan seperti menandatangani surat.', 'Keduanya mengakhiri usaha setelah tanggung jawab selesai.'], cepat: 'Cari urutan: menyelesaikan janji dahulu, baru menutup usaha.' }),
+      ],
+    },
+  ],
+};

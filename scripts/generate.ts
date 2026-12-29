@@ -11,9 +11,9 @@ import path from 'node:path';
 import * as D from 'docx';
 import { auditBatch } from '@/lib/audit';
 import { csvBatch } from '@/lib/ekspor/data';
-import sharp from 'sharp';
 import { ringkasStandar } from '@/lib/standar';
-import { berkasSiadu, dokumenKunci, dokumenNaskah, dokumenSiadu, ukuranGambar, type MuatGambar } from '@/lib/ekspor/word';
+import { berkasSiadu, dokumenKunci, dokumenNaskah, dokumenSiadu } from '@/lib/ekspor/word';
+import { muatGambarFs } from './muat-gambar';
 import { lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
 import { SUBTES, type Batch, type Pengaturan, type ProfilId, type Subtes } from '@/lib/types';
 
@@ -35,20 +35,6 @@ if (arg('bank')) {
   p.pakaiBank = arg('bank') as Pengaturan['pakaiBank'];
 }
 const ekspor = new Set((arg('ekspor') ?? 'siadu-equation,siadu-latex,naskah,kunci,csv,json').split(','));
-
-export const muatGambarFs: MuatGambar = async (src) => {
-  // Visual soal berupa SVG diubah menjadi PNG, karena Word dan SiAdu memerlukan gambar raster.
-  if (src.startsWith('data:image/svg')) {
-    const data = new Uint8Array(await sharp(Buffer.from(decodeURIComponent(src.slice(src.indexOf(',') + 1))), { density: 144 }).png().toBuffer());
-    const u = ukuranGambar(data);
-    return u ? { data, type: u.type, lebar: u.lebar, tinggi: u.tinggi } : null;
-  }
-  const f = path.join(AKAR, 'public', src);
-  if (!fs.existsSync(f)) return null;
-  const data = new Uint8Array(fs.readFileSync(f));
-  const u = ukuranGambar(data);
-  return u ? { data, type: u.type, lebar: u.lebar, tinggi: u.tinggi } : null;
-};
 
 /** Batch dari berkas batch.json atau dari folder output yang memuatnya. */
 const bacaBatch = (x: string): Batch => {

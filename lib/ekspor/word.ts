@@ -52,7 +52,7 @@ export function ukuranGambar(data: Uint8Array): { lebar: number; tinggi: number;
  */
 export type CaraRumus = 'equation' | 'latex';
 
-type Opsi = { D: typeof Docx; muat: MuatGambar; siadu: boolean; rumus?: CaraRumus };
+type Opsi = { D: typeof Docx; muat: MuatGambar; siadu: boolean; rumus?: CaraRumus; /** paragraf tidak dipisah dari paragraf berikutnya (naskah LIP) */ lengket?: boolean };
 
 /**
  * Teks sebaris -> run docx. Rumus selalu menjadi equation Word (OMML), sama dengan dokumen guru yang siap input SiAdu
@@ -110,7 +110,7 @@ function gambarRun(D: typeof Docx, g: Gambar, maks = 520) {
 }
 
 async function para(o: Opsi, teks: string, tebal = false) {
-  return new o.D.Paragraph({ spacing: { after: 100 }, children: await runs(o, teks, tebal) });
+  return new o.D.Paragraph({ spacing: { after: 100 }, ...(o.lengket ? { keepNext: true } : {}), children: await runs(o, teks, tebal) });
 }
 
 async function tabel(o: Opsi, baris: string[][], kepala = true) {
@@ -212,16 +212,20 @@ export async function dokumenSiadu(D: typeof Docx, muat: MuatGambar, b: Batch, p
 }
 
 /** Naskah Word untuk dibaca/dicetak: rumus OMML, stimulus sekali per kelompok. */
-export async function dokumenNaskah(D: typeof Docx, muat: MuatGambar, b: Batch, paket: Paket[], isi: IsiDokumen) {
+export async function dokumenNaskah(D: typeof Docx, muat: MuatGambar, b: Batch, paket: Paket[], isi: IsiDokumen, petunjuk: string[] = [], perBacaan = false) {
   const o: Opsi = { D, muat, siadu: false };
+  // perBacaan (LIP): tiap bacaan mulai di halaman baru; tabel serta soal dan opsinya tidak terpotong halaman.
+  const utuh: Opsi = { ...o, lengket: perBacaan };
+  const penutup = () => new D.Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [] });
   const bagian: Docx.ISectionOptions[] = [];
   for (const pk of paket) {
     const anak: (Docx.Paragraph | Docx.Table)[] = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun(`${pk.id} — UTBK SNBT 2027`)] })];
+    for (const x of petunjuk) anak.push(await para(o, x));
     for (const subtes of b.pengaturan.subtes) {
       const ids = pk.subtes[subtes] ?? [];
       if (!ids.length) continue;
       const info = SUBTES_INFO[subtes];
-      anak.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, children: [new D.TextRun(`${info.nama} · ${ids.length} soal · ${pk.jenis === 'to' ? info.durasiTO : info.durasiLatsol} menit`)] }));
+      anak.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, children: [new D.TextRun(`${info.nama} · ${ids.length} soal · ${String(pk.jenis === 'to' ? info.durasiTO : info.durasiLatsol).replace('.', ',')} menit`)] }));
       let stimTerakhir: string | undefined;
       for (const [i, id] of ids.entries()) {
         const s = b.soal[id];
@@ -229,12 +233,13 @@ export async function dokumenNaskah(D: typeof Docx, muat: MuatGambar, b: Batch, 
         if (stim && s.stimulusId !== stimTerakhir) {
           const ujung = ids.slice(i).findIndex((x) => b.soal[x].stimulusId !== s.stimulusId);
           const sampai = ujung < 0 ? ids.length : i + ujung;
-          anak.push(await para(o, `Teks berikut untuk soal nomor ${i + 1}${sampai - 1 > i ? '–' + sampai : ''}.`, true));
-          anak.push(...await blok(o, stim.isi));
+          anak.push(new D.Paragraph({ spacing: { after: 100 }, keepNext: true, pageBreakBefore: perBacaan && i > 0, children: await runs(o, `Teks berikut untuk soal nomor ${i + 1}${sampai - 1 > i ? '–' + sampai : ''}.`, true) }));
+          for (const x of stim.isi) anak.push(...await blok(x.t === 'tabel' ? utuh : o, [x]));
         }
         stimTerakhir = s.stimulusId;
         anak.push(new D.Paragraph({ keepNext: true, spacing: { before: 160, after: 60 }, children: [new D.TextRun({ text: `${i + 1}.`, bold: true })] }));
-        anak.push(...await badanSoal(o, s, stim, false));
+        anak.push(...await badanSoal(utuh, s, stim, false));
+        if (perBacaan) anak.push(penutup());
         if (isi !== 'soal') anak.push(await para(o, '**Jawaban:** ' + teksKunci(s)));
         if (isi === 'pembahasan') { anak.push(await para(o, 'Pembahasan:', true)); anak.push(...await blok(o, s.pembahasan)); }
       }

@@ -1,9 +1,9 @@
 import { MAPPING, SUBTES_BACAAN, SUBTES_INFO, barisSubtes, jatahBabKonsisten, kebutuhan, kelompokLatsol, sebaranLatsol, totalLatsolKelompok } from '@/lib/mapping';
-import { SUBTES } from '@/lib/types';
+import { SUBTES, type Subtes } from '@/lib/types';
 import { cek, selesai } from './cek';
 
-const SOAL_TO = { PU: 30, PPU: 20, PBM: 20, PK: 20, LBI: 30, LBE: 20, PM: 20 };
-const DURASI = { PU: 30, PPU: 15, PBM: 25, PK: 20, LBI: 42.5, LBE: 20, PM: 42.5 };
+const SOAL_TO: Partial<Record<Subtes, number>> = { PU: 30, PPU: 20, PBM: 20, PK: 20, LBI: 30, LBE: 20, PM: 20 };
+const DURASI: Partial<Record<Subtes, number>> = { PU: 30, PPU: 15, PBM: 25, PK: 20, LBI: 42.5, LBE: 20, PM: 42.5 };
 
 for (const s of SUBTES) {
   const info = SUBTES_INFO[s];

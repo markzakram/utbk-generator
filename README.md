@@ -148,6 +148,17 @@ npm run ai -- qc --sesi                              # QC lokal + jawaban penjaw
 
 Tanpa API key: `npm run ai -- manual --pilot` menulis prompt ke `references/ai/manual/`. Tempel prompt ke Claude.ai, simpan balasannya sebagai `.json` dengan nama yang sama, lalu jalankan `npm run ai -- tempel references/ai/manual` dan `npm run ai -- qc`.
 
+## Literasi Ilmu Pengetahuan (LIP)
+
+LIP menggantikan LBI di paket baru dan mengikuti blueprint sendiri, bukan mapping. Kisi-kisi per nomor ada di `lib/lip/blueprint.ts`, pemeriksanya di `lib/lip/periksa.ts`, dan isi tiap paket di `lib/lip/to-NN.ts` dan `lib/lip/latsol-NN.ts` (didaftarkan di `lib/lip/paket.ts`).
+
+```
+npm run lip                          # periksa dan ekspor semua paket
+npm run lip -- --cek --hanya TO-2    # periksa satu paket saja
+```
+
+Hasilnya ada di `output/lip-15-paket/`: SiAdu equation dan LaTeX, naskah soal, naskah pembahasan, kunci, dan laporan QC per paket. Ekspor dibatalkan bila ada pemeriksaan yang gagal. Tersedia 10 TO dan 5 latsol (350 soal, 29 Desember 2026). LIP belum muncul di aplikasi web, dan soalnya belum dikerjakan penelaah manusia.
+
 ## Pemeriksaan
 
 ```bash

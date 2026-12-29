@@ -18,6 +18,8 @@ export const STANDAR: Record<Subtes, StandarSubtes> = {
   LBI: { hots: 12, bs: 4, isian: 2, pola: { bacaan: 6, soal: 5 } },
   LBE: { hots: 8, bs: 1, isian: 1, pola: { bacaan: 5, soal: 4 } },
   PM: { hots: 8, bs: 1, isian: 2, pola: { bacaan: 5, soal: 4 } },
+  // Pola bacaan LIP tidak seragam (4–4–4–4–4–4–6) dan diperiksa per nomor di lib/lip/periksa.ts.
+  LIP: { hots: 12, bs: 1, isian: 1 },
 };
 
 /**
@@ -33,6 +35,7 @@ export function simpangLatsol(xs: Pick<Soal, 'tingkat' | 'bentuk'>[]): number {
 
 /** Aturan tambahan per subtes untuk penulis soal (panduan sesi dan prompt API). */
 export const ATURAN_SUBTES: Record<Subtes, string[]> = {
+  LIP: [],
   PU: [
     'Stimulus berupa kalimat utuh dalam konteks (sekitar 3–5 kalimat, sepanjang soal generalisasi), bukan "Premis 1 / Premis 2" singkat. Tambahkan syarat yang relevan dan ikut dipertimbangkan, tetapi jangan menambah narasi yang tidak dipakai.',
     'Jangan memakai penunjuk bernomor atau butir ((1), (2), 1., •) di stimulus atau stem; tulis informasi sebagai kalimat menyamping dalam paragraf. Pengecualian: bahasa buatan (contoh terjemahan) dan pernyataan (1)/(2) pada kecukupan data.',

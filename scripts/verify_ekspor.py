@@ -168,7 +168,9 @@ def naskah(folder, batch, ids):
         gambar = len([n for n in z.namelist() if n.startswith('word/media/')])
         nomor = [t for t in teks if re.fullmatch(r'\d+\.', t)]
         cek(len(nomor) == len(ids), f'{nama}: {len(nomor)} nomor soal vs {len(ids)}')
-        cek(rumus > max(10, len(ids) // 20), f'{nama}: rumus OMML ada ({rumus})')
+        # LIP: rumus hanya ada di pembahasan, jadi naskah soalnya wajar tanpa equation Word.
+        lip_saja = nama == 'naskah-soal.docx' and {s for _, s, _ in ids} == {'LIP'}
+        cek(rumus > max(10, len(ids) // 20) or lip_saja, f'{nama}: rumus OMML ada ({rumus})')
         bocor = rumus_bocor(root)
         cek(not bocor, f'{nama}: sisa LaTeX di equation Word {bocor[:3]}')
         angka = rumus_angka(root)

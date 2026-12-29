@@ -1,4 +1,5 @@
-export type Subtes = 'PU' | 'PPU' | 'PBM' | 'PK' | 'LBI' | 'LBE' | 'PM';
+export type Subtes = 'PU' | 'PPU' | 'PBM' | 'PK' | 'LBI' | 'LBE' | 'PM' | 'LIP';
+/** Subtes yang dirakit dari mapping. LIP (pengganti LBI) mengikuti blueprint sendiri: lib/lip/. */
 export const SUBTES: Subtes[] = ['PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM'];
 /** Option New | Short Answer | Table (Benar/Salah per pernyataan) */
 export type Bentuk = 'pg' | 'isian' | 'bs';

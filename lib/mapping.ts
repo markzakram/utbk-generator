@@ -1,9 +1,10 @@
 import data from '@/data/utbk-mapping.json';
+import { LIP_BARIS, LIP_INFO } from './lip/blueprint';
 import type { Mapping, MappingBaris, Profil, ProfilId, Subtes, SubtesInfo } from './types';
 
 export const MAPPING = data as Mapping;
-export const SUBTES_INFO: Record<Subtes, SubtesInfo> = Object.fromEntries(MAPPING.subtes.map((s) => [s.kode, s])) as Record<Subtes, SubtesInfo>;
-export const BARIS: Record<string, MappingBaris> = Object.fromEntries(MAPPING.baris.map((b) => [b.id, b]));
+export const SUBTES_INFO: Record<Subtes, SubtesInfo> = Object.fromEntries([...MAPPING.subtes, LIP_INFO].map((s) => [s.kode, s])) as Record<Subtes, SubtesInfo>;
+export const BARIS: Record<string, MappingBaris> = Object.fromEntries([...MAPPING.baris, ...LIP_BARIS].map((b) => [b.id, b]));
 export const barisSubtes = (subtes: Subtes) => MAPPING.baris.filter((b) => b.subtes === subtes);
 export const profil = (id: ProfilId): Profil => MAPPING.profil.find((p) => p.id === id)!;
 

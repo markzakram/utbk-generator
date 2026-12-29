@@ -85,7 +85,7 @@ cek(perSubtes.PU === 180 && perSubtes.PK === 120 && perSubtes.PM === 140, `stok 
 // Subbab yang diisi dari isi soal (data/peta-soal.json) harus terpakai semua dan bertanda.
 const petaSoal = JSON.parse(fs.readFileSync(path.join(AKAR, 'data', 'peta-soal.json'), 'utf8')).soal as Record<string, { barisId: string }>;
 cek(Object.entries(petaSoal).every(([id, v]) => soal.some((s) => s.id === id && s.barisId === v.barisId && s.asal.subbabDiisi)), `peta-soal terpakai dan bertanda (${Object.keys(petaSoal).length} soal)`);
-cek(Object.keys(SUBTES_INFO).length === 7, '7 subtes');
+cek(MAPPING.subtes.length === 7, '7 subtes');
 console.log(`  ${rumus} rumus diperiksa KaTeX, ${gambar} gambar`);
 // Nomor kalimat superskrip yang hilang pada ekspor teks Drive ("1Bank sampah ...") harus sudah ditulis ulang menjadi "(1) Bank sampah".
 const menempel = Object.values(BANK_ACC.stimulus).filter((st) => st.isi.some((b) => b.t === 'p' && /(^|[.!?]\s)\d{1,2}[A-Z(][a-z.]/.test(b.teks)));
