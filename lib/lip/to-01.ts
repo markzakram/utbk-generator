@@ -19,8 +19,7 @@ export const TO_01: PaketLip = {
           seri: [{ nama: 'Rel kering', titik: [[0, 24], [2, 24], [14, 0]] }, { nama: 'Rel basah', titik: [[0, 24], [2, 24], [18, 0]], putus: true }],
           alt: 'Grafik kecepatan (m/s) terhadap waktu (sekon). Rel kering: tetap 24 dari sekon 0 sampai 2, lalu turun lurus ke 0 pada sekon 14. Rel basah: tetap 24 dari sekon 0 sampai 2, lalu turun lurus ke 0 pada sekon 18.',
         }),
-        ...p('*Data simulasi.*',
-          'Besarnya pengurangan kecepatan setiap satuan waktu disebut perlambatan, dengan satuan m/s². Pada grafik kecepatan terhadap waktu, perlambatan terlihat dari kemiringan garis yang menurun. Jarak tempuh sama dengan luas daerah di antara garis dan sumbu waktu. Luas persegi panjang adalah alas × tinggi, sedangkan luas segitiga adalah ½ × alas × tinggi.',
+        ...p('Besarnya pengurangan kecepatan setiap satuan waktu disebut perlambatan, dengan satuan m/s². Pada grafik kecepatan terhadap waktu, perlambatan terlihat dari kemiringan garis yang menurun. Jarak tempuh sama dengan luas daerah di antara garis dan sumbu waktu. Luas persegi panjang adalah alas × tinggi, sedangkan luas segitiga adalah ½ × alas × tinggi.',
           'Kedua uji hanya memakai satu kecepatan awal. Lintasan uji terlalu pendek untuk mencoba kecepatan yang lebih tinggi.'),
       ],
       butir: [
@@ -75,8 +74,7 @@ export const TO_01: PaketLip = {
           seri: [{ nama: 'pH', titik: kurvaTitrasi({ ca: 0.08, va: 20, cb: 0.1, pKa: 4.76, maks: 26 }) }],
           alt: 'Kurva titrasi: pH terhadap volume NaOH (mL). Mulai pH 2,9, naik perlahan sampai sekitar 14 mL, melonjak tajam di 16 mL (pH titik tengah lonjakan 8,7), lalu mendatar mendekati pH 12.',
         }),
-        ...p('*Data simulasi.*',
-          'Pada titik ekuivalen berlaku konsentrasi asam × volume asam = konsentrasi basa × volume basa. Perhitungan ini menganggap asam asetat sebagai satu-satunya asam dalam cuka. NaOH juga bereaksi dengan asam lain, dan asam lain yang kekuatannya mirip tidak menimbulkan lonjakan tersendiri pada kurva. Siswa mengulang titrasi tiga kali dari botol yang sama dan memperoleh volume ekuivalen yang sama.'),
+        ...p('Pada titik ekuivalen berlaku konsentrasi asam × volume asam = konsentrasi basa × volume basa. Perhitungan ini menganggap asam asetat sebagai satu-satunya asam dalam cuka. NaOH juga bereaksi dengan asam lain, dan asam lain yang kekuatannya mirip tidak menimbulkan lonjakan tersendiri pada kurva. Siswa mengulang titrasi tiga kali dari botol yang sama dan memperoleh volume ekuivalen yang sama.'),
       ],
       butir: [
         {
@@ -136,7 +134,6 @@ export const TO_01: PaketLip = {
         }),
         ...p('Dua tahun kemudian, sebagian pohon mangrove ditebang. Peneliti membandingkan keadaan sebelum dan sesudah penebangan pada musim yang sama. Kadar garam dan suhu air pada kedua waktu itu hampir sama. Alat dan lama penangkapan juga tidak diubah.'),
         { t: 'tabel', baris: [['Pengamatan', 'Sebelum', 'Sesudah'], ['Serasah (gram per m² per minggu)', '90', '30'], ['Tangkapan udang (kg per malam)', '12', '5'], ['Tangkapan ikan kecil (kg per malam)', '8', '8']] },
-        ...p('*Data simulasi.*'),
       ],
       butir: [
         {
@@ -188,8 +185,7 @@ export const TO_01: PaketLip = {
           'Perbedaan tinggi itu membentuk pola permukiman. Rumah-rumah lama berderet memanjang mengikuti tanggul alam karena tempatnya lebih kering dan dekat dengan jalur perahu. Sejak 2010, lahan di tanggul alam hampir habis. Keluarga baru lalu mendirikan rumah di rawa belakang dengan menimbun tanah.',
           'Tabel berikut memuat keadaan tiga desa di satu kecamatan delta.'),
         { t: 'tabel', baris: [['Desa', 'Rumah di tanggul alam, 2025', 'Rumah di rawa belakang, 2010', 'Rumah di rawa belakang, 2025', 'Rata-rata lama tergenang per rumah, 2025 (hari)'], ['P', '400', '20', '100', '6'], ['Q', '300', '50', '300', '21'], ['R', '200', '30', '50', '9']] },
-        ...p('*Data simulasi.*',
-          'Kantor kecamatan merata-ratakan angka ketiga desa dan melaporkan bahwa rumah di kecamatan itu tergenang 12 hari pada 2025. Laporan itu tidak memisahkan rumah di tanggul alam dari rumah di rawa belakang.'),
+        ...p('Kantor kecamatan merata-ratakan angka ketiga desa dan melaporkan bahwa rumah di kecamatan itu tergenang 12 hari pada 2025. Laporan itu tidak memisahkan rumah di tanggul alam dari rumah di rawa belakang.'),
       ],
       butir: [
         {
@@ -240,8 +236,7 @@ export const TO_01: PaketLip = {
         '16 Februari 1957. Sembilan belas buku sudah kering dan terbaca. Tinta lima buku lainnya luntur. Bagian yang masih terbaca saya salin. Bagian yang hilang saya tandai “tidak terbaca”. Saya tidak mau menebak nama kapal.',
         '**Sumber 2. Laporan kepala gudang, 20 Februari 1957**',
         'Semua buku daftar kapal telah selamat tanpa kerusakan. Pengeringan dikerjakan pada malam hari oleh seorang juru tulis dan dua buruh angkut karena kantor tidak memiliki anggaran untuk petugas tambahan.',
-        'Pada 1961, sebuah keluarga datang mencari bukti keberangkatan seorang pelaut pada 1949. Nama kapalnya mereka temukan di salah satu salinan Hasnah.',
-        '*Kisah, tokoh, dan arsip dalam bacaan ini rekaan.*'),
+        'Pada 1961, sebuah keluarga datang mencari bukti keberangkatan seorang pelaut pada 1949. Nama kapalnya mereka temukan di salah satu salinan Hasnah.'),
       butir: [
         {
           stem: ['Tindakan mana yang menunjukkan kegigihan Hasnah ketika menghadapi perintah kepala gudang?'],
@@ -288,8 +283,7 @@ export const TO_01: PaketLip = {
           'Sebuah kapal barang melayani jalur dari pelabuhan besar ke Pulau Lawira. Biaya bahan bakar, awak, dan sandar hampir sama, baik kapal itu penuh maupun kosong. Karena itu, operator menetapkan ongkos kirim per ton dengan membagi biaya satu kali pelayaran dengan muatan pada pelayaran tersebut.',
           'Kapal berangkat membawa semen dan bahan pangan. Saat kembali, muatannya jauh lebih sedikit karena hasil laut dari pulau cepat rusak dan sering tidak menunggu jadwal kapal. Pada Maret, sebuah gudang pendingin mulai beroperasi di Pulau Lawira.'),
         { t: 'tabel', baris: [['Keterangan', 'Januari', 'Juli'], ['Biaya satu kali pelayaran, setiap arah (juta rupiah)', '24', '27'], ['Muatan berangkat (ton)', '120', '135'], ['Muatan kembali (ton)', '40', '90']] },
-        ...p('*Data simulasi. Nama pulau rekaan.*',
-          'Operator menyatakan bahwa gudang pendingin membuat hasil laut dapat dikumpulkan sampai kapal datang. Seorang pedagang berpendapat lain. Menurutnya, Juli memang puncak musim ikan sehingga muatan pasti bertambah.',
+        ...p('Operator menyatakan bahwa gudang pendingin membuat hasil laut dapat dikumpulkan sampai kapal datang. Seorang pedagang berpendapat lain. Menurutnya, Juli memang puncak musim ikan sehingga muatan pasti bertambah.',
           'Pedagang itu juga mengingatkan bahwa penurunan ongkos kapal tidak selalu langsung menurunkan harga di toko. Harga di toko masih memuat biaya bongkar muat, penyimpanan, dan keuntungan penjual.'),
       ],
       butir: [

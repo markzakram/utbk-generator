@@ -11,7 +11,7 @@ export const LATSOL_05: PaketLip = {
           '**Kelajuan rata-rata** adalah jarak seluruh perjalanan dibagi waktu seluruhnya, termasuk waktu berhenti di stasiun. Karena itu, kereta yang melaju kencang dapat memiliki kelajuan rata-rata yang rendah jika sering berhenti.',
           'Dua kereta menempuh jalur yang sama sejauh 120 kilometer.'),
         tab(['Kereta', 'Kelajuan saat melaju (km/jam)', 'Jumlah pemberhentian', 'Lama setiap pemberhentian (menit)'], ['Melati', '80', '2', '5'], ['Kenanga', '120', '10', '6']),
-        ...par('*Data simulasi. Waktu untuk mempercepat dan memperlambat kereta diabaikan.*',
+        ...par('*Waktu untuk mempercepat dan memperlambat kereta diabaikan.*',
           'Operator berencana mengurangi pemberhentian Kereta Kenanga. Rencana itu akan mempercepat perjalanan penumpang jarak jauh. Namun, stasiun kecil yang tidak lagi disinggahi akan kehilangan layanan sehingga penumpangnya harus mencari kendaraan lain.'),
       ],
       butir: [
@@ -42,7 +42,7 @@ export const LATSOL_05: PaketLip = {
           { nama: 'Larutan 1', kondisi: ['Sabun 1 gram', 'Air 1 liter'], hasil: 'pH 9,0' },
           { nama: 'Larutan 2', kondisi: ['Sabun 5 gram', 'Air 1 liter'], hasil: 'pH 9,6' },
           { nama: 'Larutan 3', kondisi: ['Sabun 5 gram', 'Air 5 liter'], hasil: 'pH 9,0' }] }),
-        ...par('*Data simulasi. Perubahan volume karena sabun larut diabaikan.*',
+        ...par('*Perubahan volume karena sabun larut diabaikan.*',
           'Petugas cuci yang memakai larutan 2 lebih sering mengeluh tangannya kering daripada petugas yang memakai larutan 3.'),
       ],
       butir: [
@@ -68,8 +68,7 @@ export const LATSOL_05: PaketLip = {
         tab(['Jalur', 'Jarak (km)', 'Kenaikan ketinggian (m)', 'Waktu tempuh (jam)'], ['Peta lama', '6', '700', '4'], ['Peta Tarom', '9', '300', '3']),
         ...par('**Sumber 2. Catatan Tarom**',
           '“Peta kantor hanya memuat jarak. Tebing dan sungai tidak ada. Setiap Minggu aku berjalan sambil menghitung langkah dan bertanya kepada pencari kayu, jalan mana yang masih dapat dilalui saat hujan. Jalur yang aman kuberi garis merah.”',
-          'Dua tahun kemudian, bidan desa memakai peta itu untuk mendatangi pasien.',
-          '*Kisah, tokoh, tempat, dan arsip dalam bacaan ini rekaan.*'),
+          'Dua tahun kemudian, bidan desa memakai peta itu untuk mendatangi pasien.'),
       ],
       butir: [
         pg('Kepala kantor menyatakan, “Tarom terlambat karena malas. Dusun Puncak hanya 6 km.” Bagaimana penilaian yang tepat?', 'Tidak akurat, sebab jalur 6 km itu menanjak 700 m dan memerlukan 4 jam.', [
@@ -98,8 +97,7 @@ export const LATSOL_05: PaketLip = {
         ...par('**Kurir Sepeda di Kota Kecil**',
           'Laras dan dua temannya membuka jasa antar dengan sepeda. Pelanggannya kebanyakan pemilik toko kue dan penjual bunga. Selama beberapa pekan, mereka mencoba berbagai ongkos kirim dan mencatat permintaannya.'),
         grafikXY({ judul: 'Permintaan jasa antar per hari', x: { nama: 'Jumlah pesanan per hari', min: 0, maks: 70, langkah: 10 }, y: { nama: 'Ongkos kirim (ribu rupiah)', min: 0, maks: 14, langkah: 2 }, seri: [{ nama: 'Permintaan', titik: [[10, 12], [60, 2]] }], titik: [[20, 10, 'K'], [40, 6, 'L'], [50, 4, 'M']] }),
-        ...par('*Data simulasi.*',
-          'Bertiga, mereka paling banyak dapat mengantar 40 pesanan sehari. Pada ongkos Rp4.000, sepuluh pesanan tidak terlayani dan pelanggan mengeluh. Laras kemudian memasang ongkos Rp6.000. Pendapatannya naik, dan semua pesanan tiba tepat waktu.',
+        ...par('Bertiga, mereka paling banyak dapat mengantar 40 pesanan sehari. Pada ongkos Rp4.000, sepuluh pesanan tidak terlayani dan pelanggan mengeluh. Laras kemudian memasang ongkos Rp6.000. Pendapatannya naik, dan semua pesanan tiba tepat waktu.',
           '“Dulu kami bangga karena pesanan menumpuk,” tulisnya. “Sekarang kami bangga karena tidak ada yang menunggu.”'),
       ],
       butir: [

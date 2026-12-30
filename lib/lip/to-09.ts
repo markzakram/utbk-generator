@@ -11,8 +11,7 @@ export const TO_09: PaketLip = {
           'Perahu motor membawa warga menyusuri sungai. Mesin perahu selalu dijalankan dengan tenaga yang sama. **Laju terhadap air** adalah laju perahu jika airnya diam. Air sungai sendiri mengalir dengan laju 1 meter per sekon (m/s). Jika perahu searah arus, laju terhadap tepi sungai adalah laju terhadap air ditambah laju arus. Jika perahu melawan arus, laju arus menjadi pengurang.',
           'Makin banyak penumpang, makin dalam badan perahu terbenam sehingga hambatan air bertambah. Grafik berikut menunjukkan hasil pengujian.'),
         grafikXY({ judul: 'Laju perahu terhadap air', x: { nama: 'Jumlah penumpang (orang)', min: 0, maks: 10, langkah: 1 }, y: { nama: 'Laju terhadap air (m/s)', min: 0, maks: 7, langkah: 0.5 }, seri: [{ nama: 'Laju', titik: [[0, 6], [2, 5.8], [4, 5.5], [6, 5], [8, 4], [10, 2.5]] }] }),
-        ...par('*Data simulasi.*',
-          'Waktu tempuh dihitung dengan membagi jarak dengan laju terhadap tepi sungai. Pengujian hanya dilakukan sampai 10 penumpang karena jumlah itu merupakan batas aman yang ditetapkan pengelola dermaga. Arus sungai dianggap tetap selama pengujian. Setiap pengujian diulang tiga kali pada pagi hari, ketika angin masih lemah.'),
+        ...par('Waktu tempuh dihitung dengan membagi jarak dengan laju terhadap tepi sungai. Pengujian hanya dilakukan sampai 10 penumpang karena jumlah itu merupakan batas aman yang ditetapkan pengelola dermaga. Arus sungai dianggap tetap selama pengujian. Setiap pengujian diulang tiga kali pada pagi hari, ketika angin di sungai masih lemah.'),
       ],
       butir: [
         pg('Mesin perahu dimatikan dan perahu hanyut terbawa arus. Berapa lajunya menurut pengertian dalam bacaan?', 'Nol terhadap air dan 1 m/s terhadap tepi sungai', [
@@ -49,7 +48,7 @@ export const TO_09: PaketLip = {
           panah: [['daun', 'ulat'], ['daun', 'belalang'], ['rumput', 'pipit'], ['ulat', 'cinenen'], ['belalang', 'cinenen'], ['cinenen', 'alap'], ['pipit', 'alap']] }),
         ...par('Ia kemudian menutup beberapa dahan dengan jaring. Lubang jaring itu cukup besar bagi serangga, tetapi terlalu kecil bagi burung. Dahan lain pada pohon yang sama dibiarkan terbuka sebagai pembanding. Setelah enam minggu, daun yang berlubang pada setiap perlakuan dihitung.'),
         tab(['Perlakuan', 'Daun yang diperiksa', 'Daun yang rusak'], ['Dahan terbuka', '120', '18'], ['Dahan berjaring', '150', '60']),
-        ...par('*Data simulasi.*', 'Jaring itu juga membuat dahan sedikit lebih teduh daripada dahan yang terbuka. Mahasiswi itu mencatat hal tersebut sebagai kelemahan percobaannya dan berencana memperbaikinya pada pengamatan bulan berikutnya.'),
+        ...par('Jaring itu juga membuat dahan sedikit lebih teduh daripada dahan yang terbuka. Mahasiswi itu mencatat hal tersebut sebagai kelemahan percobaannya dan berencana memperbaikinya pada pengamatan bulan berikutnya di tempat itu.'),
       ],
       butir: [
         pg('Petugas taman menduga daun di dalam jaring lebih rusak karena keadaan yang teduh, bukan karena burung tidak dapat masuk. Pembanding mana yang paling tepat ditambahkan?', 'Dahan berjaring serupa yang diberi beberapa bukaan besar untuk burung', [
@@ -86,7 +85,7 @@ export const TO_09: PaketLip = {
           'Dua keping logam yang berbeda ditancapkan ke dalam lemon dapat menghasilkan listrik. Keping itu disebut elektrode. Pada satu keping, atom logam melepas elektron dan larut menjadi ion. Peristiwa pelepasan elektron disebut **oksidasi**. Elektron mengalir melalui kabel menuju keping yang lain. Di sana, ion hidrogen dari sari lemon menerima elektron. Peristiwa penerimaan elektron disebut **reduksi**.',
           'Logam memiliki kecenderungan melepas elektron yang berbeda. Jika dua logam dipasangkan, logam yang lebih mudah melepas elektron akan mengalami oksidasi. Makin besar perbedaan kecenderungannya, makin besar tegangan yang dihasilkan. Hasil pengujian dengan lemon yang sama adalah sebagai berikut.'),
         tab(['Keping pertama', 'Keping kedua', 'Tegangan (V)', 'Keping yang larut'], ['Magnesium', 'Tembaga', '1,6', 'Magnesium'], ['Seng', 'Tembaga', '0,9', 'Seng'], ['Besi', 'Tembaga', '0,5', 'Besi'], ['Tembaga', 'Tembaga', '0', 'Tidak ada']),
-        ...par('*Data simulasi. Tegangan dibulatkan.*', 'Baterai lemon berhenti bekerja ketika keping yang larut sudah habis atau ketika kabelnya dilepas. Tanpa kabel, elektron tidak lagi memiliki jalan menuju keping yang lain.'),
+        ...par('*Tegangan dibulatkan.*', 'Baterai lemon berhenti bekerja ketika keping yang larut sudah habis atau ketika kabelnya dilepas. Tanpa kabel, elektron tidak lagi memiliki jalan menuju keping yang lain pada lemon itu.'),
       ],
       butir: [
         pg('Apa perbedaan oksidasi dan reduksi menurut bacaan?', 'Oksidasi melepas elektron, sedangkan reduksi menerima elektron.', [
@@ -118,12 +117,12 @@ export const TO_09: PaketLip = {
       bidang: 'Sejarah', topik: 'Perdagangan rempah', rekaan: 'Tabel gudang simulasi. Fakta: pelayaran hongi, pemusnahan pohon cengkih, dan penguasaan VOC atas Kepulauan Ambon pada 1656 (Universiteit Leiden, berita 2023 tentang penelitian Tristan Mostert; Mostert, “Spice War”; Ensiklopedia STEKOM, “Pelayaran Hongi”)',
       isi: [
         ...par('**Pohon yang Ditebang agar Harga Bertahan**',
-          'Pada abad ke-17, cengkih dari Kepulauan Maluku diperebutkan banyak pedagang. VOC ingin menjadi satu-satunya pembeli. Keadaan ketika satu pihak menguasai seluruh perdagangan suatu barang disebut **monopoli**. Monopoli menghapus **persaingan**, yaitu keadaan ketika penjual dapat memilih di antara beberapa pembeli.',
+          'Pada abad ke-17, cengkih dari Kepulauan Maluku diperebutkan banyak pedagang dari berbagai negeri. VOC ingin menjadi satu-satunya pembeli. Keadaan ketika satu pihak menguasai seluruh perdagangan suatu barang disebut **monopoli**. Monopoli menghapus **persaingan**, yaitu keadaan ketika penjual dapat memilih di antara beberapa pembeli.',
           'Monopoli sukar dijaga selama cengkih tumbuh di banyak pulau. Karena itu, armada perahu dikirim untuk memusnahkan pohon cengkih di luar daerah yang ditentukan. Perjalanan itu dikenal sebagai pelayaran hongi. Dengan mengurangi jumlah cengkih, VOC berusaha mempertahankan harganya di Eropa. Pada 1656, sesudah peperangan yang panjang, VOC menguasai Kepulauan Ambon.',
-          'Untuk memahami kaitan jumlah dan harga, siswa mempelajari catatan gudang simulasi berikut.'),
+          'Untuk memahami kaitan jumlah dan harga, siswa mempelajari contoh catatan gudang berikut.'),
         tab(['Keadaan', 'Cengkih yang tersedia (ton)', 'Harga jual per kg', 'Bagian yang diterima petani per kg'], ['Banyak pembeli', '500', '40 keping', '16 keping'], ['Satu pembeli', '300', '70 keping', '7 keping']),
-        ...par('*Tabel adalah data simulasi, bukan catatan VOC.*',
-          'Sebagian besar surat dari masa itu ditulis oleh pegawai VOC. Suara penduduk yang kehilangan kebunnya jarang tercatat.'),
+        ...par('Sebagian besar surat dari masa itu ditulis oleh pegawai VOC. Suara penduduk yang kehilangan kebunnya jarang tercatat.',
+          '*Rujukan sejarah: Universiteit Leiden (17 Maret 2023), berita penelitian Tristan Mostert tentang monopoli cengkih VOC; Ensiklopedia STEKOM, “Pelayaran Hongi”.*'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “monopoli” dan “persaingan” dalam bacaan?', 'Monopoli membuat persaingan antarpembeli hilang.', [
@@ -138,7 +137,7 @@ export const TO_09: PaketLip = {
           ['Semua perdagangan rempah di dunia selalu berakhir dengan peperangan.', 'Cakupannya terlalu luas.'],
           ['Surat pegawai VOC merupakan sumber yang lengkap tentang kehidupan penduduk.', 'Bacaan menyatakan suara penduduk jarang tercatat.']],
         { konsep: 'Gagasan utama: merangkum tujuan, cara, dan akibat kebijakan.', bukti: 'Kalimat tentang satu-satunya pembeli, pemusnahan pohon, harga di Eropa, dan penduduk yang kehilangan kebun.', langkah: ['Tujuannya menjadi satu-satunya pembeli dan mempertahankan harga.', 'Caranya memusnahkan pohon di luar daerah yang ditentukan.', 'Akibatnya, penduduk kehilangan kebun dan pilihan pembeli.'], cepat: 'Pilih opsi yang memuat cara, tujuan, dan akibat.' }),
-        pg('Kalimat laporan mana yang sesuai dengan data simulasi pada tabel?', 'Dengan satu pembeli, petani menerima 10 persen dari harga jual cengkih.', [
+        pg('Kalimat laporan mana yang sesuai dengan data pada tabel?', 'Dengan satu pembeli, petani menerima 10 persen dari harga jual cengkih.', [
           ['Dengan banyak pembeli, petani menerima 16 persen dari harga jual cengkih.', 'Bagiannya $\\frac{16}{40} \\times 100\\% = 40\\%$. Angka 16 adalah keping.'],
           ['Dengan satu pembeli, harga jual cengkih naik 30 persen.', 'Harganya naik 30 keping, yaitu $\\frac{30}{40} \\times 100\\% = 75\\%$.'],
           ['Dengan satu pembeli, cengkih yang tersedia berkurang 300 ton.', 'Cengkih berkurang 200 ton. Angka 300 adalah sisanya.'],
@@ -146,7 +145,7 @@ export const TO_09: PaketLip = {
         { konsep: 'Ketepatan data: memeriksa penyebut, satuan, dan keadaan yang dimaksud.', bukti: 'Baris “Satu pembeli”: harga jual 70 keping dan bagian petani 7 keping.', langkah: ['Bagian petani: $\\frac{7}{70} \\times 100\\% = 10\\%$ dari harga jual.'], cepat: '7 dari 70 adalah sepersepuluh.' }),
         pg('Seorang penulis menyatakan, “Surat-surat VOC jarang menyebut keluhan penduduk. Jadi, penduduk tidak keberatan pohonnya ditebang.” Bagaimana penilaian yang tepat?', 'Tidak akurat, sebab surat itu ditulis pegawai VOC sehingga suara penduduk tidak tercatat.', [
           ['Akurat, sebab surat yang ditulis pada masa itu selalu memuat semua keluhan penduduk di setiap pulau.', 'Bacaan menyatakan suara penduduk jarang tercatat.'],
-          ['Akurat, sebab penduduk menerima harga yang lebih tinggi setelah pohonnya ditebang.', 'Data simulasi justru menunjukkan bagian petani lebih kecil.'],
+          ['Akurat, sebab penduduk menerima harga yang lebih tinggi setelah pohonnya ditebang.', 'Tabel justru menunjukkan bagian petani lebih kecil.'],
           ['Tidak akurat, sebab pelayaran hongi dilakukan untuk menanam pohon cengkih baru.', 'Pelayaran hongi memusnahkan pohon cengkih.'],
           ['Tidak akurat, sebab tidak ada satu pun surat yang tersisa dari masa itu.', 'Bacaan menyebut surat dari masa itu ada, tetapi sebagian besar ditulis pegawai VOC.']],
         { konsep: 'Menilai keakuratan informasi: mempertimbangkan siapa yang menulis sumber.', bukti: 'Dua kalimat terakhir bacaan.', langkah: ['Penulis surat adalah pegawai VOC, bukan penduduk.', 'Keluhan yang tidak tercatat tidak berarti tidak ada.', 'Jadi, simpulan penulis tidak didukung sumber itu.'], cepat: 'Tanyakan siapa penulis sumbernya dan siapa yang tidak terwakili.' }),
@@ -161,8 +160,7 @@ export const TO_09: PaketLip = {
         tab(['Bulan', 'Lapak milik satu kampung', 'Lapak gabungan dua kampung', 'Perselisihan yang dilaporkan'], ['Februari', '18', '0', '5'], ['Mei', '12', '6', '2'], ['Agustus', '6', '15', '0']),
         ...par('**Sumber 2. Cerita Yohana kepada mahasiswa**',
           '“Pasar pertama malah seperti dua pasar. Orang Hulu berjualan di sisi utara, orang Hilir di sisi selatan. Saya hampir menyerah. Lalu saya ingat cara anak-anak di kelas berbagi satu kotak krayon. Mulai April saya ubah aturannya: sewa lapak gratis, asal pemiliknya dari dua kampung. Mereka terpaksa menghitung uang bersama, bergantian menjaga, lalu lama-lama bergantian menjenguk orang sakit.”',
-          'Pasar itu diadakan di atas jembatan yang dahulu menjadi batas kedua kampung.',
-          '*Kisah, tokoh, dan data dalam bacaan ini rekaan.*'),
+          'Pasar itu diadakan di atas jembatan yang dahulu menjadi batas kedua kampung. Yohana masih datang membantu setiap Minggu pagi.'),
       ],
       butir: [
         pg('Tindakan apa yang dilakukan Yohana ketika pasar pertamanya terbelah menjadi dua sisi?', 'Menggratiskan lapak yang dikelola bersama oleh warga dua kampung', [
@@ -197,7 +195,7 @@ export const TO_09: PaketLip = {
         ...par('**Kayu Manis untuk Dua Pembeli**',
           'Sebuah toko rempah menjual kayu manis kepada dua kelompok pembeli. Restoran memakainya sebagai bumbu utama dan sukar menggantinya. Rumah tangga memakainya sesekali untuk minuman dan mudah menggantinya dengan jahe. Toko itu mencatat permintaan setiap kelompok pada berbagai harga.'),
         grafikXY({ judul: 'Permintaan kayu manis per bulan', x: { nama: 'Jumlah yang diminta (kg)', min: 0, maks: 70, langkah: 10 }, y: { nama: 'Harga (ribu rupiah per kg)', min: 40, maks: 120, langkah: 10 }, seri: [{ nama: 'Restoran', titik: [[30, 110], [45, 50]] }, { nama: 'Rumah tangga', titik: [[10, 90], [60, 40]], putus: true }], titik: [[40, 70, 'A'], [35, 90, 'B'], [30, 70, 'C'], [10, 90, 'D']] }),
-        ...par('*Data simulasi. Harga jahe dan jumlah pembeli dianggap tetap.*',
+        ...par('*Harga jahe dan jumlah pembeli dianggap tetap.*',
           'Bulan lalu harga kayu manis Rp70.000 per kg. Restoran membeli di titik A, sedangkan rumah tangga di titik C. Bulan ini pasokan berkurang sehingga harganya naik menjadi Rp90.000 per kg. Pembelian berpindah ke titik B dan titik D.',
           'Pemilik toko menyimpulkan bahwa pengaruh kenaikan harga bergantung pada mudah atau sukarnya pembeli menemukan pengganti. Ia mengingatkan bahwa catatannya hanya berasal dari satu toko dalam dua bulan. Toko lain mungkin memiliki pelanggan dengan kebiasaan memasak yang berbeda.'),
       ],

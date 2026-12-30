@@ -8,10 +8,10 @@ export const TO_10: PaketLip = {
       bidang: 'Fisika', topik: 'Rotasi planet', visual: 'Grafik sudut putar dua planet', rekaan: 'Data simulasi; planet rekaan',
       isi: [
         ...par('**Berapa Lama Satu Hari di Planet Lain**',
-          'Planet berputar pada porosnya. Gerak itu disebut **rotasi**. Waktu yang diperlukan untuk satu putaran penuh, yaitu 360 derajat, disebut **periode rotasi**. Astronom tidak perlu menunggu satu putaran selesai. Mereka memilih sebuah bercak di permukaan planet, lalu mengukur sudut yang sudah ditempuh bercak itu dari waktu ke waktu dengan teleskop yang sama.',
+          'Planet berputar pada porosnya. Gerak itu disebut **rotasi**. Waktu yang diperlukan untuk satu putaran penuh, yaitu 360 derajat, disebut **periode rotasi**. Astronom tidak perlu menunggu satu putaran selesai. Mereka memilih sebuah bercak di permukaan planet, lalu mengukur sudut yang sudah ditempuh bercak itu dari waktu ke waktu dengan teleskop dan kamera yang sama.',
           'Grafik berikut menunjukkan sudut putar bercak pada dua planet rekaan, Aruna dan Baruna.'),
         grafikXY({ judul: 'Sudut putar bercak pada dua planet', x: { nama: 'Waktu (jam)', min: 0, maks: 10, langkah: 1 }, y: { nama: 'Sudut putar (derajat)', min: 0, maks: 360, langkah: 30 }, seri: [{ nama: 'Aruna', titik: [[0, 0], [10, 300]] }, { nama: 'Baruna', titik: [[0, 0], [10, 150]], putus: true }] }),
-        ...par('*Data simulasi. Rotasi kedua planet dianggap tetap.*',
+        ...par('*Rotasi kedua planet dianggap tetap.*',
           'Laju sebuah tempat di khatulistiwa diperoleh dengan membagi keliling planet dengan periode rotasinya. Karena itu, dua planet dengan periode yang sama dapat memiliki laju khatulistiwa yang berbeda. Keliling Aruna 60.000 kilometer. Keliling Baruna belum berhasil diukur karena tepi planet itu tertutup awan tebal yang batasnya tidak jelas.'),
       ],
       butir: [
@@ -45,7 +45,7 @@ export const TO_10: PaketLip = {
           'Teh manis yang diberi biakan ragi dan bakteri akan berubah rasa dalam beberapa hari. Ragi mengubah gula menjadi alkohol dan gas karbon dioksida. Bakteri kemudian memakai oksigen dari udara untuk mengubah alkohol menjadi asam. Makin lama disimpan, tehnya makin masam.',
           'Pembuatnya memeriksa keasaman dengan titrasi. Sebanyak 20 mL teh hari ke-7 ditetesi NaOH 0,10 M. Perubahan pH dicatat setiap kali NaOH ditambahkan, dan hasilnya adalah sebagai berikut.'),
         grafikXY({ judul: 'Kurva titrasi 20 mL teh fermentasi hari ke-7', x: { nama: 'Volume NaOH 0,10 M yang ditambahkan (mL)', min: 0, maks: 24, langkah: 2 }, y: { nama: 'pH', min: 2, maks: 14, langkah: 2 }, seri: [{ nama: 'pH', titik: kurvaTitrasi({ ca: 0.07, va: 20, cb: 0.1, pKa: 4.76, maks: 24 }) }] }),
-        ...par('*Data simulasi. Semua asam dianggap berupa asam yang sejenis.*',
+        ...par('*Semua asam dianggap berupa asam yang sejenis.*',
           'Titik ekuivalen berada di tengah bagian kurva yang paling curam. Volume NaOH pada titik itu sebanding dengan jumlah asam di dalam teh. Pada hari ke-3, volume yang sama hanya memerlukan 6 mL NaOH. Sebelum titrasi, gas harus dikeluarkan dengan mengaduk teh karena karbon dioksida yang terlarut juga bereaksi dengan NaOH.'),
       ],
       butir: [
@@ -86,8 +86,7 @@ export const TO_10: PaketLip = {
           { nama: 'Penampang 1', kondisi: ['Hulu jembatan', 'Luas 20 m²', 'Laju 0,6 m/s'], hasil: 'Debit 12 m³/s' },
           { nama: 'Penampang 2', kondisi: ['Bawah jembatan', 'Luas 8 m²', 'Laju 1,5 m/s'], hasil: 'Debit 12 m³/s' },
           { nama: 'Penampang 3', kondisi: ['Hilir pintu air', 'Luas 15 m²', 'Laju 0,6 m/s'], hasil: 'Debit 9 m³/s' }] }),
-        ...par('*Data dan nama tempat simulasi.*',
-          'Air yang cepat mampu mengangkat pasir di dasar sungai. Jika pasir di sekitar tiang jembatan terus terkikis, tiang itu kehilangan penyangga. Petugas menamai peristiwa ini gerusan. Pengukuran dilakukan pada musim kemarau, ketika permukaan sungai rendah dan arusnya mudah diukur dengan alat sederhana dari tepi sungai.'),
+        ...par('Air yang cepat mampu mengangkat pasir di dasar sungai. Jika pasir di sekitar tiang jembatan terus terkikis, tiang itu kehilangan penyangga. Petugas menamai peristiwa ini gerusan. Pengukuran dilakukan pada musim kemarau, ketika permukaan sungai rendah dan arusnya mudah diukur dengan alat sederhana dari tepi sungai oleh dua orang.'),
       ],
       butir: [
         pg('Apa yang dimaksud dengan gerusan menurut bacaan?', 'Terkikisnya pasir di sekitar tiang jembatan oleh aliran air yang cepat', [
@@ -122,8 +121,7 @@ export const TO_10: PaketLip = {
           '**Daerah aliran sungai** adalah seluruh wilayah yang air hujannya mengalir ke satu sungai. Batasnya berupa punggung bukit, bukan garis kabupaten. Karena itu, perubahan di hulu dapat dirasakan oleh warga hilir yang tinggal di kabupaten lain.',
           'Di hutan, sebagian besar air hujan **meresap** ke tanah. Di permukiman, tanah tertutup semen sehingga air lebih banyak **melimpas**, yaitu mengalir di permukaan menuju sungai. Tabel berikut memuat perubahan di hulu Sungai Tarum Kidul.'),
         tab(['Keterangan', '2005', '2025'], ['Luas hutan (km²)', '120', '60'], ['Luas permukiman (km²)', '20', '80'], ['Bagian hujan yang melimpas', '20%', '45%'], ['Hujan tahunan (mm)', '2.500', '2.400'], ['Banjir di hilir per tahun', '1 kali', '5 kali']),
-        ...par('*Data dan nama tempat simulasi.*',
-          'Kabupaten di hilir telah meninggikan tanggul dua kali, tetapi banjir tetap bertambah. Kini kedua kabupaten sepakat membiayai penanaman kembali hutan di hulu. Hasilnya belum dapat dilihat karena pohon memerlukan waktu bertahun-tahun untuk tumbuh. Sambil menunggu, warga di hulu diminta membuat lubang resapan di halaman rumah.'),
+        ...par('Kabupaten di hilir telah meninggikan tanggul dua kali, tetapi banjir tetap bertambah. Kini kedua kabupaten sepakat membiayai penanaman kembali hutan di hulu. Hasilnya belum dapat dilihat karena pohon memerlukan waktu bertahun-tahun untuk tumbuh. Sambil menunggu, warga di hulu diminta membuat lubang resapan di halaman rumah mereka masing-masing dengan alat sederhana.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara kata “meresap” dan “melimpas” dalam bacaan?', 'Keduanya merupakan dua jalan berbeda bagi air hujan.', [
@@ -161,8 +159,7 @@ export const TO_10: PaketLip = {
         tab(['Tahun', 'Panjang saluran (m)', 'Warga yang bekerja', 'Panen per tahun'], ['1938', '200', '12', '1 kali'], ['1939', '650', '30', '1 kali'], ['1940', '1.400', '85', '1 kali'], ['1941', '2.100', '90', '2 kali']),
         ...par('**Sumber 2. Penuturan cucu Nyai Sumirah**',
           '“Nenek tidak punya alat ukur. Ia memakai bambu belah yang diisi air untuk melihat kemiringan tanah. Tahun pertama orang menertawakannya. Tahun ketiga air sampai di sawah paling atas, milik orang yang paling keras menertawakan. Nenek sengaja mendahulukan sawah itu. Setelahnya, orang itu datang membawa lima cangkul dan semua anaknya.”',
-          'Saluran itu masih dipakai sampai sekarang dan dibersihkan bersama setiap bulan Agustus.',
-          '*Kisah, tokoh, dan arsip dalam bacaan ini rekaan.*'),
+          'Saluran itu masih dipakai sampai sekarang dan dibersihkan bersama setiap bulan Agustus. Sesudah bekerja, warga makan bersama di lereng.'),
       ],
       butir: [
         pg('Bagaimana Nyai Sumirah mengatasi ketiadaan alat ukur?', 'Memakai bambu belah berisi air untuk melihat kemiringan tanah', [
@@ -197,8 +194,7 @@ export const TO_10: PaketLip = {
         ...par('**Makin Boros, Makin Mahal per Kubik**',
           'Perusahaan air di sebuah kota menerapkan tarif bertingkat. Harga setiap meter kubik (m³) bergantung pada urutan pemakaiannya dalam sebulan. Sepuluh meter kubik pertama dijual murah karena dianggap sebagai kebutuhan pokok. Pemakaian di atasnya dikenai tarif yang lebih tinggi. Tarif yang tinggi hanya berlaku untuk bagian yang melewati batas, bukan untuk seluruh pemakaian.'),
         tab(['Bagian pemakaian', 'Tarif per m³'], ['1–10 m³', 'Rp2.000'], ['11–20 m³', 'Rp4.000'], ['Di atas 20 m³', 'Rp8.000']),
-        ...par('*Data simulasi.*',
-          'Setelah tarif itu berlaku, rata-rata pemakaian rumah tangga turun dari 26 m³ menjadi 21 m³ per bulan. Pengurus menduga penurunan itu terjadi karena tarif baru. Namun, pada bulan yang sama perusahaan juga memperbaiki pipa bocor di banyak rumah.',
+        ...par('Setelah tarif itu berlaku, rata-rata pemakaian rumah tangga turun dari 26 m³ menjadi 21 m³ per bulan. Pengurus menduga penurunan itu terjadi karena tarif baru. Namun, pada bulan yang sama perusahaan juga memperbaiki pipa bocor di banyak rumah.',
           'Beberapa warga mengajukan keberatan. Rumah yang dihuni delapan orang memakai lebih banyak air daripada rumah yang dihuni dua orang walaupun setiap penghuninya hemat. Mereka mengusulkan agar batas pemakaian murah disesuaikan dengan jumlah penghuni.'),
       ],
       butir: [

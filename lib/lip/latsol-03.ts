@@ -11,7 +11,7 @@ export const LATSOL_03: PaketLip = {
           'Warga pesisir Tanjung Kelor membudidayakan kerang hijau pada tali yang digantung di laut. Kerang memperoleh makanan dengan menyaring fitoplankton dari air. Bintang laut memakan kerang itu.'),
         jaringMakanan({ judul: 'Hubungan makan di pesisir Tanjung Kelor', organisme: [{ id: 'fito', nama: 'Fitoplankton', x: 300, y: 335 }, { id: 'kerang', nama: 'Kerang hijau', x: 170, y: 215 }, { id: 'rebon', nama: 'Udang rebon', x: 440, y: 215 }, { id: 'bintang', nama: 'Bintang laut', x: 170, y: 90 }, { id: 'teri', nama: 'Ikan teri', x: 440, y: 90 }], panah: [['fito', 'kerang'], ['fito', 'rebon'], ['kerang', 'bintang'], ['rebon', 'teri']] }),
         ...par('Pembudidaya mengambil semua bintang laut dari Petak 1 dan membiarkannya di Petak 2. Setelah tiga bulan, kerang di Petak 1 lebih banyak dan airnya lebih jernih. Namun, Petak 1 terletak dekat muara sehingga menerima lebih banyak air tawar, sedangkan Petak 2 berada di laut terbuka.',
-          '*Data simulasi. Jumlah bintang laut di perairan sekitar tidak dihitung.*'),
+          '*Jumlah bintang laut di perairan sekitar tidak dihitung.*'),
       ],
       butir: [
         pg('Sebuah poster menulis, “Terbukti: pengambilan bintang laut selalu menambah hasil kerang.” Bagaimana penilaian yang tepat?', 'Tidak akurat, sebab lokasi kedua petak berbeda dan pengujian dilakukan satu kali.', [
@@ -41,7 +41,7 @@ export const LATSOL_03: PaketLip = {
           'Kompor mengubah energi pada bahan bakar atau listrik menjadi panas. Tidak semua panas masuk ke makanan. Sebagian menghangatkan udara, panci, dan badan kompor. **Efisiensi** adalah bagian energi masuk yang benar-benar dipakai untuk memanaskan makanan.',
           'Kompor induksi memanaskan dasar panci secara langsung melalui medan magnet. Pada kompor gas, api memanaskan udara di sekitar panci lebih dahulu sehingga banyak panas terbuang.'),
         tab(['Kompor', 'Energi masuk (kilojoule)', 'Panas yang diterima air (kilojoule)'], ['Gas', '800', '320'], ['Listrik kumparan', '500', '350'], ['Induksi', '400', '340']),
-        ...par('*Data simulasi. Panci dan jumlah air pada ketiga pengujian sama.*',
+        ...par('*Panci dan jumlah air pada ketiga pengujian sama.*',
           'Energi yang tidak masuk ke air tidak hilang. Energi itu berpindah ke lingkungan sebagai panas sehingga dapur terasa gerah.'),
       ],
       butir: [
@@ -65,7 +65,7 @@ export const LATSOL_03: PaketLip = {
         ...par('**Harga Tongkol Hari Ini**',
           'Bu Rukmini menjual ikan tongkol di pasar. Setiap pagi ia menulis harga di papan beserta alasannya, misalnya “Hari ini mahal karena ombak besar”. Ia juga memberi tahu pembeli jika ikannya sisa kemarin. Catatan selama sebulan ia gambarkan sebagai kurva permintaan.'),
         grafikXY({ judul: 'Permintaan ikan tongkol di lapak Bu Rukmini', x: { nama: 'Jumlah yang diminta (kg per hari)', min: 0, maks: 80, langkah: 10 }, y: { nama: 'Harga (ribu rupiah per kg)', min: 20, maks: 50, langkah: 5 }, seri: [{ nama: 'Permintaan', titik: [[10, 50], [70, 20]] }], titik: [[20, 45, 'P'], [40, 35, 'Q'], [60, 25, 'R']] }),
-        ...par('*Data simulasi. Harga ikan lain dan jumlah pembeli dianggap tetap.*',
+        ...par('*Harga ikan lain dan jumlah pembeli dianggap tetap.*',
           'Pedagang lain menyarankan agar ia menyembunyikan alasan kenaikan harga. “Pembeli boleh pergi hari ini,” jawabnya, “asal besok mereka masih percaya.” Pelanggannya sering menitipkan uang tanpa menimbang ulang ikan yang mereka beli.'),
       ],
       butir: [

@@ -11,7 +11,7 @@ export const LATSOL_04: PaketLip = {
           'Kolam sekolah berubah hijau karena ganggang tumbuh terlalu banyak. Air yang terlalu hijau membuat dasar kolam gelap. Murid menyusun hubungan makan di kolam itu untuk mencari cara mengatasinya.'),
         jaringMakanan({ judul: 'Hubungan makan di kolam sekolah', organisme: [{ id: 'gang', nama: 'Ganggang', x: 180, y: 335 }, { id: 'teratai', nama: 'Daun teratai', x: 450, y: 335 }, { id: 'kutu', nama: 'Kutu air', x: 180, y: 235 }, { id: 'keong', nama: 'Keong', x: 450, y: 235 }, { id: 'cere', nama: 'Ikan cere', x: 180, y: 150 }, { id: 'katak', nama: 'Katak', x: 450, y: 150 }, { id: 'raja', nama: 'Raja udang', x: 310, y: 64 }], panah: [['gang', 'kutu'], ['teratai', 'keong'], ['kutu', 'cere'], ['kutu', 'katak'], ['cere', 'raja'], ['katak', 'raja']] }),
         ...par('Seekor kutu air dapat menyaring 15 mililiter air dalam sehari dan memakan ganggang di dalamnya. Sebelum mencoba di kolam utama yang berisi 2.500 liter air, murid memakai bak uji berisi 60 liter air. Murid menduga ganggang bertambah karena ikan cere memakan terlalu banyak kutu air.',
-          '*Data simulasi. Diagram menyederhanakan makanan setiap hewan.*'),
+          '*Diagram menyederhanakan makanan setiap hewan.*'),
       ],
       butir: [
         pg('Menurut diagram, hewan mana saja yang memakan kutu air?', 'Ikan cere dan katak', [
@@ -37,7 +37,7 @@ export const LATSOL_04: PaketLip = {
         ...par('**Mangga Muda dan Mangga Matang**',
           'Mangga muda terasa masam karena kandungan asamnya tinggi. Saat matang, sebagian asam dipakai untuk pernapasan buah, sedangkan pati berubah menjadi gula. Untuk membandingkannya, murid meneteskan larutan basa NaOH 0,10 M ke dalam 10 mL sari mangga muda dan mencatat pH-nya.'),
         grafikXY({ judul: 'Kurva titrasi 10 mL sari mangga muda', x: { nama: 'Volume NaOH 0,10 M yang ditambahkan (mL)', min: 0, maks: 30, langkah: 3 }, y: { nama: 'pH', min: 2, maks: 14, langkah: 2 }, seri: [{ nama: 'pH', titik: kurvaTitrasi({ ca: 0.18, va: 10, cb: 0.1, pKa: 3.9, maks: 30 }) }] }),
-        ...par('*Data simulasi. Sari buah dianggap hanya berisi satu jenis asam.*',
+        ...par('*Sari buah dianggap hanya berisi satu jenis asam.*',
           'Lonjakan pH pada kurva menandai saat seluruh asam tepat habis bereaksi. Bagian tengah lonjakan itulah titik ekuivalennya. Sari mangga matang dengan volume yang sama hanya memerlukan 6 mL NaOH. Kedua mangga dipetik dari pohon yang sama, tetapi masing-masing hanya diwakili satu buah.'),
       ],
       butir: [
@@ -59,10 +59,9 @@ export const LATSOL_04: PaketLip = {
       bidang: 'Ekonomi', topik: 'Pedagang menghadapi inflasi', rekaan: 'Kisah, tokoh, dan data rekaan',
       isi: [
         ...par('**Gorengan Pak Sabar**',
-          'Dalam setahun, biaya membuat satu gorengan naik. Pak Sabar, penjual gorengan di dekat stasiun, tidak ingin kehilangan pelanggan. Ia membedakan **harga** dan **nilai**. Harga adalah uang yang dibayar pembeli. Nilai adalah manfaat yang dirasakan pembeli dari uang itu.'),
+          'Dalam setahun, biaya membuat satu gorengan naik. Pak Sabar, penjual gorengan di dekat stasiun kota, tidak ingin kehilangan pelanggan. Ia membedakan **harga** dan **nilai**. Harga adalah uang yang dibayar pembeli. Nilai adalah manfaat yang dirasakan pembeli dari uang itu.'),
         tab(['Keterangan per gorengan', 'Tahun lalu', 'Tahun ini'], ['Biaya bahan', 'Rp900', 'Rp1.200'], ['Harga jual', 'Rp1.500', 'Rp1.700'], ['Berat', '50 gram', '50 gram']),
-        ...par('Pedagang lain mempertahankan harga, tetapi mengecilkan gorengannya diam-diam. Pak Sabar memilih menaikkan harga sedikit dan mempertahankan ukurannya. Ia juga menambah acar tanpa biaya tambahan karena memakai mentimun dari halaman rumahnya. Selama tiga bulan, jumlah pembelinya hampir tidak berubah.',
-          '*Kisah, tokoh, dan data dalam bacaan ini rekaan.*'),
+        ...par('Pedagang lain mempertahankan harga, tetapi mengecilkan gorengannya diam-diam. Pak Sabar memilih menaikkan harga sedikit dan mempertahankan ukurannya. Ia juga menambah acar tanpa biaya tambahan karena memakai mentimun dari halaman rumahnya. Selama tiga bulan, jumlah pembelinya hampir tidak berubah.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “harga” dan “nilai” dalam bacaan?', 'Harga dapat naik tanpa membuat nilai yang dirasakan pembeli turun.', [
@@ -91,8 +90,7 @@ export const LATSOL_04: PaketLip = {
         ...par('**Stasiun Tua Dibuka Kembali, Warga Berbagi Harapan**',
           'WANAREJA — Stasiun Wanareja yang dibangun pada 1911 dibuka kembali sebagai tempat singgah wisata, Sabtu (14/3). Selama dua hari pertama, pengelola mencatat 1.850 pengunjung. Sebanyak 24 pedagang menempati bekas gudang barang.',
           '“Dahulu saya berjualan di pinggir jalan dan selalu waswas kalau hujan,” kata Darmi, penjual jamu. Menurut pengelola, penghasilan pedagang dicatat setiap pekan dan akan diumumkan pada bulan Juni.',
-          'Sejarawan setempat, Anwar, menilai pemugaran itu merupakan yang terbaik di provinsi. Ia memuji keputusan mempertahankan loket kayu dan jam dinding lama. Namun, warga yang tinggal di belakang stasiun mengeluhkan jalan mereka yang kini dipenuhi kendaraan.',
-          '*Berita, tempat, tokoh, dan data dalam bacaan ini rekaan.*'),
+          'Sejarawan setempat, Anwar, menilai pemugaran itu merupakan yang terbaik di provinsi. Ia memuji keputusan mempertahankan loket kayu dan jam dinding lama. Namun, warga yang tinggal di belakang stasiun mengeluhkan jalan mereka yang kini dipenuhi kendaraan.'),
       ],
       butir: [
         tabelBS('Tentukan Benar atau Salah untuk setiap pernyataan berdasarkan berita tersebut.', [

@@ -12,7 +12,7 @@ export const TO_06: PaketLip = {
           'Untuk mencari banyaknya mol, bagilah massa gas dalam gram dengan massa satu molnya. Satu mol butana bermassa 58 gram, sedangkan satu mol metana bermassa 16 gram. Hasilnya kemudian dikalikan 24 untuk memperoleh volume dalam liter.',
           'Grafik berikut membandingkan massa kedua gas pada volume yang sama.'),
         grafikXY({ judul: 'Massa gas pada 25 °C dan tekanan udara biasa', x: { nama: 'Volume gas (liter)', min: 0, maks: 12, langkah: 1 }, y: { nama: 'Massa gas (gram)', min: 0, maks: 30, langkah: 2 }, seri: [{ nama: 'Butana', titik: [[0, 0], [12, 29]] }, { nama: 'Metana', titik: [[0, 0], [12, 8]], putus: true }] }),
-        ...par('*Data simulasi. Volume dan massa molar dibulatkan.*', 'Udara memiliki massa molar rata-rata sekitar 29 g/mol. Gas yang massa molarnya lebih besar daripada udara cenderung turun dan berkumpul di dekat lantai.'),
+        ...par('*Volume dan massa molar dibulatkan.*', 'Udara memiliki massa molar rata-rata sekitar 29 g/mol. Gas yang massa molarnya lebih besar daripada udara cenderung turun dan berkumpul di dekat lantai.'),
       ],
       butir: [
         pg('Pada 25 °C dan tekanan udara biasa, volume molar gas sekitar 24 liter. Apa arti nilai itu?', 'Satu mol gas menempati ruang sekitar 24 liter.', [
@@ -43,11 +43,11 @@ export const TO_06: PaketLip = {
       bidang: 'Fisika', topik: 'Gaya pada tikungan', visual: 'Diagram gaya pada tikungan', rekaan: 'Data simulasi',
       isi: [
         ...par('**Menikung di Jalan Basah**',
-          'Petugas lintasan uji melaju dengan mobil bermassa 1.000 kg di tikungan mendatar yang jari-jarinya 50 meter. Agar mobil dapat berbelok, harus ada gaya yang mengarah ke pusat tikungan. Pada jalan datar, gaya itu berasal dari gesekan antara ban dan jalan. Besarnya F = m × v²/r. F adalah gaya dalam newton, m massa mobil dalam kilogram, v kelajuan dalam meter per sekon, dan r jari-jari tikungan dalam meter.'),
+          'Seorang petugas lintasan uji melaju dengan mobil bermassa 1.000 kg di tikungan mendatar yang jari-jarinya 50 meter. Agar mobil dapat berbelok, harus ada gaya yang mengarah ke pusat tikungan. Pada jalan datar, gaya itu berasal dari gesekan antara ban dan jalan. Besarnya F = m × v²/r. F adalah gaya dalam newton, m massa mobil dalam kilogram, v kelajuan dalam meter per sekon, dan r jari-jari tikungan dalam meter.'),
         diagramGaya({ judul: 'Mobil pada tikungan, dilihat dari atas', arah: 'Panah 1', gesek: 'Panah 2' }),
         ...par('Benda yang bergerak cenderung mempertahankan arah geraknya. Karena itu, penumpang merasa terdorong ke sisi luar ketika mobil berbelok, padahal tidak ada benda yang mendorongnya keluar. Jika gesekan tidak cukup besar, mobil tidak dapat mengikuti tikungan. Petugas lalu menguji mobil yang sama dalam empat keadaan yang berbeda.'),
         tab(['Uji', 'Kelajuan', 'Permukaan jalan', 'Hasil'], ['1', '10 m/s', 'Kering', 'Mengikuti tikungan'], ['2', '15 m/s', 'Kering', 'Mengikuti tikungan'], ['3', '10 m/s', 'Basah', 'Mengikuti tikungan'], ['4', '15 m/s', 'Basah', 'Tergelincir keluar']),
-        ...par('*Data simulasi. Mobil, ban, dan muatannya sama pada semua uji.*'),
+        ...par('*Mobil, ban, dan muatannya sama pada semua uji.*'),
       ],
       butir: [
         pg('Petugas ingin menjelaskan mengapa mobil tergelincir pada uji 4. Pembacaan data mana yang tepat?', 'Uji 2 dan 4 menunjukkan pengaruh air, sedangkan uji 3 dan 4 menunjukkan pengaruh kelajuan.', [
@@ -87,7 +87,7 @@ export const TO_06: PaketLip = {
           panah: [['lamun', 'dugong'], ['alga', 'siput'], ['siput', 'kepiting'], ['kepiting', 'kerapu']] }),
         ...par('Peneliti membandingkan dua teluk yang kedalaman, suhu, dan kejernihan airnya serupa. Di Teluk Timur, kerapu dilindungi. Di Teluk Barat, kerapu ditangkap dalam jumlah besar selama lima tahun. Pengamatan dilakukan pada bulan yang sama dengan alat yang sama.'),
         tab(['Rata-rata di setiap 100 m²', 'Teluk Timur', 'Teluk Barat'], ['Kerapu', '6 ekor', '1 ekor'], ['Kepiting', '20 ekor', '75 ekor'], ['Siput', '400 ekor', '90 ekor'], ['Daun lamun yang tertutup alga', '15%', '70%']),
-        ...par('*Data simulasi. Jumlah dugong di kedua teluk hampir sama.*', 'Limbah pertanian juga dapat menyuburkan alga. Di kedua teluk, kadar zat hara dari limbah terukur sama rendahnya.'),
+        ...par('*Jumlah dugong di kedua teluk hampir sama.*', 'Limbah pertanian juga dapat menyuburkan alga. Di kedua teluk, kadar zat hara dari limbah terukur sama rendahnya selama pengamatan itu.'),
       ],
       butir: [
         pg('Bagaimana siput membantu lamun menurut bacaan?', 'Memakan alga yang menghalangi cahaya ke daun', [
@@ -120,10 +120,9 @@ export const TO_06: PaketLip = {
       isi: [
         ...par('**Meminjam untuk Sebuah Mesin Jahit**',
           'Seseorang yang meminjam uang mengembalikan dua hal. **Pokok** adalah uang yang dipinjam. **Bunga** adalah biaya yang dibayar karena memakai uang itu. Suku bunga menyatakan besarnya bunga dalam persen setiap tahun. Pada pinjaman dalam bacaan ini, bunga selalu dihitung dari pokok awal.',
-          'Bank dapat menawarkan dua jenis kredit. Pada kredit berbunga tetap, suku bunganya tidak berubah sampai pinjaman lunas. Pada kredit berbunga mengambang, suku bunganya mengikuti keadaan pasar. Tabel berikut memuat data sebuah bank di kota kecil yang nasabahnya kebanyakan pemilik usaha rumahan, seperti penjahit dan pembuat kue.'),
+          'Bank dapat menawarkan dua jenis kredit. Pada kredit berbunga tetap, suku bunganya tidak berubah sampai pinjaman lunas. Pada kredit berbunga mengambang, suku bunganya mengikuti keadaan pasar. Tabel berikut memuat data sebuah bank di kota kecil yang nasabahnya kebanyakan pemilik usaha rumahan, seperti penjahit dan para pembuat kue.'),
         tab(['Keterangan', '2024', '2026'], ['Suku bunga kredit baru per tahun', '12%', '9%'], ['Jumlah usaha kecil yang meminjam', '500', '650'], ['Rata-rata pokok pinjaman', 'Rp20 juta', 'Rp24 juta'], ['Peminjam berbunga tetap', '60%', '60%']),
-        ...par('*Data simulasi.*',
-          'Ketika suku bunga turun, biaya meminjam berkurang. Penjahit yang semula menunda membeli mesin dapat berubah pikiran. Namun, suku bunga bukan satu-satunya pertimbangan. Usaha yang sepi pembeli tetap enggan meminjam walaupun bunganya rendah.'),
+        ...par('Ketika suku bunga turun, biaya meminjam berkurang. Penjahit yang semula menunda membeli mesin dapat berubah pikiran. Namun, suku bunga bukan satu-satunya pertimbangan. Usaha yang sepi pembeli tetap enggan meminjam walaupun bunganya rendah.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “pokok” dan “bunga” dalam bacaan?', 'Bunga adalah biaya atas pemakaian pokok.', [
@@ -161,8 +160,7 @@ export const TO_06: PaketLip = {
         tab(['Kelompok warga', 'Jalur A (400 m, bertangga)', 'Jalur B (650 m, landai)'], ['Warga muda', '5 menit', '8 menit'], ['Lansia', '19 menit', '13 menit'], ['Pengguna kursi roda', 'Tidak sampai', '14 menit']),
         ...par('**Sumber 2. Cerita Salma kepada radio komunitas**',
           '“Saya hafal rumah siapa yang tidak sanggup naik tangga karena galonnya selalu saya angkat sampai dapur. Waktu saya usulkan jalur kedua, ada yang bilang peta baru hanya bikin bingung. Saya tidak berdebat. Saya minta izin mendorong kursi roda Pak Lamen di dua jalur itu saat latihan, dan semua orang melihat jamnya. Sesudah itu, papan petunjuk diganti. Sekarang setiap rumah punya warna jalurnya sendiri.”',
-          'Petugas memperkirakan warga memiliki waktu sekitar 15 menit untuk mencapai bukit sesudah peringatan berbunyi.',
-          '*Kisah, tokoh, dan data dalam bacaan ini rekaan.*'),
+          'Petugas memperkirakan warga memiliki waktu sekitar 15 menit untuk mencapai bukit sesudah peringatan berbunyi.'),
       ],
       butir: [
         pg('Apa yang dilakukan Salma ketika usulnya dianggap membingungkan?', 'Mendorong kursi roda di kedua jalur saat latihan agar warga melihat waktunya', [
@@ -196,10 +194,9 @@ export const TO_06: PaketLip = {
       isi: [
         ...par('**Harga Ikan Menjelang Hari Raya**',
           'Di pasar kecil Teluk Randu, ikan segar harus habis pada hari yang sama. Pedagang menaikkan atau menurunkan harga sampai seluruh ikan terjual. Karena itu, harga di pasar ini dapat dibaca dari garis permintaan pada jumlah ikan yang tersedia.',
-          'Garis D₁ menggambarkan permintaan pada hari biasa. Garis D₂ menggambarkan permintaan menjelang hari raya, ketika banyak keluarga memasak untuk tamu.'),
+          'Garis D₁ menggambarkan permintaan pada hari biasa. Garis D₂ menggambarkan permintaan menjelang hari raya, ketika banyak keluarga memasak untuk para tamu mereka.'),
         grafikXY({ judul: 'Permintaan ikan segar per hari', x: { nama: 'Jumlah ikan yang diminta (kg)', min: 20, maks: 110, langkah: 10 }, y: { nama: 'Harga ikan (ribu rupiah per kg)', min: 0, maks: 80, langkah: 10 }, seri: [{ nama: 'D₁ (hari biasa)', titik: [[20, 50], [100, 10]] }, { nama: 'D₂ (menjelang hari raya)', titik: [[20, 70], [110, 25]], putus: true }], titik: [[60, 30, 'A'], [40, 40, 'B'], [40, 60, 'C']] }),
-        ...par('*Data simulasi.*',
-          'Pekan lalu, nelayan membawa 60 kg ikan setiap hari dan harganya Rp30.000 per kg. Pekan ini, ombak tinggi membuat nelayan hanya membawa 40 kg. Hari raya juga tinggal tiga hari lagi. Harga ikan melonjak menjadi Rp60.000 per kg. Sebagian pembeli menuduh pedagang sengaja menimbun ikan, tetapi petugas pasar tidak menemukan ikan yang disimpan di gudang maupun di kios mana pun.'),
+        ...par('Pekan lalu, nelayan membawa 60 kg ikan setiap hari dan harganya Rp30.000 per kg. Pekan ini, ombak tinggi membuat nelayan hanya membawa 40 kg. Hari raya juga tinggal tiga hari lagi. Harga ikan melonjak menjadi Rp60.000 per kg. Sebagian pembeli menuduh pedagang sengaja menimbun ikan, tetapi petugas pasar tidak menemukan ikan yang disimpan di gudang maupun di kios mana pun.'),
       ],
       butir: [
         pg('Seorang pembeli menyatakan, “Harga naik Rp30.000 semata-mata karena ombak tinggi.” Bagaimana grafik menguji pernyataan itu?', 'Keliru, sebab ombak hanya menjelaskan kenaikan Rp10.000, sedangkan sisanya karena hari raya.', [

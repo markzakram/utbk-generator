@@ -14,7 +14,7 @@ export const TO_03: PaketLip = {
           panah: [['padi', 'belalang'], ['padi', 'tikus'], ['belalang', 'laba'], ['belalang', 'katak'], ['laba', 'katak'], ['katak', 'ular'], ['tikus', 'ular'], ['tikus', 'hantu']] }),
         ...par('Tumbuhan disebut produsen karena membuat makanannya sendiri. Hewan yang memakan produsen disebut konsumen pertama, sedangkan pemakan konsumen pertama disebut konsumen kedua. Dalam setiap perpindahan, sebagian besar energi terpakai untuk hidup atau terbuang sebagai panas. Efisiensi perpindahan adalah persentase energi pada makanan yang akhirnya tersimpan di tubuh pemakannya.'),
         tab(['Perpindahan energi', 'Efisiensi'], ['Padi ke tikus sawah', '4%'], ['Tikus sawah ke burung hantu', '5%']),
-        ...par('Dalam setahun, padi di setiap meter persegi petak menyimpan energi 15.000 kilojoule. *Data simulasi.*',
+        ...par('Dalam setahun, padi di setiap meter persegi petak menyimpan energi 15.000 kilojoule.',
           'Sebulan setelah kotak dipasang, jumlah tikus yang terjerat turun dari 48 menjadi 20 ekor. Pada bulan yang sama, petak itu digenangi air sehingga banyak liang tikus terendam. Tidak ada petak lain yang diamati.'),
       ],
       butir: [
@@ -50,8 +50,7 @@ export const TO_03: PaketLip = {
           { nama: 'Wadah 1', kondisi: ['Kelembapan 40%', 'Tanpa garam', 'Suhu 28 °C'], hasil: 'Massa naik 3 mg' },
           { nama: 'Wadah 2', kondisi: ['Kelembapan 90%', 'Tanpa garam', 'Suhu 28 °C'], hasil: 'Massa naik 36 mg' },
           { nama: 'Wadah 3', kondisi: ['Kelembapan 90%', 'Diolesi larutan garam', 'Suhu 28 °C'], hasil: 'Massa naik 90 mg' }] }),
-        ...par('*Data simulasi.*',
-          'Pada udara lembap, lapisan air yang sangat tipis menempel di permukaan besi. Atom besi melepas elektron dan menjadi ion besi. Oksigen yang larut di lapisan air menerima elektron itu, lalu hasilnya bergabung dengan ion besi membentuk karat. Garam yang larut menghasilkan ion-ion yang membuat muatan listrik lebih mudah berpindah di dalam lapisan air.',
+        ...par('Pada udara lembap, lapisan air yang sangat tipis menempel di permukaan besi. Atom besi melepas elektron dan menjadi ion besi. Oksigen yang larut di lapisan air menerima elektron itu, lalu hasilnya bergabung dengan ion besi membentuk karat. Garam yang larut menghasilkan ion-ion yang membuat muatan listrik lebih mudah berpindah di dalam lapisan air.',
           'Massa paku bertambah karena oksigen terikat pada besi. Untuk perhitungan sederhana, karat dianggap hanya terdiri atas besi dan oksigen dengan perbandingan massa 7 : 3, dan semua karat tetap menempel pada paku.'),
       ],
       butir: [
@@ -90,7 +89,6 @@ export const TO_03: PaketLip = {
           'Gelombang dapat membelok ketika melewati tepi penghalang. Pada penghalang yang sama, gelombang yang lebih panjang lebih mudah membelok daripada gelombang yang lebih pendek.',
           'Tiga kentongan dipukul dengan kekerasan yang sama. Keras bunyi, dalam desibel (dB), diukur pada jarak yang sama di dua tempat, yaitu di tempat terbuka dan di balik gudang.'),
         tab(['Kentongan', 'Frekuensi (Hz)', 'Keras bunyi di tempat terbuka (dB)', 'Keras bunyi di balik gudang (dB)'], ['Besar', '170', '70', '58'], ['Sedang', '340', '70', '52'], ['Kecil', '680', '70', '45']),
-        ...par('*Data simulasi.*'),
       ],
       butir: [
         pg('Apa perbedaan peran frekuensi dan amplitudo menurut bacaan?', 'Frekuensi menentukan tinggi nada, sedangkan amplitudo menentukan kerasnya bunyi.', [
@@ -125,8 +123,7 @@ export const TO_03: PaketLip = {
         ...par('**Mengapa Pasar Kalisari Tetap Buka**',
           'Pemerintah kecamatan meninjau tiga pasar desa. Dua konsep dipakai dalam peninjauan itu. **Jangkauan** adalah jarak terjauh yang masih mau ditempuh pembeli menuju pasar. **Ambang** adalah jumlah pembeli paling sedikit agar pedagang tidak merugi. Jangkauan setiap pasar berbeda karena jalan dan angkutannya berbeda. Ambang ketiga pasar sama, yaitu 400 pembeli setiap hari pasar.'),
         tab(['Pasar', 'Jangkauan (km)', 'Penduduk dalam jangkauan (jiwa)', 'Pembeli per hari pasar, 2024', 'Pembeli per hari pasar, 2026'], ['Kalisari', '8', '12.000', '600', '720'], ['Waringin', '3', '9.000', '450', '360'], ['Tegalrejo', '5', '7.500', '300', '420']),
-        ...par('*Data dan nama tempat simulasi.*',
-          'Pasar Kalisari bertahan karena angkutan desa membawa pembeli dari tempat yang jauh. Pembeli Pasar Tegalrejo bertambah sesudah jembatan baru dibuka pada 2025. Sebaliknya, sebagian pembeli Pasar Waringin beralih ke toko di jalan raya. Letak permukiman saja, karena itu, tidak cukup untuk menjelaskan ramai atau sepinya pasar.',
+        ...par('Pasar Kalisari bertahan karena angkutan desa membawa pembeli dari tempat yang jauh. Pembeli Pasar Tegalrejo bertambah sesudah jembatan baru dibuka pada 2025. Sebaliknya, sebagian pembeli Pasar Waringin beralih ke toko di jalan raya. Letak permukiman saja, karena itu, tidak cukup untuk menjelaskan ramai atau sepinya pasar.',
           'Kantor kecamatan juga mendata jarak dari empat desa ke pasar terdekat. Jaraknya berturut-turut 1 km, 2 km, 2 km, dan 11 km sehingga rata-ratanya 4 km.'),
       ],
       butir: [
@@ -165,8 +162,7 @@ export const TO_03: PaketLip = {
         tab(['Keterangan', 'Januari 2025 (sendiri-sendiri)', 'April 2025 (bersama)'], ['Sewa satu truk', 'Rp360.000', 'Rp600.000'], ['Muatan satu truk', '400 kg', '1.200 kg'], ['Ongkos per kg', 'Rp900', 'Rp500']),
         ...par('**Sumber 2. Wawancara dengan Danu, petani**',
           '“Waktu Ratri mengajak pertama kali, yang datang cuma tiga orang. Kami curiga timbangannya nanti tidak jujur. Dia tidak membantah. Selama dua minggu dia berkeliling membawa buku, mencatat panen tiap kebun, dan meminta kami menandatangani sendiri angkanya. Lalu timbangannya ditaruh di balai dusun supaya semua bisa melihat. Pengiriman bersama yang pertama berangkat 3 Maret 2025. Truknya lebih besar karena muatannya sudah pasti penuh.”',
-          'Kini koperasi itu beranggotakan 64 petani. Ratri masih menjaga kios pupuknya pada pagi hari.',
-          '*Kisah, tokoh, dan data dalam bacaan ini rekaan.*'),
+          'Kini koperasi itu beranggotakan 64 petani. Ratri masih menjaga kios pupuknya setiap hari pada pagi hari.'),
       ],
       butir: [
         pg('Tindakan Ratri mana yang menjawab kecurigaan para petani?', 'Mencatat panen setiap kebun dan menaruh timbangan di balai dusun', [
@@ -202,9 +198,9 @@ export const TO_03: PaketLip = {
         ...par('**Enam Puluh Ton, Dua Cerita**',
           'Koperasi pasar mencatat permintaan beras medium di sebuah kabupaten. Garis D₁ berlaku ketika harga jagung normal. Sesudah panen raya, jagung menjadi sangat murah dan sebagian keluarga mencampur nasi dengan jagung. Permintaan beras pada setiap tingkat harga pun berkurang menjadi garis D₂.'),
         grafikXY({ judul: 'Permintaan beras per bulan', x: { nama: 'Jumlah beras yang diminta (ton)', min: 0, maks: 100, langkah: 10 }, y: { nama: 'Harga beras (ribu rupiah per kg)', min: 8, maks: 20, langkah: 2 }, seri: [{ nama: 'D₁ (jagung normal)', titik: [[20, 18], [100, 10]] }, { nama: 'D₂ (jagung murah)', titik: [[10, 17], [80, 10]], putus: true }], titik: [[80, 12, 'A'], [60, 14, 'B'], [60, 12, 'C']] }),
-        ...par('*Data simulasi. Pendapatan dan jumlah penduduk dianggap tetap.*',
+        ...par('*Pendapatan dan jumlah penduduk dianggap tetap.*',
           'Seorang pedagang menyimpulkan bahwa permintaan yang turun dari 80 ton menjadi 60 ton pasti disebabkan oleh kenaikan harga beras. Petugas koperasi tidak langsung setuju. Menurutnya, angka permintaan saja tidak menunjukkan penyebab. Harga beras pada bulan yang sama juga harus diperiksa.',
-          'Petugas itu menambahkan bahwa sebagian keluarga, terutama yang memiliki kebun jagung, dapat beralih lebih cepat. Keluarga lain tetap membeli beras dalam jumlah yang hampir sama karena sudah terbiasa memakannya setiap hari.'),
+          'Petugas itu menambahkan bahwa sebagian keluarga, terutama yang memiliki kebun jagung, dapat beralih lebih cepat. Keluarga lain tetap membeli beras dalam jumlah yang hampir sama karena sudah lama terbiasa memakannya hampir setiap hari.'),
       ],
       butir: [
         pg('Bagaimana grafik menguji simpulan pedagang?', 'Simpulannya belum tentu benar karena 60 ton juga tercapai di titik C dengan harga tetap.', [

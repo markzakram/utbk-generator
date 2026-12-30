@@ -13,8 +13,8 @@ export const TO_08: PaketLip = {
           'Panitia bazar mencampur sirop dengan takaran yang berubah-ubah sehingga rasanya tidak pernah sama. Seorang siswi mengusulkan agar mereka memakai **konsentrasi**, yaitu massa zat terlarut di dalam setiap liter larutan. Satuannya gram per liter (g/L). Konsentrasi dihitung dengan membagi massa zat terlarut dengan volume larutan.',
           'Saat air ditambahkan, massa gula tetap, tetapi volume larutannya bertambah. Grafik berikut menunjukkan konsentrasi larutan yang berisi 30 gram gula pada berbagai volume.'),
         grafikXY({ judul: 'Konsentrasi larutan berisi 30 gram gula', x: { nama: 'Volume larutan (liter)', min: 0.5, maks: 3, langkah: 0.25 }, y: { nama: 'Konsentrasi gula (g/L)', min: 0, maks: 60, langkah: 5 }, seri: [{ nama: 'Konsentrasi', titik: encer }] }),
-        ...par('*Data simulasi. Perubahan volume karena gula larut diabaikan.*',
-          'Dari uji rasa, minuman berkonsentrasi 15 g/L paling disukai. Panitia mengukur konsentrasi hanya untuk volume 0,5 sampai 3 liter. Seluruh gula larut pada semua pengukuran, dan setiap larutan diaduk sampai rata sebelum dicicipi. Hasilnya ditempel di dekat meja penyajian agar semua petugas memakai takaran yang sama.'),
+        ...par('*Perubahan volume karena gula larut diabaikan.*',
+          'Dari uji rasa, minuman berkonsentrasi 15 g/L paling disukai. Panitia mengukur konsentrasi hanya untuk volume 0,5 sampai 3 liter. Seluruh gula larut pada semua pengukuran, dan setiap larutan diaduk sampai rata sebelum dicicipi. Hasilnya ditempel di dekat meja penyajian agar semua petugas memakai takaran yang sama sepanjang bazar.'),
       ],
       butir: [
         pg('Dua gelas berisi larutan gula dengan konsentrasi 20 g/L. Gelas pertama berisi 100 mL, sedangkan gelas kedua berisi 300 mL. Pernyataan mana yang tepat?', 'Rasa manisnya sama, tetapi gelas kedua berisi lebih banyak gula.', [
@@ -46,8 +46,7 @@ export const TO_08: PaketLip = {
         ...par('**Lampu Jalan yang Menyala Siang Hari**',
           'Lampu jalan di sebuah gang memakai sensor cahaya. Sensor mengubah terang cahaya menjadi tegangan listrik. Jika tegangannya tinggi, lampu dimatikan karena hari dianggap terang. Terang cahaya dinyatakan dalam lux, sedangkan tegangan dalam volt (V). Seorang teknisi menguji sensor baru dengan hasil berikut.'),
         grafikXY({ judul: 'Tegangan keluaran sensor baru', x: { nama: 'Terang cahaya (lux)', min: 0, maks: 1000, langkah: 100 }, y: { nama: 'Tegangan keluaran (V)', min: 0, maks: 4, langkah: 0.5 }, seri: [{ nama: 'Tegangan', titik: [[0, 0], [600, 3], [1000, 3]] }] }),
-        ...par('*Data simulasi.*',
-          'Cahaya yang mengenai sensor membuat elektron terlepas dan menghasilkan arus kecil. Penguat kemudian mengubah arus itu menjadi tegangan. Makin terang cahayanya, makin banyak elektron yang terlepas. Namun, penguat tidak dapat menghasilkan tegangan yang lebih tinggi daripada tegangan sumber listriknya.',
+        ...par('Cahaya yang mengenai sensor membuat elektron terlepas dan menghasilkan arus kecil. Penguat kemudian mengubah arus itu menjadi tegangan. Makin terang cahayanya, makin banyak elektron yang terlepas. Namun, penguat tidak dapat menghasilkan tegangan yang lebih tinggi daripada tegangan sumber listriknya.',
           'Untuk lampu kecil, terang cahaya berkurang menurut kuadrat jarak. Jika jaraknya menjadi tiga kali, terangnya menjadi sepersembilan. Teknisi menduga sensor lama terganggu oleh debu. Sensor lama yang berdebu diuji di gang pada sore hari, sedangkan sensor baru yang bersih diuji di bengkel.'),
       ],
       butir: [
@@ -82,10 +81,9 @@ export const TO_08: PaketLip = {
       bidang: 'Fisika', topik: 'Pemuaian rel', rekaan: 'Data simulasi',
       isi: [
         ...par('**Celah Kecil di Sambungan Rel**',
-          'Penumpang kereta lama mengenal bunyi ketukan yang berirama. Bunyi itu muncul ketika roda melewati celah di antara dua batang rel. Celah tersebut sengaja dibuat. Ketika suhu naik, partikel baja bergetar lebih kuat dan jarak rata-ratanya bertambah sehingga rel memanjang. Tanpa celah, ujung-ujung rel saling mendorong dan jalurnya dapat melengkung.',
+          'Para penumpang kereta lama mengenal bunyi ketukan yang berirama. Bunyi itu muncul ketika roda melewati celah di antara dua batang rel. Celah tersebut sengaja dibuat. Ketika suhu naik, partikel baja bergetar lebih kuat dan jarak rata-ratanya bertambah sehingga rel memanjang. Tanpa celah, ujung-ujung rel saling mendorong dan jalurnya dapat melengkung.',
           'Pertambahan panjang rel sebanding dengan panjang awal dan kenaikan suhunya. Rel baja sepanjang 25 meter bertambah panjang 0,3 milimeter setiap suhunya naik 1 °C. Pada sebuah jalur, rel sepanjang itu dipasang ketika suhunya 20 °C dengan celah 6 milimeter. Setiap celah harus menampung pertambahan panjang satu batang rel. Suhu rel pada hari yang cerah dicatat setiap tiga jam oleh dua petugas pemeriksa jalur kereta itu. Hasilnya dimuat dalam tabel berikut.'),
         tab(['Pukul', '06.00', '09.00', '12.00', '15.00', '18.00'], ['Suhu rel (°C)', '22', '32', '44', '38', '28']),
-        ...par('*Data simulasi.*'),
       ],
       butir: [
         pg('Apa fungsi celah di antara dua batang rel menurut bacaan?', 'Memberi ruang bagi rel untuk memanjang', [
@@ -120,8 +118,7 @@ export const TO_08: PaketLip = {
           'Terminal bus Karangwuni dikelola koperasi desa. Pengeluarannya terdiri atas dua bagian. **Biaya tetap** harus dibayar walaupun tidak ada bus yang datang, misalnya gaji penjaga dan sewa lahan. **Biaya variabel** berubah mengikuti jumlah bus, misalnya air pencuci bus dan karcis masuk.',
           'Setiap bus yang masuk membayar retribusi Rp15.000. Koperasi tidak memperoleh pendapatan lain. Pengurus mencatat keadaan terminal pada dua bulan berikut untuk melaporkannya kepada semua anggota dalam rapat yang diadakan rutin setiap tiga bulan.'),
         tab(['Keterangan', 'Maret 2026', 'April 2026'], ['Jumlah bus yang masuk', '1.000', '1.600'], ['Biaya tetap', 'Rp8.000.000', 'Rp8.000.000'], ['Biaya variabel per bus', 'Rp5.000', 'Rp5.000'], ['Jumlah biaya', 'Rp13.000.000', 'Rp16.000.000'], ['Biaya rata-rata per bus', 'Rp13.000', 'Rp10.000']),
-        ...par('*Data simulasi.*',
-          'Biaya rata-rata per bus turun pada April bukan karena koperasi memotong gaji. Biaya tetap yang sama dibagi kepada lebih banyak bus. Hal ini menjelaskan mengapa terminal yang ramai lebih mudah bertahan. Sebaliknya, terminal yang sepi dapat merugi walaupun pengelolanya hemat dan tidak pernah terlambat membayar.'),
+        ...par('Biaya rata-rata per bus turun pada April bukan karena koperasi memotong gaji. Biaya tetap yang sama dibagi kepada lebih banyak bus. Hal ini menjelaskan mengapa terminal yang ramai lebih mudah bertahan. Sebaliknya, terminal yang sepi dapat merugi walaupun pengelolanya hemat dan tidak pernah terlambat membayar semua tagihannya.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “biaya tetap” dan “jumlah bus” dalam bacaan?', 'Biaya tetap tidak berubah walaupun jumlah bus berubah.', [
@@ -159,8 +156,7 @@ export const TO_08: PaketLip = {
         tab(['Bulan pada 1956', 'Juni', 'Juli', 'Agustus', 'September'], ['Rata-rata penumpang per hari', '11', '9', '38', '45'], ['Tarif sekali jalan (sen)', '50', '50', '50', '50']),
         ...par('**Sumber 2. Surat Marsudi kepada kakaknya, 20 September 1956**',
           '“Dua bulan pertama aku menombok bensin. Aku lalu bertanya kepada penumpang mengapa tetangganya tidak ikut. Ternyata mereka turun ke kota untuk menjual sayur, dan tidak ada tempat untuk keranjangnya. Awal Agustus bangku belakang kulepas, kuganti dengan rak bambu. Sekarang bangku berkurang empat, tetapi oplet tidak pernah kosong. Kemarin aku mengantar seorang ibu ke rumah sakit. Bayinya selamat.”',
-          'Jalur itu kemudian dilayani enam oplet. Nama Marsudi dipakai untuk halte di kaki bukit.',
-          '*Kisah, tokoh, dan arsip dalam bacaan ini rekaan.*'),
+          'Jalur itu kemudian dilayani enam oplet. Nama Marsudi dipakai untuk halte di kaki bukit.'),
       ],
       butir: [
         pg('Apa yang dilakukan Marsudi ketika opletnya sepi penumpang?', 'Bertanya kepada penumpang, lalu mengganti bangku dengan rak bambu', [
@@ -196,7 +192,7 @@ export const TO_08: PaketLip = {
           'Pengelola sepeda sewa di sebuah kota kecil ingin menaikkan pendapatan. Pendapatan harian dihitung dengan mengalikan harga sewa dengan jumlah penyewaan. Saat ini harga sewanya Rp6.000, dan penyewaan berada di titik A. Ada dua usul. Usul pertama adalah menurunkan harga menjadi Rp4.000. Usul kedua adalah meminta pemerintah kota membuat jalur khusus sepeda dengan harga sewa tetap.',
           'Garis D₁ menggambarkan permintaan pada keadaan sekarang, sedangkan garis D₂ menggambarkan perkiraan permintaan jika jalur khusus selesai dibuat.'),
         grafikXY({ judul: 'Permintaan sepeda sewa per hari', x: { nama: 'Jumlah penyewaan (kali per hari)', min: 100, maks: 700, langkah: 100 }, y: { nama: 'Harga sewa (ribu rupiah)', min: 0, maks: 14, langkah: 2 }, seri: [{ nama: 'D₁ (tanpa jalur khusus)', titik: [[100, 10], [500, 2]] }, { nama: 'D₂ (dengan jalur khusus)', titik: [[200, 12], [700, 2]], putus: true }], titik: [[300, 6, 'A'], [400, 4, 'B'], [500, 6, 'C']] }),
-        ...par('*Data simulasi. Jumlah sepeda dianggap cukup untuk semua penyewaan.*',
+        ...par('*Jumlah sepeda dianggap cukup untuk semua penyewaan.*',
           'Garis D₂ disusun dari survei kepada 200 warga. Mereka ditanya apakah akan lebih sering bersepeda ke sekolah, pasar, atau tempat kerja jika jalurnya aman. Jawaban dalam survei belum tentu sama dengan tindakan sebenarnya, terutama ketika hujan atau cuaca sangat panas.'),
       ],
       butir: [

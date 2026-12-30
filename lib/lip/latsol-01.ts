@@ -10,8 +10,7 @@ export const LATSOL_01: PaketLip = {
         ...par('**Seberapa Kuat Pembersih Lantai Ini?**',
           'Pembersih lantai tertentu bersifat basa sehingga mudah melarutkan lemak. Untuk mengukur kadar basanya, 10 mL pembersih diencerkan, lalu ditetesi asam klorida (HCl) 0,10 M. Dalam 1 mL HCl terdapat 0,10 milimol asam. Satu milimol asam bereaksi dengan satu milimol basa.'),
         grafikXY({ judul: 'Kurva titrasi 10 mL pembersih lantai', x: { nama: 'Volume HCl 0,10 M yang ditambahkan (mL)', min: 0, maks: 20, langkah: 2 }, y: { nama: 'pH', min: 0, maks: 14, langkah: 2 }, seri: [{ nama: 'pH', titik: kurvaBasaKuat({ cb: 0.12, vb: 10, ca: 0.1, maks: 20 }) }] }),
-        ...par('*Data simulasi.*',
-          'Ketika asam dan basa tepat habis bereaksi, pH turun mendadak. Tengah penurunan itu disebut titik ekuivalen. Sebelum titik itu, larutan masih mengandung sisa basa. Sesudahnya, larutan mengandung sisa asam. Label botol menyebut pembersih ini “dua kali lebih kuat daripada merek X”, tetapi tidak menerangkan cara pengujiannya.'),
+        ...par('Ketika asam dan basa tepat habis bereaksi, pH turun mendadak. Tengah penurunan itu disebut titik ekuivalen. Sebelum titik itu, larutan masih mengandung sisa basa. Sesudahnya, larutan mengandung sisa asam. Label botol menyebut pembersih ini “dua kali lebih kuat daripada merek X”, tetapi tidak menerangkan cara pengujiannya.'),
       ],
       butir: [
         pg('Menurut kurva, bagaimana sifat larutan setelah 16 mL HCl ditambahkan?', 'Asam, karena pH-nya jauh di bawah 7 dan ada sisa HCl', [
@@ -39,7 +38,7 @@ export const LATSOL_01: PaketLip = {
         jaringMakanan({ judul: 'Hubungan makan di kebun jeruk', organisme: [{ id: 'jeruk', nama: 'Pohon jeruk', x: 300, y: 335 }, { id: 'kutu', nama: 'Kutu daun', x: 180, y: 225 }, { id: 'ulat', nama: 'Ulat jeruk', x: 440, y: 225 }, { id: 'kepik', nama: 'Kepik', x: 180, y: 105 }, { id: 'burung', nama: 'Burung prenjak', x: 440, y: 105 }], panah: [['jeruk', 'kutu'], ['jeruk', 'ulat'], ['kutu', 'kepik'], ['ulat', 'burung']] }),
         ...par('Petani memasang perekat pada batang beberapa pohon agar semut tidak dapat naik. Setelah empat minggu, hasilnya dihitung.'),
         tab(['Pohon', 'Kepik per pohon', 'Kutu daun per pucuk'], ['Tanpa perekat', '2', '60'], ['Dengan perekat', '9', '15']),
-        ...par('*Data simulasi. Semua pohon berumur sama dan mendapat pupuk yang sama.*', 'Petani belum menghitung hasil panennya karena buah baru akan masak dua bulan lagi.'),
+        ...par('*Semua pohon berumur sama dan mendapat pupuk yang sama.*', 'Petani belum menghitung hasil panennya karena buah baru akan masak dua bulan lagi.'),
       ],
       butir: [
         pg('Simpulan mana yang paling kuat berdasarkan percobaan tersebut?', 'Pada pohon berperekat, kepik lebih banyak dan kutu daun lebih sedikit.', [
@@ -62,8 +61,7 @@ export const LATSOL_01: PaketLip = {
         ...par('**Dekat di Peta, Jauh di Jalan**',
           '**Jarak** menyatakan panjang jalan antara dua tempat. **Keterjangkauan** menyatakan mudah atau sukarnya sebuah tempat dicapai. Tempat yang dekat belum tentu mudah dijangkau. Tiga dusun di Kecamatan Wanasari menunjukkan perbedaan itu.'),
         tab(['Dusun', 'Jarak ke SMA (km)', 'Jalan yang dilalui', 'Waktu tempuh (menit)'], ['Kali Atas', '3', 'Jalan tanah dan jembatan gantung', '55'], ['Randu', '8', 'Jalan aspal, ada angkutan', '20'], ['Pucung', '5', 'Jalan berbatu', '35']),
-        ...par('*Data dan nama tempat simulasi.*',
-          'Pada musim hujan, jembatan gantung sering ditutup karena licin. Murid dari Kali Atas harus memutar sejauh sebelas kilometer. Pemerintah kecamatan semula hendak memberi bantuan sepeda berdasarkan jarak rumah. Setelah melihat waktu tempuh, rencana itu diubah. Kali Atas kini mendapat perbaikan jembatan lebih dahulu.'),
+        ...par('Pada musim hujan, jembatan gantung sering ditutup karena licin. Murid dari Kali Atas harus memutar sejauh sebelas kilometer. Pemerintah kecamatan semula hendak memberi bantuan sepeda berdasarkan jarak rumah. Setelah melihat waktu tempuh, rencana itu diubah. Kali Atas kini mendapat perbaikan jembatan lebih dahulu daripada sepeda.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “jarak” dan “keterjangkauan” dalam bacaan?', 'Jarak yang pendek tidak selalu berarti keterjangkauannya baik.', [
@@ -92,7 +90,7 @@ export const LATSOL_01: PaketLip = {
         ...par('**Langganan atau Bayar Harian?**',
           'Rangga membandingkan tiga cara pergi ke sekolah. Bus dapat dibayar setiap kali naik atau dengan kartu langganan bulanan. Kartu dibayar sekali pada awal bulan dan berlaku tanpa batas. Ojek mengantar sampai gerbang, sedangkan halte bus berjarak lima menit berjalan kaki dari sekolah.'),
         tab(['Pilihan', 'Biaya', 'Waktu tempuh'], ['Bus, bayar setiap naik', 'Rp4.000 sekali jalan', '35 menit'], ['Bus, kartu langganan', 'Rp120.000 per bulan', '35 menit'], ['Ojek', 'Rp11.000 sekali jalan', '20 menit']),
-        ...par('*Data simulasi. Waktu tempuh bus sudah mencakup berjalan kaki.*',
+        ...par('*Waktu tempuh bus sudah mencakup berjalan kaki.*',
           'Rangga pergi dan pulang selama 22 hari sekolah dalam sebulan. Ia memilih kartu langganan. Pada bulan Desember sekolahnya hanya berlangsung 12 hari sehingga ia kembali membayar setiap naik. “Pilihan yang hemat bulan lalu belum tentu hemat bulan ini,” katanya.'),
       ],
       butir: [

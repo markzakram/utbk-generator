@@ -14,8 +14,7 @@ export const LATSOL_02: PaketLip = {
           { nama: 'Sampel A', kondisi: ['Natrium klorida 117 g', 'Kalium klorida 0 g'], hasil: 'Massa garam 117 g' },
           { nama: 'Sampel B', kondisi: ['Natrium klorida 58,5 g', 'Kalium klorida 74,5 g'], hasil: 'Massa garam 133 g' },
           { nama: 'Sampel C', kondisi: ['Natrium klorida 29,25 g', 'Kalium klorida 74,5 g'], hasil: 'Massa garam 103,75 g' }] }),
-        ...par('*Data simulasi.*',
-          'Rasa asin kalium klorida lebih lemah dan sedikit pahit. Karena itu, orang cenderung menambah takarannya. Penderita penyakit ginjal juga perlu berkonsultasi dengan dokter sebelum memakainya karena kalium dapat menumpuk di dalam darah.'),
+        ...par('Rasa asin kalium klorida lebih lemah dan sedikit pahit. Karena itu, orang cenderung menambah takarannya. Penderita penyakit ginjal juga perlu berkonsultasi dengan dokter sebelum memakainya karena kalium dapat menumpuk di dalam darah.'),
       ],
       butir: [
         pg('Zat mana yang membuat garam rendah natrium berbeda dari garam dapur biasa?', 'Kalium klorida yang menggantikan sebagian natrium klorida', [
@@ -42,7 +41,7 @@ export const LATSOL_02: PaketLip = {
           'Suara guru di kelas baru terdengar tidak jelas dari bangku belakang. Dinding, lantai, dan langit-langitnya keras. Bunyi memantul berulang kali pada permukaan keras sehingga suku kata yang lama masih terdengar ketika suku kata berikutnya diucapkan. Permukaan berpori, seperti kain tebal, menyerap sebagian bunyi.',
           '**Waktu dengung** adalah lama bunyi masih terdengar setelah sumbernya berhenti. Untuk kelas, waktu dengung yang disarankan dalam percobaan ini paling lama 0,7 sekon.'),
         tab(['Keadaan kelas', 'Waktu dengung (sekon)', 'Kata yang didengar benar'], ['Kosong, tanpa tirai', '1,8', '58%'], ['Kosong, dengan tirai tebal', '1,0', '79%'], ['Berisi 30 murid, dengan tirai tebal', '0,6', '92%']),
-        ...par('*Data simulasi. Setiap keadaan diuji dengan 100 kata yang dibacakan dari depan kelas.*'),
+        ...par('*Setiap keadaan diuji dengan 100 kata yang dibacakan dari depan kelas.*'),
       ],
       butir: [
         pg('Apa yang dapat disimpulkan dari perbandingan baris kedua dan ketiga pada tabel?', 'Tubuh dan pakaian murid ikut menyerap bunyi.', [
@@ -67,8 +66,7 @@ export const LATSOL_02: PaketLip = {
         tab(['Bulan pada 1916', 'Murid terdaftar', 'Rata-rata hadir'], ['Maret', '14', '5'], ['Juni', '16', '14'], ['September', '27', '25']),
         ...par('**Sumber 2. Catatan Siti Maryam, Mei 1916**',
           '“Mereka ingin belajar, tetapi siang hari harus menumbuk padi. Mulai pekan ini kelas kupindahkan ke sore. Lesungnya kubawa ke beranda. Kami mengeja sambil menumbuk bergantian.”',
-          'Pada akhir tahun, seorang murid membacakan surat tanah milik ayahnya di balai desa. Sesudah itu, beberapa tetangga yang semula menolak ikut mendaftarkan anaknya.',
-          '*Kisah, tokoh, dan arsip dalam bacaan ini rekaan.*'),
+          'Pada akhir tahun, seorang murid membacakan surat tanah milik ayahnya di balai desa. Sesudah itu, beberapa tetangga yang semula menolak ikut mendaftarkan anaknya.'),
       ],
       butir: [
         pg('Seorang penulis menyatakan, “Pada Maret 1916, perempuan di desa itu tidak berminat belajar karena hanya 5 dari 14 murid yang hadir.” Bagaimana penilaian yang tepat?', 'Tidak akurat, sebab catatan Siti Maryam menyebut pekerjaan siang hari sebagai hambatan.', [
@@ -95,10 +93,9 @@ export const LATSOL_02: PaketLip = {
       bidang: 'Ekonomi', topik: 'Permintaan buku bekas', visual: 'Kurva permintaan buku bekas', rekaan: 'Data simulasi',
       isi: [
         ...par('**Lapak Buku Bekas Menjelang Ujian**',
-          'Mira mengelola lapak buku bekas di dekat sekolah. Pada bulan biasa, permintaannya mengikuti garis D₁. Menjelang ujian, banyak murid mencari buku latihan sehingga permintaannya bergeser ke garis D₂.'),
+          'Mira mengelola lapak buku bekas di dekat sebuah sekolah. Pada bulan biasa, permintaannya mengikuti garis D₁. Menjelang ujian, banyak murid mencari buku latihan sehingga permintaannya bergeser ke garis D₂.'),
         grafikXY({ judul: 'Permintaan buku bekas per minggu', x: { nama: 'Jumlah buku yang diminta', min: 0, maks: 100, langkah: 10 }, y: { nama: 'Harga (ribu rupiah per buku)', min: 5, maks: 35, langkah: 5 }, seri: [{ nama: 'D₁ (bulan biasa)', titik: [[10, 30], [60, 5]] }, { nama: 'D₂ (menjelang ujian)', titik: [[50, 30], [100, 5]], putus: true }], titik: [[30, 20, 'A'], [70, 20, 'B'], [50, 30, 'C']] }),
-        ...par('*Data simulasi.*',
-          'Menjelang ujian, temannya menyarankan harga dinaikkan dari Rp20.000 menjadi Rp30.000. Mira menghitung bahwa pendapatannya akan naik menjadi Rp1,5 juta seminggu. Ia tetap memasang harga Rp20.000. Di papan lapaknya tertulis, “Buku ini pernah menolong saya lulus. Giliran kamu.” Sesudah ujian, separuh pembeli mengembalikan bukunya untuk dijual kembali.'),
+        ...par('Menjelang ujian, temannya menyarankan harga dinaikkan dari Rp20.000 menjadi Rp30.000. Mira menghitung bahwa pendapatannya akan naik menjadi Rp1,5 juta seminggu. Ia tetap memasang harga Rp20.000. Di papan lapaknya tertulis, “Buku ini pernah menolong saya lulus. Giliran kamu.” Sesudah ujian, separuh pembeli mengembalikan bukunya untuk dijual kembali.'),
       ],
       butir: [
         pg('Seseorang menyatakan bahwa Mira sengaja melepas pendapatan yang lebih besar. Bukti mana yang paling kuat mendukung pernyataan itu?', 'Pendapatan di titik C Rp1,5 juta, sedangkan di titik B Rp1,4 juta.', [

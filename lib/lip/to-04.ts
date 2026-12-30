@@ -14,8 +14,7 @@ export const TO_04: PaketLip = {
         ...par('**Mengapa Air Tidak Segera Menguap**',
           'Molekul-molekul air saling menarik. Tarikan itu harus dilawan sebelum satu molekul dapat lepas dan menjadi uap. Grafik berikut menggambarkan energi interaksi sepasang molekul air pada berbagai jarak. Satuannya kilojoule untuk setiap mol pasangan molekul (kJ/mol). Satu nanometer (nm) sama dengan satu per satu miliar meter.'),
         grafikXY({ judul: 'Energi interaksi sepasang molekul air', x: { nama: 'Jarak antara dua molekul (nm)', min: 0.2, maks: 0.8, langkah: 0.05 }, y: { nama: 'Energi interaksi (kJ/mol)', min: -25, maks: 20, langkah: 5 }, seri: [{ nama: 'Energi', titik: lengkungEnergi }] }),
-        ...par('*Data simulasi.*',
-          'Energi nol berarti kedua molekul tidak lagi saling memengaruhi. Energi negatif berarti keduanya terikat sehingga perlu diberi energi agar terpisah. Jarak dengan energi paling rendah adalah jarak yang paling stabil. Jika kedua molekul didekatkan lagi, tolakan antara elektronnya menjadi besar dan energinya naik tajam.',
+        ...par('Energi nol berarti kedua molekul tidak lagi saling memengaruhi. Energi negatif berarti keduanya terikat sehingga perlu diberi energi agar terpisah. Jarak dengan energi paling rendah adalah jarak yang paling stabil. Jika kedua molekul didekatkan lagi, tolakan antara elektronnya menjadi besar dan energinya naik tajam.',
           'Di dalam air cair, satu molekul dikelilingi beberapa molekul lain sekaligus. Untuk menguapkan 1 mol air diperlukan sekitar 41 kilojoule. Jadi, energi penguapan dalam kilojoule diperoleh dengan mengalikan banyaknya mol air dengan 41. Setiap 18 gram air adalah 1 mol.'),
       ],
       butir: [
@@ -49,7 +48,7 @@ export const TO_04: PaketLip = {
         ...par('**Berapa Asam di Segelas Jeruk Peras**',
           'Penjual minuman ingin menjaga rasa jeruk perasnya tetap sama. Seorang mahasiswa mengambil 10 mL sari jeruk, menambahkan 10 mL air, lalu menetesinya dengan larutan NaOH 0,10 M. Satuan M berarti mol per liter, atau milimol per mililiter. Hasil pengukuran pH digambarkan pada kurva berikut.'),
         grafikXY({ judul: 'Kurva titrasi 10 mL sari jeruk yang diencerkan', x: { nama: 'Volume NaOH 0,10 M yang ditambahkan (mL)', min: 0, maks: 25, langkah: 2.5 }, y: { nama: 'pH', min: 0, maks: 14, langkah: 2 }, seri: [{ nama: 'pH', titik: kurvaTitrasi({ ca: 0.025, va: 20, cb: 0.1, pKa: [3.1, 4.8, 6.4], maks: 25 }) }] }),
-        ...par('*Data simulasi. Seluruh asam dalam sari jeruk dianggap asam sitrat.*',
+        ...par('*Seluruh asam dalam sari jeruk dianggap asam sitrat.*',
           'Titik ekuivalen terletak di tengah bagian kurva yang paling curam. Pada titik itu, NaOH tepat habis bereaksi dengan asam. Setiap molekul asam sitrat dapat melepas tiga ion hidrogen sehingga 1 mol asam sitrat bereaksi dengan 3 mol NaOH. Massa molar asam sitrat 192 g/mol, atau 192 miligram per milimol.',
           'Air yang ditambahkan pada awal percobaan hanya memperbesar volume cairan agar ujung alat pengukur pH terendam. Mahasiswa itu juga mencatat bahwa jeruk dari kebun lain atau jeruk yang lebih matang belum diuji.'),
       ],
@@ -88,7 +87,7 @@ export const TO_04: PaketLip = {
           'Sesudah kulit buahnya dikupas, biji kopi masih terbungkus lendir. Petani merendamnya agar ragi dan bakteri bekerja. Mikroorganisme itu menghasilkan enzim, yaitu zat yang memecah pektin di dalam lendir menjadi bagian-bagian kecil yang mudah dibilas. Mikroorganisme juga menghasilkan asam. Jika perendaman terlalu lama, asam yang menumpuk membuat kopi terasa masam tajam.',
           'Sebuah kelompok tani merendam tiga wadah biji kopi dari kebun yang sama pada suhu berbeda. Banyaknya biji dan air di setiap wadah dibuat sama agar hasilnya dapat dibandingkan. Persentase lendir yang tersisa dicatat setiap enam jam.'),
         grafikXY({ judul: 'Lendir yang tersisa selama perendaman', x: { nama: 'Lama perendaman (jam)', min: 0, maks: 36, langkah: 6 }, y: { nama: 'Lendir tersisa (%)', min: 0, maks: 100, langkah: 10 }, seri: [{ nama: '18 °C', titik: [[0, 100], [6, 92], [12, 82], [18, 70], [24, 60], [30, 50], [36, 40]] }, { nama: '24 °C', titik: [[0, 100], [6, 82], [12, 60], [18, 40], [24, 22], [30, 10], [36, 5]], putus: true }, { nama: '30 °C', titik: [[0, 100], [6, 70], [12, 40], [18, 10], [24, 0], [30, 0], [36, 0]] }] }),
-        ...par('*Data simulasi.*', 'Biji dianggap siap dibilas jika lendirnya tinggal 10% atau kurang. Dalam uji rasa, biji yang masih direndam 12 jam sesudah siap dibilas dinilai terlalu masam. Biji yang segera diangkat ketika siap tidak mendapat penilaian itu.'),
+        ...par('Biji dianggap siap dibilas jika lendirnya tinggal 10% atau kurang. Dalam uji rasa, biji yang masih direndam 12 jam sesudah siap dibilas dinilai terlalu masam. Biji yang segera diangkat ketika siap tidak mendapat penilaian itu.'),
       ],
       butir: [
         pg('Apa peran enzim dalam perendaman biji kopi menurut bacaan?', 'Memecah pektin sehingga lendir mudah dibilas', [
@@ -123,8 +122,8 @@ export const TO_04: PaketLip = {
           'Karangsari dan Muarajati menghadap laut yang sama. Permukaan laut di depan keduanya naik dengan laju yang sama, tetapi genangan rob di Muarajati lebih sering. Penyebabnya, permukaan tanah di Muarajati ikut turun setiap tahun karena air tanah dipompa untuk tambak dan pabrik es.',
           'Peneliti membedakan **paparan** dan **kerentanan**. Paparan menunjukkan seberapa sering suatu tempat terkena bahaya. Kerentanan menunjukkan seberapa mudah warganya mengalami kerugian ketika bahaya itu datang. Warga dapat menurunkan kerentanan walaupun paparannya tidak berkurang, misalnya dengan meninggikan lantai rumah.'),
         tab(['Kampung dan tahun', 'Hari rob per tahun', 'Rumah berlantai tinggi', 'Rumah yang rusak karena rob'], ['Karangsari, 2020', '12', '10%', '30'], ['Karangsari, 2025', '18', '15%', '42'], ['Muarajati, 2020', '40', '20%', '90'], ['Muarajati, 2025', '60', '75%', '45']),
-        ...par('*Data dan nama tempat simulasi. Setiap kampung memiliki 400 rumah.*',
-          'Di Muarajati, warga menabung bersama untuk meninggikan rumah secara bergiliran. Rumah yang paling sering tergenang didahulukan, kemudian rumah di sebelahnya. Di Karangsari, warga menganggap rob masih jarang sehingga belum banyak yang mengubah rumahnya.'),
+        ...par('*Setiap kampung memiliki 400 rumah.*',
+          'Di Muarajati, warga menabung bersama untuk meninggikan rumah secara bergiliran. Rumah yang paling sering tergenang didahulukan, kemudian rumah di sebelahnya. Di Karangsari, warga menganggap rob masih jarang sehingga belum banyak yang mengubah rumahnya. Mereka masih menunggu bantuan.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “paparan” dan “kerentanan” dalam bacaan?', 'Keduanya dapat berubah ke arah yang berbeda.', [
@@ -154,7 +153,7 @@ export const TO_04: PaketLip = {
       ],
     },
     {
-      bidang: 'Sejarah', topik: 'Penelusur arsip Gowa dan VOC', rekaan: 'Tokoh dan catatan rekaan. Fakta: tanggal, pihak, dan pembatasan pedagang Eropa dalam Perjanjian Bongaya (Good News From Indonesia, 18-11-2020; detikSulsel, “Isi Perjanjian Bongaya”; Wikipedia, “Treaty of Bongaya”)',
+      bidang: 'Sejarah', topik: 'Penelusur arsip Gowa dan VOC', rekaan: 'Tokoh dan catatan rekaan. Fakta: tanggal, pihak, dan pembatasan pedagang Eropa dalam Perjanjian Bongaya (Good News From Indonesia, 18-11-2020; Gramedia Literasi, “Perjanjian Bongaya: Sejarah dan 29 Poin Isi”)',
       isi: [
         ...par('**Menyusun Kembali Sebuah Kapal**',
           'Saat meneliti perdagangan Makassar, Rahma menemukan buku catatan seorang juru tulis dagang. Sebagian halamannya menempel karena lembap. Ia tidak memaksanya terbuka. Selama empat bulan, ia belajar pada petugas pemulih naskah, lalu memisahkan halaman demi halaman dengan kertas penyerap. Dua sumber berikut akhirnya dapat ia bandingkan.',
@@ -162,8 +161,8 @@ export const TO_04: PaketLip = {
           '18 November 1667: Kesultanan Gowa dan VOC, perusahaan dagang Belanda, menandatangani Perjanjian Bongaya sesudah perang. Perjanjian itu memberi VOC hak monopoli atas perdagangan barang tertentu. Pedagang Eropa selain Belanda tidak diperbolehkan lagi tinggal di Makassar.',
           '**Sumber 2. Catatan juru tulis dagang**',
           '“Musim lalu tiga kapal tuan-tuan Inggris masih menimbang lada di gudang kami. Musim ini gudang itu dikunci. Tuan kami hanya boleh menjual kepada satu pembeli, dan pembeli itu pula yang menyebut harganya.”',
-          'Rahma menulis kedua sumber itu berdampingan dan menandai bagian yang belum dapat dibaca. “Halaman kosong juga saya laporkan,” katanya, “supaya orang lain tahu batas temuan saya.”',
-          '*Sumber 1 merangkum peristiwa sejarah. Tokoh Rahma dan Sumber 2 adalah rekaan.*'),
+          'Rahma menulis kedua sumber itu berdampingan dan menandai bagian yang belum dapat dibaca. “Halaman kosong juga saya laporkan,” katanya, “supaya orang lain tahu batas temuan saya.” Ia lalu menyimpan buku itu di kotak bebas asam.',
+          '*Rujukan Sumber 1: Good News From Indonesia (2020), “Perjanjian Bungaya”; Gramedia Literasi, “Perjanjian Bongaya: Sejarah dan 29 Poin Isi”.*'),
       ],
       butir: [
         pg('Apa tindakan Rahma ketika halaman naskah menempel karena lembap?', 'Belajar pada petugas pemulih naskah, lalu memisahkannya perlahan', [
@@ -175,7 +174,7 @@ export const TO_04: PaketLip = {
         pg('Menurut Sumber 1, siapa yang tidak diperbolehkan lagi tinggal di Makassar?', 'Pedagang Eropa selain Belanda', [
           ['Pedagang Belanda yang bekerja untuk VOC', 'Pihak ini justru memperoleh hak monopoli.'],
           ['Semua pedagang yang datang dari luar kota', 'Larangannya hanya disebutkan bagi pedagang Eropa selain Belanda.'],
-          ['Juru tulis dagang di gudang lada', 'Juru tulis muncul dalam sumber rekaan dan tidak disebut dilarang.'],
+          ['Juru tulis dagang di gudang lada', 'Juru tulis muncul dalam Sumber 2 dan tidak disebut dilarang.'],
           ['Penduduk yang pernah ikut berperang', 'Sumber 1 tidak menyebut larangan bagi penduduk.']],
         { konsep: 'Pemahaman informasi eksplisit: menemukan pihak yang tertulis langsung.', bukti: 'Kalimat “Pedagang Eropa selain Belanda tidak diperbolehkan lagi tinggal di Makassar”.', langkah: ['Pihak yang dilarang disebut langsung pada kalimat terakhir Sumber 1.'], cepat: 'Cari kata “tidak diperbolehkan” dan baca pelakunya.' }),
         pg('Makna apa yang dapat disusun dengan memadukan kedua sumber?', 'Hilangnya pembeli lain membuat pedagang setempat kehilangan kekuatan menawar harga.', [
@@ -193,14 +192,14 @@ export const TO_04: PaketLip = {
       ],
     },
     {
-      bidang: 'Ekonomi', topik: 'Harga dan krisis moneter 1998', rekaan: 'Tabel belanja simulasi. Fakta: inflasi 1998 sekitar 77,6% dan kurs rupiah 1997–1998 (detikFinance dengan rujukan Bank Indonesia; Katadata)',
+      bidang: 'Ekonomi', topik: 'Harga dan krisis moneter 1998', rekaan: 'Tabel belanja simulasi. Fakta: inflasi 1998 sekitar 77,6% dan kurs rupiah 1997–1998 (detikFinance, 19-3-2026, dengan rujukan Bank Indonesia)',
       isi: [
         ...par('**Ketika Hampir Semua Harga Naik**',
           'Pada pertengahan 1997, satu dolar Amerika Serikat bernilai sekitar Rp2.300. Pada Januari 1998, nilainya sudah sekitar Rp16.000. Barang impor dan bahan baku impor menjadi jauh lebih mahal. Sepanjang 1998, tingkat harga umum di Indonesia naik sekitar 77,6 persen.',
-          'Kenaikan tingkat harga umum disebut inflasi. Inflasi berbeda dari naiknya harga satu barang. Harga cabai dapat melonjak karena gagal panen, sementara harga barang lain tetap. Keadaan itu belum tentu berarti inflasi tinggi. Untuk mengukurnya, harga sekumpulan barang yang biasa dibeli warga dibandingkan dari waktu ke waktu.',
+          'Kenaikan tingkat harga umum disebut inflasi. Inflasi berbeda dari naiknya harga satu barang. Harga cabai dapat melonjak karena gagal panen, sementara harga barang lain tetap. Keadaan itu belum tentu berarti inflasi tinggi. Untuk mengukurnya, harga sekumpulan barang yang biasa dibeli warga dibandingkan dari waktu ke waktu. Barang yang dibandingkan harus sama setiap kali.',
           'Tabel berikut memperlihatkan belanja bulanan satu keluarga dalam dua keadaan yang berbeda. Keadaan P dan Q sama-sama dibandingkan dengan belanja awal.'),
         tab(['Barang', 'Awal', 'Keadaan P', 'Keadaan Q'], ['Beras', 'Rp200.000', 'Rp200.000', 'Rp320.000'], ['Minyak goreng', 'Rp50.000', 'Rp50.000', 'Rp90.000'], ['Cabai', 'Rp50.000', 'Rp150.000', 'Rp80.000'], ['Sabun', 'Rp100.000', 'Rp100.000', 'Rp150.000'], ['Jumlah', 'Rp400.000', 'Rp500.000', 'Rp640.000']),
-        ...par('*Data belanja pada tabel adalah simulasi. Jumlah barang yang dibeli dan pendapatan keluarga dianggap tetap.*'),
+        ...par('*Jumlah barang yang dibeli dan pendapatan keluarga dianggap tetap.*', '*Rujukan kurs dan inflasi: detikFinance (19 Maret 2026), “Rupiah Pernah Nyaris Tak Berharga, Ekonomi RI Porak-poranda”.*'),
       ],
       butir: [
         pg('Pernyataan mana yang tepat tentang keadaan P dan keadaan Q pada tabel?', 'Keadaan Q lebih mirip krisis 1998 karena harga semua barang naik, bukan hanya satu.', [

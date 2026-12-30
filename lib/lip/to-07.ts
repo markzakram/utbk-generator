@@ -13,7 +13,7 @@ export const TO_07: PaketLip = {
           organisme: [{ id: 'fito', nama: 'Fitoplankton', x: 230, y: 335 }, { id: 'zoo', nama: 'Zooplankton', x: 150, y: 240 }, { id: 'siput', nama: 'Siput air', x: 500, y: 240 }, { id: 'udang', nama: 'Udang kecil', x: 95, y: 150 }, { id: 'wader', nama: 'Ikan wader', x: 300, y: 150 }, { id: 'gabus', nama: 'Ikan gabus', x: 150, y: 65 }, { id: 'louhan', nama: 'Ikan louhan', x: 460, y: 65 }],
           panah: [['fito', 'zoo'], ['fito', 'siput'], ['zoo', 'udang'], ['zoo', 'wader'], ['udang', 'gabus'], ['wader', 'gabus'], ['wader', 'louhan'], ['siput', 'louhan']] }),
         ...par('Danau itu juga menerima air dari bekas tambang yang mengandung logam berat. Logam berat sukar dikeluarkan dari tubuh. Pada setiap perpindahan makanan di danau ini, kadarnya di tubuh pemakan menjadi lima kali kadar di tubuh makanannya. Kadar logam berat pada fitoplankton 0,02 miligram per kilogram (mg/kg).',
-          'Petugas kesehatan memeriksa sepuluh ikan wader. Kadar logam beratnya masih di bawah batas aman. Ikan gabus belum diperiksa karena sukar ditangkap.', '*Data simulasi.*'),
+          'Petugas kesehatan memeriksa sepuluh ikan wader. Kadar logam beratnya masih di bawah batas aman. Ikan gabus belum diperiksa karena sukar ditangkap.'),
       ],
       butir: [
         pg('Berdasarkan pengertian dalam bacaan, keadaan mana yang menunjukkan dua makhluk hidup bersaing?', 'Dua burung mencari biji yang sama pada musim ketika biji sedikit.', [
@@ -45,8 +45,7 @@ export const TO_07: PaketLip = {
         ...par('**Air Kapur yang Kehilangan Kekuatan**',
           'Pembuat manisan merendam buah dalam air kapur agar teksturnya renyah. Air kapur adalah larutan kalsium hidroksida. Setiap molekulnya melepas dua ion hidroksida yang membuat larutan bersifat basa. Untuk memeriksa mutunya, seorang siswi menetesi 25 mL air kapur segar dengan HCl 0,10 M. Satuan M berarti milimol per mililiter.'),
         grafikXY({ judul: 'Kurva titrasi 25 mL air kapur segar', x: { nama: 'Volume HCl 0,10 M yang ditambahkan (mL)', min: 0, maks: 20, langkah: 2 }, y: { nama: 'pH', min: 0, maks: 14, langkah: 2 }, seri: [{ nama: 'pH', titik: kurvaBasaKuat({ cb: 0.04, vb: 25, ca: 0.1, maks: 20 }) }] }),
-        ...par('*Data simulasi.*',
-          'Titik ekuivalen terletak di tengah penurunan pH yang paling curam. Pada titik itu, 1 mol kalsium hidroksida tepat bereaksi dengan 2 mol HCl. Massa molar kalsium hidroksida 74 g/mol, atau 74 miligram per milimol.',
+        ...par('Titik ekuivalen terletak di tengah penurunan pH yang paling curam. Pada titik itu, 1 mol kalsium hidroksida tepat bereaksi dengan 2 mol HCl. Massa molar kalsium hidroksida 74 g/mol, atau 74 miligram per milimol.',
           'Siswi itu lalu menguji air kapur dari stoples yang terbuka selama seminggu. Titik ekuivalennya hanya 6 mL. Di dasar stoples terdapat endapan putih. Karbon dioksida dari udara bereaksi dengan kalsium hidroksida menjadi kalsium karbonat, yaitu zat padat yang sukar larut. Air kapur segar dan air kapur lama itu dibuat oleh dua penjual yang berbeda.'),
       ],
       butir: [
@@ -82,12 +81,12 @@ export const TO_07: PaketLip = {
       isi: [
         ...par('**Pulen, Pera, dan Setetes Iodin**',
           'Pati beras tersusun atas dua jenis molekul. Amilosa berbentuk rantai panjang yang hampir lurus. Amilopektin memiliki banyak cabang. Saat beras dimasak, cabang-cabang amilopektin menahan air dan saling mengait sehingga nasi menjadi lengket. Rantai amilosa mudah tersusun rapat kembali ketika nasi mendingin sehingga nasi menjadi keras dan terpisah-pisah.',
-          'Larutan iodin dapat dipakai sebagai petunjuk. Molekul iodin masuk ke dalam gulungan rantai amilosa dan menghasilkan warna biru tua. Dengan amilopektin, warnanya ungu kemerahan. Tiga jenis beras diuji dengan cara memasak yang sama.'),
+          'Larutan iodin dapat dipakai sebagai petunjuk. Molekul iodin masuk ke dalam gulungan rantai amilosa dan menghasilkan warna biru tua. Dengan amilopektin, warnanya ungu kemerahan. Tiga jenis beras diuji di dapur sekolah dengan cara memasak yang sama.'),
         diagramUji({ judul: 'Hasil uji tiga jenis beras', kelompok: [
           { nama: 'Beras P', kondisi: ['Amilosa 3%', 'Amilopektin 97%', 'Iodin: ungu kemerahan'], hasil: 'Nasi sangat lengket' },
           { nama: 'Beras Q', kondisi: ['Amilosa 18%', 'Amilopektin 82%', 'Iodin: biru keunguan'], hasil: 'Nasi agak lengket' },
           { nama: 'Beras R', kondisi: ['Amilosa 28%', 'Amilopektin 72%', 'Iodin: biru tua'], hasil: 'Nasi terpisah-pisah' }] }),
-        ...par('*Data simulasi. Persentase dihitung dari massa pati.*', 'Setelah disimpan semalam di lemari es, nasi R paling keras, sedangkan nasi P hampir tidak berubah. Karena itu, beras yang mirip P sering dipilih untuk makanan yang baru akan dimakan pada keesokan harinya.'),
+        ...par('*Persentase dihitung dari massa pati.*', 'Setelah disimpan semalam di lemari es, nasi R paling keras, sedangkan nasi P hampir tidak berubah. Karena itu, beras yang mirip P sering dipilih untuk makanan yang baru akan dimakan pada keesokan harinya.'),
       ],
       butir: [
         pg('Apa perbedaan bentuk amilosa dan amilopektin menurut bacaan?', 'Amilosa hampir lurus, sedangkan amilopektin banyak bercabang.', [
@@ -120,10 +119,9 @@ export const TO_07: PaketLip = {
       isi: [
         ...par('**Ke Mana Lumpur Sungai Pergi**',
           'Sungai Welang membawa pasir dan lumpur dari pegunungan ke laut. Selama arusnya deras, butiran tetap terangkut. Di muara, sungai melebar dan arusnya melambat sehingga butiran mulai mengendap. Butiran yang besar mengendap lebih dahulu, sedangkan butiran yang halus terbawa jauh lebih ke tengah laut.',
-          'Peneliti memasang alat penampung di empat titik. Tebal endapan diukur selama satu tahun, lalu butiran dari setiap titik dilihat dengan kaca pembesar dan dikelompokkan.'),
+          'Peneliti memasang alat penampung di empat titik. Tebal endapan diukur selama satu tahun, lalu butiran dari setiap titik dilihat dengan kaca pembesar dan dikelompokkan menurut ukurannya.'),
         tab(['Titik', 'Jarak dari muara (km)', 'Butiran terbanyak', 'Tebal endapan 2025 (cm)'], ['A', '0,5', 'Pasir kasar', '12'], ['B', '2', 'Pasir halus', '8'], ['C', '5', 'Lumpur', '3'], ['D', '9', 'Lumpur halus', '1']),
-        ...par('*Data dan nama tempat simulasi.*',
-          'Endapan di titik A mendangkalkan alur pelayaran sehingga nelayan harus menunggu air pasang untuk melaut. Di pesisir sebelah barat, desa yang jauh dari muara justru kehilangan pantai karena kiriman pasirnya berkurang sejak sebuah bendungan dibangun di hulu. Sungai yang sama, dengan demikian, dapat membawa dua masalah yang berlawanan bagi penduduk pesisir.'),
+        ...par('Endapan di titik A mendangkalkan alur pelayaran sehingga nelayan harus menunggu air pasang untuk melaut. Di pesisir sebelah barat, desa yang jauh dari muara justru kehilangan pantai karena kiriman pasirnya berkurang sejak sebuah bendungan dibangun di hulu. Sungai yang sama, dengan demikian, dapat membawa dua masalah yang berlawanan bagi penduduk pesisir.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “arus” dan “pengendapan” dalam bacaan?', 'Arus yang melambat membuat pengendapan bertambah.', [
@@ -162,7 +160,7 @@ export const TO_07: PaketLip = {
           '**Sumber 2. Catatan penggalian, 7 Agustus 1974**',
           '“Lima kapak dari kotak gali 3 memiliki bentuk dan ukuran serupa. Pada sisi setiap kapak tampak garis tipis memanjang, seperti bekas pertemuan dua belahan.”',
           'Yusnita menemukan garis yang sama pada kapak tanpa label. Kini kapak itu dipamerkan dengan keterangan “diduga berasal dari kotak gali 3”.',
-          '*Tokoh, museum, benda, dan Sumber 2 adalah rekaan.*'),
+          '*Rujukan Sumber 1: detikEdu (1 Desember 2023), “Hasil Kebudayaan Zaman Logam Lengkap dengan Contoh Bendanya”.*'),
       ],
       butir: [
         pg('Apa yang dilakukan Yusnita ketika kapak itu hendak dipindahkan ke gudang?', 'Meminta waktu dan memeriksa arsip yang lembap setiap sore', [
@@ -195,11 +193,10 @@ export const TO_07: PaketLip = {
       bidang: 'Ekonomi', topik: 'Harga pangan dan inflasi', rekaan: 'Data simulasi',
       isi: [
         ...par('**Kenaikan yang Sama, Beban yang Berbeda**',
-          'Dua keluarga tinggal di gang yang sama. Dalam setahun, harga pangan naik 20 persen, sedangkan harga barang dan jasa lainnya tidak berubah. Meskipun harga di pasar sama, kenaikan belanja kedua keluarga berbeda. Penyebabnya adalah **bobot**, yaitu bagian belanja yang dipakai untuk satu kelompok barang.',
+          'Dua keluarga tinggal di gang yang sama sejak lama. Dalam setahun, harga pangan naik 20 persen, sedangkan harga barang dan jasa lainnya tidak berubah. Meskipun harga di pasar sama, kenaikan belanja kedua keluarga berbeda. Penyebabnya adalah **bobot**, yaitu bagian belanja yang dipakai untuk satu kelompok barang.',
           'Kenaikan belanja sebuah keluarga dapat dihitung dengan mengalikan bobot pangan dengan kenaikan harga pangan. Perhitungan itu menganggap jumlah barang yang dibeli tetap.'),
         tab(['Belanja per bulan', 'Keluarga Ranti', 'Keluarga Seno'], ['Pangan', 'Rp1.200.000', 'Rp1.500.000'], ['Lainnya', 'Rp800.000', 'Rp4.500.000'], ['Jumlah', 'Rp2.000.000', 'Rp6.000.000'], ['Bobot pangan', '60%', '25%']),
-        ...par('*Data simulasi.*',
-          'Badan statistik biasanya mengumumkan satu angka inflasi untuk seluruh kota. Angka itu memakai bobot rata-rata banyak keluarga. Karena itu, angka tersebut berguna untuk melihat keadaan umum, tetapi belum tentu sama dengan yang dirasakan setiap keluarga. Keluarga yang sebagian besar belanjanya untuk makan akan lebih merasakan kenaikan harga beras atau minyak goreng.'),
+        ...par('Badan statistik biasanya mengumumkan satu angka inflasi untuk seluruh kota. Angka itu memakai bobot rata-rata banyak keluarga. Karena itu, angka tersebut berguna untuk melihat keadaan umum, tetapi belum tentu sama dengan yang dirasakan setiap keluarga. Keluarga yang sebagian besar belanjanya untuk makan akan lebih merasakan kenaikan harga beras atau minyak goreng.'),
       ],
       butir: [
         pg('Seorang warga menyatakan, “Keluarga Seno lebih terbebani karena belanja pangannya lebih besar.” Bagaimana data menguji pernyataan itu?', 'Keliru, sebab belanja Ranti naik 12 persen, sedangkan belanja Seno hanya 5 persen.', [

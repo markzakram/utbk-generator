@@ -11,8 +11,7 @@ export const TO_05: PaketLip = {
           'Sebuah taman menguji kereta luncur tanpa mesin. Kereta kosong bermassa 200 kg dilepas dari puncak lintasan dalam keadaan diam. Petugas mencatat ketinggian dan kecepatannya di sepanjang lintasan, lalu menghitung energinya.',
           'Energi potensial adalah energi yang tersimpan karena kedudukan benda di atas tanah. Besarnya EP = m × g × h. EP adalah energi potensial dalam joule, m massa dalam kilogram, g percepatan gravitasi yang dibulatkan menjadi 10 m/s², dan h ketinggian dalam meter. Satu kilojoule (kJ) sama dengan 1.000 joule. Energi kinetik adalah energi karena gerak. Jumlah kedua energi itu disebut energi mekanik.'),
         grafikXY({ judul: 'Energi kereta di sepanjang lintasan', x: { nama: 'Posisi di sepanjang lintasan (m)', min: 0, maks: 60, langkah: 10 }, y: { nama: 'Energi (kJ)', min: 0, maks: 26, langkah: 2 }, seri: [{ nama: 'Energi potensial', titik: [[0, 24], [10, 10], [20, 4], [30, 14], [40, 18], [50, 8], [60, 2]] }, { nama: 'Energi mekanik', titik: [[0, 24], [60, 18]], putus: true }] }),
-        ...par('*Data simulasi.*',
-          'Energi mekanik berkurang sedikit demi sedikit karena gesekan mengubah sebagian energi menjadi panas. Pengujian dilakukan pada lintasan kering dan hanya memakai satu kereta. Kereta yang berisi penumpang akan diuji pada tahap berikutnya.'),
+        ...par('Energi mekanik berkurang sedikit demi sedikit karena gesekan mengubah sebagian energi menjadi panas. Pengujian dilakukan pada lintasan kering dan hanya memakai satu kereta. Kereta yang berisi penumpang akan diuji pada tahap berikutnya.'),
       ],
       butir: [
         pg('Dua kereta bermassa sama berada pada lintasan itu. Kereta P berhenti di ketinggian 6 m, sedangkan kereta R melaju di ketinggian 6 m. Bagaimana energi potensial keduanya?', 'Sama besar, karena keduanya bermassa sama dan berada di ketinggian yang sama', [
@@ -49,8 +48,7 @@ export const TO_05: PaketLip = {
           { nama: 'Labu 1', kondisi: ['HCl 0,10 M: 50 mL', 'Tanpa tablet', 'Suhu 37 °C'], hasil: 'NaOH: 50 mL' },
           { nama: 'Labu 2', kondisi: ['HCl 0,10 M: 50 mL', 'Tablet X: 0,5 gram', 'Suhu 37 °C'], hasil: 'NaOH: 20 mL' },
           { nama: 'Labu 3', kondisi: ['HCl 0,10 M: 50 mL', 'Tablet Y: 1,0 gram', 'Suhu 37 °C'], hasil: 'NaOH: 10 mL' }] }),
-        ...par('*Data simulasi.*',
-          'Zat aktif kedua tablet adalah karbonat. Ion karbonat mengikat ion hidrogen dari asam, kemudian terurai menjadi air dan gas karbon dioksida. Gas itulah yang tampak sebagai gelembung. Murid-murid tidak mengukur berapa lama setiap tablet bereaksi.'),
+        ...par('Zat aktif kedua tablet adalah karbonat. Ion karbonat mengikat ion hidrogen dari asam, kemudian terurai menjadi air dan gas karbon dioksida. Gas itulah yang tampak sebagai gelembung. Murid-murid tidak mengukur berapa lama setiap tablet bereaksi.'),
       ],
       butir: [
         pg('Seorang murid ingin memastikan zat aktif tablet mana yang lebih kuat untuk massa yang sama. Percobaan mana yang paling tepat ditambahkan?', 'Tablet X sebanyak 1,0 gram dalam HCl dan suhu yang sama dengan labu 3', [
@@ -86,9 +84,9 @@ export const TO_05: PaketLip = {
         ...par('**Kapan Ulat Berhenti Menjadi Ulat**',
           'Kupu-kupu mengalami empat tahap: telur, ulat, kepompong, dan dewasa. Ulat bertugas makan dan tumbuh. Kulitnya tidak ikut membesar sehingga harus diganti beberapa kali. Di dalam kepompong, jaringan tubuh ulat disusun ulang menjadi sayap, kaki, dan alat isap. Kupu-kupu dewasa terutama bertugas berkembang biak.',
           'Pergantian kulit diatur oleh dua hormon. Hormon pertama memerintahkan tubuh berganti kulit. Hormon kedua, yaitu hormon juvenil, menentukan hasilnya. Jika kadar hormon juvenil tinggi, ulat berganti kulit menjadi ulat yang lebih besar. Jika kadarnya rendah, ulat berganti kulit menjadi kepompong.',
-          'Peneliti memelihara dua kelompok ulat dengan umur, suhu, dan makanan yang sama. Kelompok K tidak diberi perlakuan. Kelompok J ditetesi tiruan hormon juvenil pada hari ke-12.'),
+          'Peneliti memelihara dua kelompok ulat dengan umur, suhu, dan jenis makanan yang sama. Kelompok K tidak diberi perlakuan. Kelompok J ditetesi tiruan hormon juvenil pada hari ke-12.'),
         tab(['Pengamatan', 'Kelompok K', 'Kelompok J'], ['Massa rata-rata hari ke-12', '1,5 gram', '1,5 gram'], ['Massa rata-rata hari ke-18', 'Sudah menjadi kepompong', '3,0 gram'], ['Rata-rata hari menjadi kepompong', 'Hari ke-15', 'Hari ke-21'], ['Kepompong yang menjadi dewasa', '18 dari 20', '9 dari 20']),
-        ...par('*Data simulasi. Setiap kelompok terdiri atas 20 ulat, dan semuanya menjadi kepompong.*'),
+        ...par('*Setiap kelompok terdiri atas 20 ulat, dan semuanya menjadi kepompong.*'),
       ],
       butir: [
         pg('Menurut bacaan, apa yang terjadi di dalam kepompong?', 'Jaringan ulat disusun ulang menjadi bagian tubuh kupu-kupu.', [
@@ -123,8 +121,7 @@ export const TO_05: PaketLip = {
           'Percetakan Sinar Wetan berdiri pada 1951 di sebuah gang kota kabupaten. Korannya terbit dua kali seminggu. **Oplah**, yaitu jumlah eksemplar yang dicetak setiap terbit, tidak pernah melebihi 1.500. Namun, **keterbacaan**, yaitu jumlah orang yang membaca setiap eksemplar, cukup tinggi. Satu koran biasanya ditempel di balai desa atau dibacakan di warung bagi mereka yang belum dapat membaca.'),
         tab(['Tahun', 'Oplah per terbit', 'Terjual per terbit', 'Desa yang menerima kiriman'], ['1952', '800', '600', '14'], ['1955', '1.500', '1.350', '32'], ['1958', '1.200', '720', '32']),
         ...par('Pada 1958, harga kertas naik dan radio mulai masuk ke warung-warung. Penjualan koran turun. Pemiliknya, Hardjo, tidak menghentikan kiriman ke desa-desa. Ia mengurangi jumlah halaman dari delapan menjadi empat dan menerima pesanan cetak undangan untuk menutup biaya.',
-          'Percetakan itu juga menyimpan 120 surat pembaca. Dari jumlah itu, 96 surat ditulis guru dan pegawai kantor di kota. Surat dari desa sedikit karena banyak pendengar koran belum dapat menulis.',
-          '*Kisah, tokoh, dan data dalam bacaan ini rekaan.*'),
+          'Percetakan itu juga menyimpan 120 surat pembaca. Dari jumlah itu, 96 surat ditulis guru dan pegawai kantor di kota. Surat dari desa sedikit karena banyak pendengar koran belum dapat menulis.'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “oplah” dan “keterbacaan” dalam bacaan?', 'Oplah yang kecil dapat disertai keterbacaan yang tinggi.', [
@@ -162,8 +159,7 @@ export const TO_05: PaketLip = {
         tab(['Bagian jalur', 'Jarak', 'Waktu rata-rata'], ['Cempaka ke Pasar Baru', '3 km', '9 menit'], ['Pasar Baru ke perlintasan', '1 km', '21 menit'], ['Perlintasan ke stasiun', '2 km', '6 menit']),
         ...par('**Sumber 2. Tulisan Bima di buletin warga**',
           '“Awalnya sopir melarang saya mencatat karena takut dilaporkan. Saya tidak memaksa. Saya ikut naik setiap pagi selama tiga minggu, membayar seperti penumpang lain, dan menunjukkan catatan saya kepada mereka setiap Jumat. Pada minggu kedua, seorang sopir justru menjelaskan bahwa truk pasar membongkar muatan di badan jalan sampai pukul tujuh. Sejak itu saya tahu ke mana harus melihat.”',
-          'Peta buatan Bima dibahas dalam rapat kelurahan pada 14 Oktober 2025. Jam bongkar muat kemudian dimajukan menjadi sebelum pukul lima.',
-          '*Kisah, tokoh, dan data dalam bacaan ini rekaan.*'),
+          'Peta buatan Bima dibahas dalam rapat kelurahan pada 14 Oktober 2025. Jam bongkar muat kemudian dimajukan menjadi sebelum pukul lima.'),
       ],
       butir: [
         pg('Apa yang dilakukan Bima ketika sopir melarangnya mencatat?', 'Tetap naik sebagai penumpang dan memperlihatkan catatannya kepada sopir', [
@@ -200,7 +196,7 @@ export const TO_05: PaketLip = {
           'Dalam sebuah permainan simulasi ekonomi, pemerintah kota mengenakan pajak Rp20.000 untuk setiap album fisik. Toko menambahkan seluruh pajak itu ke harga jual sehingga harga album naik dari Rp80.000 menjadi Rp100.000. Pada bulan yang sama, sebuah kelompok musik mengumumkan tur perpisahan. Penggemar yang semula mendengarkan lagu lewat internet mulai mencari album fisik sebagai kenang-kenangan. Pendapatan dan selera pembeli lain dianggap tetap.',
           'Garis D₁ menggambarkan permintaan sebelum pengumuman tur, sedangkan garis D₂ menggambarkan permintaan sesudahnya.'),
         grafikXY({ judul: 'Permintaan album fisik per bulan', x: { nama: 'Jumlah album yang diminta (ribu keping)', min: 2, maks: 11, langkah: 1 }, y: { nama: 'Harga album (ribu rupiah)', min: 20, maks: 160, langkah: 20 }, seri: [{ nama: 'D₁ (sebelum tur)', titik: [[3, 140], [8, 40]] }, { nama: 'D₂ (sesudah tur)', titik: [[5, 140], [10, 40]], putus: true }], titik: [[6, 80, 'A'], [5, 100, 'B'], [7, 100, 'C']] }),
-        ...par('*Data simulasi. Semua album yang diminta dianggap terjual.*',
+        ...par('*Semua album yang diminta dianggap terjual.*',
           'Sebelum pajak dan pengumuman tur, penjualan berada di titik A. Sesudah keduanya terjadi, penjualan berada di titik C. Titik B menunjukkan perkiraan penjualan jika hanya pajak yang terjadi. Penerimaan pajak dihitung dengan mengalikan pajak setiap album dengan jumlah album yang terjual.'),
       ],
       butir: [

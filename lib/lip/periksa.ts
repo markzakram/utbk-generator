@@ -94,7 +94,7 @@ export function batchLip(pk: PaketLip, model: string, dibuat: string): Batch {
 export type Temuan = { nama: string; target: string; hasil: string; ok: boolean };
 const hitung = (xs: string[]) => xs.reduce<Record<string, number>>((o, x) => ({ ...o, [x]: (o[x] ?? 0) + 1 }), {});
 const tulis = (o: Record<string, number>) => Object.entries(o).map(([k, n]) => `${k} ${n}`).join(', ');
-export const kata = (isi: Blok[]) => teksBlok(isi.filter((b) => b.t === 'p')).split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
+export const kata = (isi: Blok[]) => teksBlok(isi.filter((b) => b.t === 'p' && !b.teks.startsWith('*Rujukan '))).split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
 
 /** Kemiripan teks: bagian rangkaian 5 kata berurutan yang juga ada di teks lain. */
 const rangkai = (t: string) => { const w = t.toLowerCase().replace(/[^\p{L}\d\s]/gu, ' ').split(/\s+/).filter(Boolean); return new Set(w.slice(4).map((_, i) => w.slice(i, i + 5).join(' '))); };
@@ -156,6 +156,12 @@ export function periksaLip(pk: PaketLip, b: Batch, arsip: { id: string; isi: Blo
   daftar('Alasan opsi lain', '4 alasan per PG, 3 per tabel', butir.flatMap((x, i) => ((x.alasan?.length ?? 0) !== ({ pg: 4, bs: 3, isian: x.alasan?.length ?? 0 }[xs[i].bentuk]) ? [`nomor ${i + 1}`] : [])));
   daftar('Pembahasan', `lengkap, kata kunci dikutip dari sumber, kalimat paling panjang ${BATAS_URAIAN.kalimat} kata, total paling banyak ${BATAS_URAIAN.total} kata`,
     butir.flatMap((x, i) => (x.uraian ? masalahUraian(x, pk.bacaan.find((y) => y.butir.includes(x))!.isi, xs[i].pembahasan) : ['belum memakai format baru']).map((g) => `nomor ${i + 1}: ${g}`)));
+  // Permintaan 30 Desember 2026: bacaan rekaan tanpa label; hanya fakta dari sumber nyata yang diberi rujukan.
+  daftar('Keterangan sumber', 'tanpa label data simulasi atau rekaan; fakta nyata diberi rujukan', pk.bacaan.flatMap((x) => {
+    const teks = teksBlok(x.isi);
+    return [...(/data (dan nama tempat )?simulasi|(dalam bacaan ini|adalah) (rekaan|simulasi)|nama pulau rekaan/i.test(teks) ? [`${x.topik}: masih memuat label simulasi atau rekaan`] : []),
+      ...(/Fakta:/.test(x.rekaan) && !/Rujukan [^:]+: /.test(teks) ? [`${x.topik}: rujukan fakta belum ditulis`] : [])];
+  }));
   daftar('Isian', 'angka saja', xs.filter((s) => s.bentuk === 'isian' && !/^\d+(,\d+)?$/.test(String(s.kunci))).map((s) => String(s.kunci)));
   const gambar = pk.bacaan.filter((x) => x.isi.some((y) => y.t === 'gambar')), pakai = pk.bacaan.filter((x) => x.visual && x.butir.some((y) => y.visual));
   cek('Visual', `sedikitnya ${K.visual}, masing-masing dipakai menjawab`, `${gambar.length} visual, ${pakai.length} dipakai`, gambar.length >= K.visual && pakai.length === gambar.length);

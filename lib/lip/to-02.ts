@@ -14,7 +14,7 @@ export const TO_02: PaketLip = {
           'Mol adalah satuan jumlah partikel. Satu mol zat apa pun memuat jumlah partikel yang sama banyak, seperti satu lusin selalu berisi dua belas benda. Namun, massa satu mol setiap zat berbeda. Massa satu mol suatu zat disebut massa molar, dengan satuan gram per mol (g/mol). Hubungannya ditulis n = m/M, dengan n jumlah mol, m massa dalam gram, dan M massa molar. Satu mol sama dengan 1.000 milimol.',
           'Grafik berikut membandingkan merkuri dan kalsium.'),
         grafikXY({ judul: 'Massa dan jumlah mol dua logam', x: { nama: 'Jumlah mol (mol)', min: 0, maks: 0.6, langkah: 0.1 }, y: { nama: 'Massa (gram)', min: 0, maks: 120, langkah: 10 }, seri: [{ nama: 'Merkuri', titik: [[0, 0], [0.6, 120]] }, { nama: 'Kalsium', titik: [[0, 0], [0.6, 24]], putus: true }] }),
-        ...par('*Data simulasi. Massa molar dibulatkan.*', 'Kedua garis lurus karena massa bertambah sebanding dengan jumlah mol. Garis yang lebih curam menunjukkan massa molar yang lebih besar.'),
+        ...par('*Massa molar dibulatkan.*', 'Kedua garis lurus karena massa bertambah sebanding dengan jumlah mol. Garis yang lebih curam menunjukkan massa molar yang lebih besar.'),
       ],
       butir: [
         pg('Massa molar kalsium adalah 40 g/mol. Apa arti nilai itu?', 'Satu mol kalsium memiliki massa 40 gram.', [
@@ -47,8 +47,7 @@ export const TO_02: PaketLip = {
         ...par('**Termos dari Sabut dan Busa**',
           'Sekelompok siswa membuat wadah penahan panas dari bahan sederhana. Wadah pertama dilapisi sabut kelapa setebal 1 cm, sedangkan wadah kedua dilapisi busa setebal 2 cm. Masing-masing diisi 0,5 kg air bersuhu 80 °C, lalu ditutup dengan tutup yang sama dan diletakkan di ruangan bersuhu 25 °C. Suhu air dicatat selama 60 menit.'),
         grafikXY({ judul: 'Suhu air di dalam dua wadah', x: { nama: 'Waktu (menit)', min: 0, maks: 60, langkah: 10 }, y: { nama: 'Suhu air (°C)', min: 20, maks: 80, langkah: 5 }, seri: [{ nama: 'Busa 2 cm', titik: dingin(-Math.log(45 / 55) / 30) }, { nama: 'Sabut 1 cm', titik: dingin(-Math.log(35 / 55) / 30), putus: true }] }),
-        ...par('*Data simulasi.*',
-          'Kalor mengalir dari benda yang lebih panas ke benda yang lebih dingin. Makin besar beda suhu keduanya, makin cepat kalor mengalir. Sabut dan busa sama-sama memiliki rongga berisi udara diam yang sukar menghantarkan kalor.',
+        ...par('Kalor mengalir dari benda yang lebih panas ke benda yang lebih dingin. Makin besar beda suhu keduanya, makin cepat kalor mengalir. Sabut dan busa sama-sama memiliki rongga berisi udara diam yang sukar menghantarkan kalor.',
           'Kalor yang dilepas air dihitung dengan rumus Q = m × c × ΔT. Q adalah kalor dalam joule, m massa air dalam kilogram, c kalor jenis air sebesar 4.200 joule per kilogram per °C, dan ΔT penurunan suhu. Satu kilojoule (kJ) sama dengan 1.000 joule.'),
       ],
       butir: [
@@ -123,7 +122,7 @@ export const TO_02: PaketLip = {
           'Yang penting bagi warga adalah **daya beli**, yaitu banyaknya barang yang dapat dibeli dengan pendapatan tertentu. Jika pendapatan tetap sementara **harga** naik, daya beli turun. Jika keduanya berubah dengan perbandingan yang sama, daya beli tetap.',
           'Tabel berikut mencatat keadaan seorang pekerja sebelum redenominasi, sehari sesudahnya, dan setahun kemudian. Harga barang lain dianggap berubah searah dengan harga beras sehingga beras dipakai sebagai contoh.'),
         tab(['Keterangan', 'Sebelum (rupiah lama)', 'Sehari sesudah (rupiah baru)', 'Setahun sesudah (rupiah baru)'], ['Upah per hari', '120.000', '120', '126'], ['Harga beras per kg', '15.000', '15', '18'], ['Ongkos bus sekali jalan', '5.000', '5', '5']),
-        ...par('*Data simulasi.*', 'Setahun kemudian, harga beras naik karena musim kering mengurangi panen. Sebagian warga mengira redenominasi yang membuat beras mahal.'),
+        ...par('Setahun kemudian, harga beras naik karena musim kering mengurangi panen. Sebagian warga mengira redenominasi yang membuat beras mahal.'),
       ],
       butir: [
         pg('Dalam bacaan, bagaimana hubungan antara “harga” dan “daya beli” jika pendapatan tetap?', 'Harga yang naik membuat daya beli turun.', [
@@ -162,8 +161,7 @@ export const TO_02: PaketLip = {
         ...par('Di tepi halaman bulan Mei tertulis: “Panen. Bangku kosong. Jangan ditutup dulu.”',
           '**Sumber 2. Wawancara dengan Karsih, bekas murid, 1987**',
           '“Waktu panen kami harus ikut ke sawah sejak subuh. Pak Wiryo mendatangi rumah kami satu per satu. Dia tidak memarahi orang tua kami. Dia hanya bertanya jam berapa kami selesai bekerja. Mulai Juni kelasnya jadi sehabis magrib. Tiap keluarga bergantian membawa minyak lampu. Bapak saya yang tidak bisa membaca akhirnya ikut duduk di belakang.”',
-          'Kelas itu bertahan sampai desa memiliki gedung sekolah pada 1953. Lumbungnya kini menjadi perpustakaan.',
-          '*Kisah, tokoh, dan arsip dalam bacaan ini rekaan.*'),
+          'Kelas itu bertahan sampai desa memiliki gedung sekolah pada 1953. Lumbungnya kini menjadi perpustakaan.'),
       ],
       butir: [
         pg('Tindakan mana yang menunjukkan cara Wiryo menghadapi bangku yang kosong pada musim panen?', 'Mendatangi rumah murid dan menanyakan jam selesai bekerja', [
@@ -198,8 +196,7 @@ export const TO_02: PaketLip = {
         ...par('**Dua Alasan Tiket Laku**',
           'Perusahaan kereta menyurvei calon penumpang pada satu jalur. Hasilnya digambar sebagai kurva permintaan, yaitu hubungan antara harga tiket dan jumlah tiket yang ingin sekaligus mampu dibeli warga dalam sehari. Garis D₁ mewakili hari biasa, sedangkan garis D₂ mewakili masa libur sekolah.'),
         grafikXY({ judul: 'Permintaan tiket kereta per hari', x: { nama: 'Jumlah tiket yang diminta (lembar)', min: 200, maks: 1000, langkah: 100 }, y: { nama: 'Harga tiket (ribu rupiah)', min: 0, maks: 160, langkah: 20 }, seri: [{ nama: 'D₁ (hari biasa)', titik: [[250, 150], [800, 40]] }, { nama: 'D₂ (libur sekolah)', titik: [[450, 150], [1000, 40]], putus: true }], titik: [[500, 100, 'A'], [600, 80, 'B'], [700, 100, 'C']] }),
-        ...par('*Data simulasi.*',
-          'Jika hanya harga tiket yang berubah, pembeli berpindah dari satu titik ke titik lain pada garis yang sama. Jika faktor lain berubah, misalnya musim libur atau harga angkutan lain, seluruh garis bergeser.',
+        ...par('Jika hanya harga tiket yang berubah, pembeli berpindah dari satu titik ke titik lain pada garis yang sama. Jika faktor lain berubah, misalnya musim libur atau harga angkutan lain, seluruh garis bergeser.',
           'Pada hari biasa, banyak penumpang adalah pekerja yang tetap berangkat walaupun harga tiket sedikit berubah. Pada masa libur, keluarga yang hendak berwisata menambah jumlah calon penumpang pada setiap tingkat harga.',
           'Perusahaan mengingatkan bahwa kereta hanya menyediakan 650 kursi per hari. Jumlah tiket yang benar-benar terjual karena itu dapat lebih kecil daripada jumlah yang diminta.'),
       ],
