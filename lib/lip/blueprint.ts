@@ -82,12 +82,22 @@ export type Kisi = { pola: number[][]; bentuk: Record<number, Bentuk>; bidang: B
 /** Kisi-kisi satu paket: ID per bacaan, bentuk per nomor, bidang, kuota tingkat, visual minimal, dan panjang bacaan. */
 export function kisi(jenis: 'to' | 'latsol', nomor: number): Kisi {
   if (jenis === 'to') return { pola: POLA_TO, bentuk: BENTUK_TO, bidang: BIDANG_TO[nomor - 1], tingkat: { mudah: 6, sedang: 12, hots: 12 }, visual: nomor === 6 ? 4 : 3, kata: [160, 280], nama: 'Pola A' };
-  const n = POLA_UNTUK_LATSOL[nomor - 1], x = POLA_LATSOL[n];
+  const n = POLA_UNTUK_LATSOL[(nomor - 1) % 5], x = POLA_LATSOL[n];
   return { pola: [x.id.slice(0, 3), x.id.slice(3, 5), x.id.slice(5, 8), x.id.slice(8)], bentuk: { [x.isian]: 'isian', [x.bs]: 'bs' }, bidang: BIDANG_LATSOL[nomor - 1], tingkat: { mudah: 2, sedang: 4, hots: 4 }, visual: 2, kata: [80, 160], nama: `Pola ${n}` };
 }
 
 const KUNCI_SUB = Object.keys(SUBMATERI);
 export const barisIndikator = (id: number) => `LIP-${String(KUNCI_SUB.indexOf(INDIKATOR[id].sub) + 1).padStart(2, '0')}`;
+/** Jatah soal per submateri di satu paket (untuk audit batch). */
+export const jatahLip = (jenis: 'to' | 'latsol', nomor: number) => kisi(jenis, nomor).pola.flat().reduce<Record<string, number>>((o, id) => ({ ...o, [barisIndikator(id)]: (o[barisIndikator(id)] ?? 0) + 1 }), {});
+/** Nomor paket LIP asal sebuah soal (LIP-T03-12 → 3); bisa berbeda dari nomor TO bila ditambahkan ke batch lama. */
+export const nomorLip = (id: string | undefined, bawaan: number) => Number(id?.match(/^LIP-[TL](\d+)-/)?.[1] ?? bawaan);
+const PETUNJUK = {
+  to: 'Kerjakan 30 soal berdasarkan tujuh bacaan. Pilih satu jawaban A–E, kecuali nomor 3 (tuliskan angka) dan nomor 11 (tentukan Benar atau Salah pada setiap pernyataan). Grafik, gambar, dan tabel merupakan bagian dari bacaan.',
+  latsol: 'Kerjakan 10 soal berdasarkan empat bacaan. Pilih satu jawaban A–E, kecuali soal isian (tuliskan angka) dan soal tabel (tentukan Benar atau Salah pada setiap pernyataan). Grafik, gambar, dan tabel merupakan bagian dari bacaan.',
+};
+/** Petunjuk pengerjaan LIP di naskah soal. */
+export const petunjukLip = (jenis: 'to' | 'latsol') => PETUNJUK[jenis];
 /** Submateri LIP dalam bentuk baris mapping, agar ekspor dan layar memakai jalur yang sama dengan subtes lain. */
 export const LIP_BARIS: MappingBaris[] = KUNCI_SUB.map((k, i) => {
   const [bab, subbab] = SUBMATERI[k], ids = Object.keys(INDIKATOR).map(Number).filter((id) => INDIKATOR[id].sub === k);

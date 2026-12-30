@@ -32,10 +32,10 @@ import { peringatanLokal, qcLokal } from '@/lib/ai/qc';
 import { kunciMenonjol } from '@/lib/variasi/famili';
 import { BANK_ACC } from '@/lib/bank';
 import { barisSubtes } from '@/lib/mapping';
-import { isiBatch } from '@/lib/rakit';
+import { isiBatch, subtesLanjut } from '@/lib/rakit';
 import type { Keputusan } from '@/lib/telaah';
 import { SKEMA_KELOMPOK, keSoal, type KeluaranKelompok } from '@/lib/ai/skema';
-import type { Batch, Ragam, Subtes } from '@/lib/types';
+import { SUBTES, type Batch, type Ragam, type Subtes } from '@/lib/types';
 
 const AKAR = path.resolve(__dirname, '..');
 const ENV = path.join(AKAR, '.env.local');
@@ -72,7 +72,7 @@ function permintaan() {
   // --lanjut <batch>: rencana untuk TO/latsol tambahan yang tidak memakai isi batch lama (sama dengan `generate --lanjut`).
   const lama = arg('lanjut') ? JSON.parse(fs.readFileSync(fs.statSync(arg('lanjut')!).isDirectory() ? path.join(arg('lanjut')!, 'batch.json') : arg('lanjut')!, 'utf8')) as Batch : undefined;
   const ubah = { ...(arg('to') ? { to: Number(arg('to')) } : {}), ...(arg('latsol') ? { latsol: Number(arg('latsol')) } : {}), ...(arg('seed-paket') ? { seed: arg('seed-paket')! } : {}),
-    ...(lama ? { latsol: Number(arg('latsol') ?? 0), kecualikan: isiBatch(lama) } : {}) };
+    ...(lama ? { latsol: Number(arg('latsol') ?? 0), kecualikan: isiBatch(lama), subtes: subtesLanjut(lama, SUBTES) } : {}) };
   const rencana = rencanaAI(draf.soal, undefined, ubah);
   const subtes = (arg('subtes')?.split(',').map((x) => x.trim().toUpperCase()) ?? SUBTES_AI) as Subtes[];
   // Pilot: ±20 soal per subtes (literasi 5 bacaan × 4–5 soal; PU 7 panggilan × 3 soal).

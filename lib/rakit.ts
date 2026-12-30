@@ -6,13 +6,15 @@ import { RAGAM_TO, STANDAR, blokTO, kuotaUrut, simpangLatsol } from './standar';
 import { sidikIsi } from './variasi/famili';
 import { konteksSoal } from './variasi/konteks';
 import { kunciLunak, skenarioSoal } from './variasi/skenario';
-import { SUBTES, type Batch, type Kekurangan, type Paket, type Pengaturan, type Soal, type Stimulus, type Subtes } from './types';
+import { stokLip } from './lip/batch';
+import { jatahLip } from './lip/blueprint';
+import { SUBTES, SUBTES_MAPPING, type Batch, type Kekurangan, type Paket, type Pengaturan, type Soal, type Stimulus, type Subtes } from './types';
 
 export function pengaturanAwal(profil: Pengaturan['profil'] = '10to5latsol'): Pengaturan {
   const p = ambilProfil(profil);
   return {
     profil, to: p.to, latsol: p.latsol, subtes: [...SUBTES], seed: 'UTBK-2027',
-    sumber: Object.fromEntries(SUBTES.map((s) => [s, { variasi: true, ai: true }])) as Pengaturan['sumber'],
+    sumber: Object.fromEntries([...new Set([...SUBTES, ...SUBTES_MAPPING])].map((s) => [s, { variasi: true, ai: true }])) as Pengaturan['sumber'],
     sertakanRevisi: false, ulangLatsol: false, pakaiBank: 'tidak', latsolBlok: true, latsolBab: true, latsolKelompok: true, standar: true,
   };
 }
@@ -666,6 +668,16 @@ export function rakit(p: Pengaturan, catatan = 'Paket dibuat'): Batch {
   const skenarioLama = lama('skenario:');
   const kerangkaLama = new Set([...lama('kerangka:'), ...(p.kecualikan ?? []).filter((x) => x.startsWith('konteks:'))]);
   for (const subtes of p.subtes) {
+    if (subtes === 'LIP') {
+      const stok = { to: stokLip(p, 'to'), latsol: stokLip(p, 'latsol') };
+      for (const pk of paket) {
+        const x = stok[pk.jenis][pk.nomor - 1];
+        pk.subtes.LIP = x ? [...x.paket[0].subtes.LIP] : [];
+        if (x) { Object.assign(soalBatch, x.soal); Object.assign(stimulusBatch, x.stimulus); }
+        else for (const [barisId, n] of Object.entries(jatahLip(pk.jenis, pk.nomor))) kekurangan.push({ paketId: pk.id, subtes, barisId, kurang: n });
+      }
+      continue;
+    }
     // Pengacak sendiri per subtes: perubahan cara satu subtes dirakit (mis. aturan skenario PU) tidak menggeser hasil subtes lain.
     const r = rng(`${p.seed}|rakit|${subtes}`);
     const calon = kumpulanCalon(p, subtes);
@@ -703,13 +715,16 @@ export const isiBatch = (b: Batch): string[] =>
     return [s.id, s.sidik, sidikIsi(s), ...(s.stimulusId ? [s.stimulusId] : []), ...(k ? ['skenario:' + k] : []), ...c.map((x) => (x.startsWith('konteks:') ? x : 'kerangka:' + x))];
   }), ...Object.keys(b.stimulus)])];
 
+/** Batch lama yang memakai LBI dilanjutkan dengan LBI, agar semua paket di satu batch bersubtes sama. */
+export const subtesLanjut = (lama: Batch, subtes: Subtes[]) => (lama.pengaturan.subtes.includes('LBI') ? [...new Set(subtes.map((s) => (s === 'LIP' ? 'LBI' : s)))] : subtes);
+
 /**
  * Tambah `p.to` TO dan `p.latsol` latsol ke batch yang sudah dikirim ke tim tanpa mengubah paket lamanya. Soal, bacaan, dan
  * variasi batch lama tidak dipakai lagi; TO baru diberi nomor sesudah TO terakhir (sebelum latsol lama), latsol baru sesudah
  * latsol terakhir.
  */
 export function lanjutkan(lama: Batch, p: Pengaturan, catatan = 'Paket ditambahkan'): Batch {
-  const baru = rakit({ ...p, kecualikan: [...(p.kecualikan ?? []), ...isiBatch(lama)] }, catatan);
+  const baru = rakit({ ...p, subtes: subtesLanjut(lama, p.subtes), kecualikan: [...(p.kecualikan ?? []), ...isiBatch(lama)] }, catatan);
   const n0 = lama.paket.filter((x) => x.jenis === 'to').length, m0 = lama.paket.length - n0;
   const tambah = baru.paket.map((pk) => {
     const nomor = pk.nomor + (pk.jenis === 'to' ? n0 : m0);

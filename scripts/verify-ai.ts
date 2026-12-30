@@ -9,7 +9,7 @@ import { SUBTES_AI, rencanaAI, rencanaKelompok, susunPermintaan } from '@/lib/ai
 import { RAGAM_TO, STANDAR, blokTO, cekRagam, ringkasStandar, ukuranBacaan } from '@/lib/standar';
 import { SKEMA_KELOMPOK, keSoal, nomorKalimat } from '@/lib/ai/skema';
 import { promptKelompok } from '@/lib/ai/prompt';
-import { SUBTES, type Pengaturan, type Soal, type Subtes } from '@/lib/types';
+import { SUBTES_MAPPING, type Pengaturan, type Soal, type Subtes } from '@/lib/types';
 import { cek, selesai } from './cek';
 
 /** Soal minimal berisi satu paragraf, untuk menguji pembaca nama. */
@@ -20,7 +20,9 @@ function dasarNama(teks: string): Soal {
 async function main() {
   // 1. Rencana dan permintaan
   // Dihitung seolah belum ada soal AI disetujui, agar uji tidak bergantung pada stok saat ini.
-  const tanpaAI = { sumber: Object.fromEntries(SUBTES.map((s) => [s, { variasi: true, ai: false }])) as Pengaturan['sumber'] };
+  // Jalur AI menulis subtes mapping, termasuk LBI untuk batch lama; LIP ditulis per paket di lib/lip/.
+  const lbi = { subtes: SUBTES_MAPPING };
+  const tanpaAI = { ...lbi, sumber: Object.fromEntries(SUBTES_MAPPING.map((s) => [s, { variasi: true, ai: false }])) as Pengaturan['sumber'] };
   const kelompok = rencanaKelompok(undefined, tanpaAI);
   const rencana = rencanaAI([], undefined, tanpaAI);
   const total = rencana.reduce((a, x) => a + x.kurang, 0);
@@ -123,7 +125,7 @@ async function main() {
   const ai = await import('@/lib/ai');
   ai.AI_DISETUJUI.soal.push(...h.setuju.soal); Object.assign(ai.AI_DISETUJUI.stimulus, h.setuju.stimulus);
   const { rakit, pengaturanAwal } = await import('@/lib/rakit');
-  const b = rakit({ ...pengaturanAwal(), standar: undefined });
+  const b = rakit({ ...pengaturanAwal(), ...lbi, standar: undefined });
   // Hanya soal uji yang disuntikkan yang dihitung; stok soal AI asli di data/ juga ikut dirakit.
   const suntik = new Set(h.setuju.soal.map((s) => s.id));
   const dipakai = Object.values(b.soal).filter((s) => suntik.has(s.id)).length;
@@ -154,7 +156,7 @@ async function main() {
   // Sejak skenario cerita logika PU hanya boleh sekali per batch (27 November 2026), menambah soal AI membuat perakit menyusun
   // ulang dan 1–2 nomor logika PU di latsol berpindah; putaran sesudah yang ketiga hanya menulis 1–2 soal. Batas 6 putaran.
   for (; putaran < 6; putaran++) {
-    const rencanaUji = susunPermintaan(rencanaKelompok(), `uji-akhir-${putaran}`);
+    const rencanaUji = susunPermintaan(rencanaKelompok(undefined, lbi), `uji-akhir-${putaran}`);
     if (!rencanaUji.length) break;
     console.log(`  putaran ${putaran + 1}: ${rencanaUji.reduce((a, r) => a + r.butir.length, 0)} soal ditulis`);
     for (const r of rencanaUji) {
@@ -169,7 +171,7 @@ async function main() {
     }
   }
   cek(gagalQc === 0, `soal mengikuti rencana lolos QC lokal (gagal ${gagalQc})`);
-  const akhir = rakit(pengaturanAwal());
+  const akhir = rakit({ ...pengaturanAwal(), ...lbi });
   const terisi = akhir.paket.reduce((x, pk) => x + Object.values(pk.subtes).flat().length, 0);
   cek(terisi === 1950 && !akhir.kekurangan.length, `stok kosong + rencana: paket penuh (${terisi}/1950, ${ditulis} soal ditulis dalam ${putaran} putaran)`);
   cek(auditBatch(akhir).ok, `stok kosong + rencana: audit lulus (${auditBatch(akhir).galat.slice(0, 2).join('; ')})`);
@@ -185,7 +187,7 @@ async function main() {
     cek(ids.length === STANDAR[subtes].pola!.soal && !!stim && !cekRagam(stim.ragam!, stim.isi).length, `${pk.id} ${subtes}: satu bacaan ${w.ragam} utuh dan berbentuk sesuai ragamnya`);
   }
   // Rencana berikutnya harus kosong: tidak ada lagi yang perlu ditulis.
-  cek(rencanaKelompok().length === 0, `setelah rencana dijalankan tidak ada sisa (${rencanaKelompok().length})`);
+  cek(rencanaKelompok(undefined, lbi).length === 0, `setelah rencana dijalankan tidak ada sisa (${rencanaKelompok(undefined, lbi).length})`);
   selesai('verify:ai');
 }
 main();

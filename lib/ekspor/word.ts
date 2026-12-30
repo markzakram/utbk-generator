@@ -1,4 +1,5 @@
 import type * as Docx from 'docx';
+import { petunjukLip } from '../lip/blueprint';
 import { BARIS, SUBTES_INFO } from '../mapping';
 import { potong } from '../richtext';
 import type { Batch, Blok, Paket, Soal, Stimulus, Subtes } from '../types';
@@ -212,20 +213,20 @@ export async function dokumenSiadu(D: typeof Docx, muat: MuatGambar, b: Batch, p
 }
 
 /** Naskah Word untuk dibaca/dicetak: rumus OMML, stimulus sekali per kelompok. */
-export async function dokumenNaskah(D: typeof Docx, muat: MuatGambar, b: Batch, paket: Paket[], isi: IsiDokumen, petunjuk: string[] = [], perBacaan = false) {
+export async function dokumenNaskah(D: typeof Docx, muat: MuatGambar, b: Batch, paket: Paket[], isi: IsiDokumen) {
   const o: Opsi = { D, muat, siadu: false };
-  // perBacaan (LIP): tiap bacaan mulai di halaman baru; tabel serta soal dan opsinya tidak terpotong halaman.
-  const utuh: Opsi = { ...o, lengket: perBacaan };
   const penutup = () => new D.Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [] });
   const bagian: Docx.ISectionOptions[] = [];
   for (const pk of paket) {
     const anak: (Docx.Paragraph | Docx.Table)[] = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun(`${pk.id} — UTBK SNBT 2027`)] })];
-    for (const x of petunjuk) anak.push(await para(o, x));
     for (const subtes of b.pengaturan.subtes) {
       const ids = pk.subtes[subtes] ?? [];
       if (!ids.length) continue;
       const info = SUBTES_INFO[subtes];
-      anak.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, children: [new D.TextRun(`${info.nama} · ${ids.length} soal · ${String(pk.jenis === 'to' ? info.durasiTO : info.durasiLatsol).replace('.', ',')} menit`)] }));
+      // LIP: ada petunjuk, tiap bacaan mulai di halaman baru, dan tabel serta soal dan opsinya tidak terpotong halaman.
+      const perBacaan = subtes === 'LIP', utuh: Opsi = { ...o, lengket: perBacaan };
+      anak.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, pageBreakBefore: perBacaan && anak.length > 1, children: [new D.TextRun(`${info.nama} · ${ids.length} soal · ${String(pk.jenis === 'to' ? info.durasiTO : info.durasiLatsol).replace('.', ',')} menit`)] }));
+      if (perBacaan && isi === 'soal') anak.push(await para(o, petunjukLip(pk.jenis)));
       let stimTerakhir: string | undefined;
       for (const [i, id] of ids.entries()) {
         const s = b.soal[id];

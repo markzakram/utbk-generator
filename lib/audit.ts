@@ -1,4 +1,5 @@
 import { BARIS, SUBTES_INFO, barisSubtes, sebaranLatsol } from './mapping';
+import { jatahLip, nomorLip } from './lip/blueprint';
 import { artefakAngka } from './richtext';
 import { RAGAM_TO, STANDAR, STANDAR_LATSOL, bacaanSesuai, masalahFormat, sebutLembaga, simpangLatsol } from './standar';
 import type { Batch, Soal } from './types';
@@ -42,7 +43,7 @@ export function mutuSoal(s: Soal): CatatanMutu[] {
     const qc = s.asal.qc;
     if (qc) m.push(qc.cocok ? { level: 'ok', teks: `Penjawab buta menjawab ${qc.penjawabButa}, cocok dengan kunci` } : { level: 'galat', teks: `Penjawab buta menjawab ${qc.penjawabButa ?? '—'}, tidak cocok dengan kunci` });
     for (const p of qc?.peringatan ?? []) m.push({ level: 'catatan', teks: p });
-    if (s.telaah && s.telaah.status !== 'disetujui') m.push({ level: 'catatan', teks: `Status telaah: ${s.telaah.status}` });
+    if (s.telaah && s.telaah.status !== 'disetujui') m.push({ level: 'catatan', teks: s.subtes === 'LIP' ? 'Belum dikerjakan penelaah manusia' : `Status telaah: ${s.telaah.status}` });
   }
   if (s.label.revisi) m.push({ level: 'catatan', teks: 'Berasal dari dokumen berstatus revisi' });
   if (s.asal.disunting) m.push({ level: 'catatan', teks: 'Disunting di aplikasi' });
@@ -91,7 +92,7 @@ export function auditBatch(b: Batch): HasilAudit {
     kunci[pk.id] = [0, 0, 0, 0, 0];
     for (const subtes of b.pengaturan.subtes) {
       const ids = pk.subtes[subtes] ?? [];
-      const target = pk.jenis === 'to'
+      const target = subtes === 'LIP' ? jatahLip(pk.jenis, nomorLip(ids[0], pk.nomor)) : pk.jenis === 'to'
         ? Object.fromEntries(barisSubtes(subtes).filter((x) => x.kuotaTO > 0).map((x) => [x.id, x.kuotaTO]))
         : sebaranLatsol(subtes, b.pengaturan.latsol, b.pengaturan.latsolBlok, b.pengaturan.latsolBab, b.pengaturan.latsolKelompok)[pk.nomor - 1] ?? {};
       const kuota = pk.jenis === 'to' ? SUBTES_INFO[subtes].soalTO : SUBTES_INFO[subtes].soalLatsol;
@@ -99,7 +100,7 @@ export function auditBatch(b: Batch): HasilAudit {
       if (ids.length + kurang !== kuota) galat.push(`${pk.id} ${subtes}: ${ids.length} soal + ${kurang} kurang ≠ kuota ${kuota}`);
       const per: Record<string, number> = {};
       const terlihat = new Set<string>();
-      let stimTerakhir: string | undefined;
+      let stimTerakhir: string | undefined, belumTelaah = 0;
       for (const id of ids) {
         const s = b.soal[id];
         if (!s) { galat.push(`${pk.id} ${subtes}: soal ${id} tidak ada di batch`); continue; }
@@ -146,7 +147,7 @@ export function auditBatch(b: Batch): HasilAudit {
         stimTerakhir = s.stimulusId;
         if (s.bentuk === 'pg' && typeof s.kunci === 'number') kunci[pk.id][s.kunci]++;
         tingkat[s.tingkat] = (tingkat[s.tingkat] ?? 0) + 1;
-        if (s.sumber === 'ai' && s.telaah?.status !== 'disetujui') galat.push(`${id} soal AI belum disetujui`);
+        if (s.sumber === 'ai' && s.telaah?.status !== 'disetujui') { if (subtes === 'LIP') belumTelaah++; else galat.push(`${id} soal AI belum disetujui`); }
         // Format soal (QC 2–4 dan QC regresi 1 Desember 2026) diperiksa di TO dan latsol; sebelumnya latsol tidak diperiksa.
         if (b.pengaturan.standar) for (const x of masalahFormat(s, s.stimulusId ? b.stimulus[s.stimulusId] : undefined)) (x.berat ? galat : peringatan).push(`${pk.id} ${subtes} ${id}: ${x.teks}`);
         // Bacaan dan soal AI harus rekaan (QC 5 November): lembaga nyata butuh sumber yang tidak dimiliki generator.
@@ -156,6 +157,8 @@ export function auditBatch(b: Batch): HasilAudit {
         if (s.label.revisi && !b.pengaturan.sertakanRevisi) galat.push(`${id} berstatus revisi padahal tidak diizinkan`);
       }
       for (const [barisId, n] of Object.entries(per)) if (n > (target[barisId] ?? 0)) galat.push(`${pk.id} ${subtes}: subbab ${barisId} ${n} soal, kuota ${target[barisId] ?? 0}`);
+      // LIP boleh masuk paket sebelum ditelaah manusia (keputusan pengguna), tetapi tetap diingatkan.
+      if (belumTelaah) peringatan.push(`${pk.id} ${subtes}: ${belumTelaah} soal belum dikerjakan penelaah manusia`);
       // Posisi kunci per subtes (QC 5 November: PU TO 5 3/1/12/8/1): huruf terbanyak > 40% atau ada huruf yang tidak pernah
       // menjadi kunci. Batas paket di bawah tetap dipakai untuk seluruh paket.
       const pg = ids.map((id) => b.soal[id]).filter((s) => s?.bentuk === 'pg' && typeof s.kunci === 'number');

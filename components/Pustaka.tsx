@@ -4,7 +4,7 @@ import { AI_DISETUJUI } from '@/lib/ai';
 import { BANK_ACC } from '@/lib/bank';
 import { BARIS, barisSubtes } from '@/lib/mapping';
 import { polos } from '@/lib/richtext';
-import { SUBTES, type Blok, type Soal, type Subtes } from '@/lib/types';
+import { SUBTES_MAPPING, type Blok, type Soal, type Subtes } from '@/lib/types';
 import KartuSoal, { labelSumber } from './KartuSoal';
 
 const teksBlok = (xs: Blok[]) => xs.map((b) => (b.t === 'p' ? b.teks : b.t === 'tabel' ? b.baris.flat().join(' ') : '')).join(' ');
@@ -30,7 +30,7 @@ export default function Pustaka() {
       </div>
       <div className="card row" style={{ gap: 10, alignItems: 'flex-end' }}>
         <div className="field"><label htmlFor="f-subtes">Subtes</label>
-          <select id="f-subtes" className="input" value={subtes} onChange={(e) => { setSubtes(e.target.value as Subtes | ''); setBaris(''); }}><option value="">Semua</option>{SUBTES.map((s) => <option key={s}>{s}</option>)}</select></div>
+          <select id="f-subtes" className="input" value={subtes} onChange={(e) => { setSubtes(e.target.value as Subtes | ''); setBaris(''); }}><option value="">Semua</option>{SUBTES_MAPPING.map((s) => <option key={s}>{s}</option>)}</select></div>
         <div className="field" style={{ flex: '1 1 220px' }}><label htmlFor="f-baris">Subbab</label>
           <select id="f-baris" className="input" value={baris} onChange={(e) => setBaris(e.target.value)} disabled={!subtes}><option value="">Semua</option>{subtes && barisSubtes(subtes).map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}</select></div>
         <div className="field"><label htmlFor="f-bentuk">Bentuk</label>

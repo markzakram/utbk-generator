@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import PaketLip from './PaketLip';
 import { BARIS, MAPPING, SUBTES_INFO, profil } from '@/lib/mapping';
 import { modeBank, persediaan } from '@/lib/pool';
 import { rakit } from '@/lib/rakit';
@@ -13,7 +14,7 @@ function Saklar({ nyala, ubah, label, ungu, mati }: { nyala: boolean; ubah: (v: 
   return <button type="button" role="switch" aria-checked={nyala} aria-label={label} disabled={mati} className={'switch' + (ungu ? ' violet' : '')} onClick={() => ubah(!nyala)} />;
 }
 
-export default function BuatPaket({ p, setP, jadi }: { p: Pengaturan; setP: (p: Pengaturan) => void; jadi: (b: Batch) => void }) {
+export default function BuatPaket({ p, setP, jadi }: { p: Pengaturan; setP: (p: Pengaturan) => void; jadi: (b: Batch, info?: string) => void }) {
   const [sibuk, setSibuk] = useState(false);
   const ps = useMemo(() => persediaan(p), [p]);
   const total = Object.values(ps.perSubtes).reduce((a, s) => ({ butuh: a.butuh + s.butuh, kurang: a.kurang + s.kurang }), { butuh: 0, kurang: 0 });
@@ -35,10 +36,11 @@ export default function BuatPaket({ p, setP, jadi }: { p: Pengaturan; setP: (p: 
     <>
       <div>
         <h1 className="page-title">Buat paket</h1>
-        <p className="sub">Kuota per subbab mengikuti Mapping UTBK 2027. Paket berisi soal baru: soal AI yang sudah disetujui dan variasi lokal yang dihitung mesin. Soal bank ACC dari dokumen guru menjadi acuan pembuatannya, bukan isi paket.</p>
+        <p className="sub">Kuota per subbab mengikuti Mapping UTBK 2027; LIP (pengganti LBI) mengikuti blueprint LIP dan memakai paketnya yang sudah jadi, sama untuk setiap seed. Paket berisi soal baru: soal AI yang sudah disetujui dan variasi lokal yang dihitung mesin. Soal bank ACC dari dokumen guru menjadi acuan pembuatannya, bukan isi paket.</p>
       </div>
       <div className="cols">
         <div className="grow stack">
+          <PaketLip jadi={jadi} />
           <section className="card">
             <h2>1 · Acuan penyusunan</h2>
             <div className="row" style={{ gap: 10 }}>
@@ -99,7 +101,7 @@ export default function BuatPaket({ p, setP, jadi }: { p: Pengaturan; setP: (p: 
                     return (
                       <tr key={s}>
                         <td><strong>{s}</strong><div className="small">{SUBTES_INFO[s].nama}</div></td>
-                        <td>{modeBank(p) === 'tidak' ? <span className="small">Acuan saja</span> : `${r.bank} ${modeBank(p) === 'cadangan' ? 'cadangan' : 'terpakai'}`}</td>
+                        <td>{modeBank(p) === 'tidak' || s === 'LIP' ? <span className="small">{s === 'LIP' ? 'Tidak ada' : 'Acuan saja'}</span> : `${r.bank} ${modeBank(p) === 'cadangan' ? 'cadangan' : 'terpakai'}`}</td>
                         <td>
                           <div className="row" style={{ gap: 8 }}>
                             <Saklar nyala={bisa && p.sumber[s].variasi} mati={!bisa} label={`Variasi lokal ${s}`} ubah={(v) => ubah({ sumber: { ...p.sumber, [s]: { ...p.sumber[s], variasi: v } } })} />
@@ -108,8 +110,8 @@ export default function BuatPaket({ p, setP, jadi }: { p: Pengaturan; setP: (p: 
                         </td>
                         <td>
                           <div className="row" style={{ gap: 8 }}>
-                            <Saklar ungu nyala={p.sumber[s].ai} label={`AI disetujui ${s}`} ubah={(v) => ubah({ sumber: { ...p.sumber, [s]: { ...p.sumber[s], ai: v } } })} />
-                            <span className="small">{r.ai} disetujui</span>
+                            {s !== 'LIP' && <Saklar ungu nyala={p.sumber[s].ai} label={`AI disetujui ${s}`} ubah={(v) => ubah({ sumber: { ...p.sumber, [s]: { ...p.sumber[s], ai: v } } })} />}
+                            <span className="small">{s === 'LIP' ? `${r.ai} dari paket LIP jadi, belum ditelaah manusia` : `${r.ai} disetujui`}</span>
                           </div>
                         </td>
                         <td className="r" style={{ fontWeight: 700 }}>{r.butuh}</td>

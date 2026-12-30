@@ -1,6 +1,8 @@
 export type Subtes = 'PU' | 'PPU' | 'PBM' | 'PK' | 'LBI' | 'LBE' | 'PM' | 'LIP';
-/** Subtes yang dirakit dari mapping. LIP (pengganti LBI) mengikuti blueprint sendiri: lib/lip/. */
-export const SUBTES: Subtes[] = ['PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM'];
+/** Subtes paket baru. Sejak 29 Desember 2026 LBI diganti LIP, yang mengikuti blueprint sendiri (lib/lip/). */
+export const SUBTES: Subtes[] = ['PU', 'PPU', 'PBM', 'PK', 'LIP', 'LBE', 'PM'];
+/** Subtes di mapping, bank ACC, dan stok AI. LBI tetap ada untuk batch lama dan sebagai pustaka. */
+export const SUBTES_MAPPING: Subtes[] = ['PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM'];
 /** Option New | Short Answer | Table (Benar/Salah per pernyataan) */
 export type Bentuk = 'pg' | 'isian' | 'bs';
 export type Tingkat = 'mudah' | 'sedang' | 'sulit' | 'hots';

@@ -38,7 +38,7 @@ export const Bloks = memo(function Bloks({ isi }: { isi: Blok[] }) {
       {isi.map((b, i) => {
         if (b.t === 'p') return <p key={i} style={b.teks.includes('\n') ? { whiteSpace: 'pre-line' } : undefined}><Sebaris teks={b.teks} /></p>;
         // eslint-disable-next-line @next/next/no-img-element
-        if (b.t === 'gambar') return <p key={i}><img src={b.src} alt="Gambar soal" /></p>;
+        if (b.t === 'gambar') return <p key={i}><img src={b.src} alt={b.alt || 'Gambar soal'} /></p>;
         const [kepala, ...badan] = b.baris;
         return (
           <div key={i} className="tbl-wrap">

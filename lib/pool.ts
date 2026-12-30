@@ -5,6 +5,8 @@ import { tutupSemua, type UnitTO } from './pola';
 import { rng } from './rng';
 import { STANDAR, bacaanSesuai, masalahFormat, sebutLembaga, tingkatSah } from './standar';
 import { adaVariasi, buatVariasi, familiUntuk, kapasitasVariasi } from './variasi';
+import { stokLip } from './lip/batch';
+import { LIP_BARIS, jatahLip } from './lip/blueprint';
 import type { Pengaturan, Soal, Stimulus, Subtes } from './types';
 
 /** Batch lama tidak punya `pakaiBank`; batch itu dirakit dengan bank lebih dulu. */
@@ -93,6 +95,21 @@ export function persediaan(p: Pengaturan) {
     }
     return { id: b.id, subtes: b.subtes, butuh: n, bank: nb, ai: na, variasi: nv, kurang: n - nb - na - nv, stokBank: bank[b.id] ?? 0, kapasitasVariasi: kap };
   });
+  if (p.subtes.includes('LIP')) {
+    // LIP memakai paket jadi, jadi kekurangannya dihitung per paket yang belum ditulis.
+    const butuhLip: Record<string, number> = {}, kurangLip: Record<string, number> = {};
+    for (const [jenis, n] of [['to', p.to], ['latsol', p.latsol]] as const) {
+      const ada = stokLip(p, jenis).length;
+      for (let i = 0; i < n; i++) for (const [id, k] of Object.entries(jatahLip(jenis, i + 1))) {
+        butuhLip[id] = (butuhLip[id] ?? 0) + k;
+        if (i >= ada) kurangLip[id] = (kurangLip[id] ?? 0) + k;
+      }
+    }
+    for (const b of LIP_BARIS) {
+      const n = butuhLip[b.id] ?? 0, k = kurangLip[b.id] ?? 0;
+      baris.push({ id: b.id, subtes: 'LIP', butuh: n, bank: 0, ai: n - k, variasi: 0, kurang: k, stokBank: 0, kapasitasVariasi: 0 });
+    }
+  }
   const perSubtes = Object.fromEntries(p.subtes.map((s) => {
     const r = baris.filter((b) => b.subtes === s);
     const jumlah = (k: 'butuh' | 'bank' | 'ai' | 'variasi' | 'kurang') => r.reduce((a, b) => a + b[k], 0);

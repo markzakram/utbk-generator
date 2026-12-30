@@ -3,15 +3,17 @@ import { gantiNomor } from '@/lib/ganti';
 import { BARIS, SUBTES_BACAAN, kebutuhan, kelompokLatsol } from '@/lib/mapping';
 import { hurufAman, tukarOpsi } from '@/lib/pola';
 import { persediaan } from '@/lib/pool';
-import { isiBatch, lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
+import { isiBatch, lanjutkan, pengaturanAwal as awalBaru, rakit } from '@/lib/rakit';
 import { bisaHots, masalahFormat, ringkasStandar, simpangLatsol } from '@/lib/standar';
-import { SUBTES, type Batch, type Paket, type Pengaturan, type Subtes } from '@/lib/types';
+import { SUBTES_MAPPING, type Batch, type Paket, type Pengaturan, type Subtes } from '@/lib/types';
 import { kunciMenonjol, sidikIsi } from '@/lib/variasi/famili';
 import { polos } from '@/lib/richtext';
 import { konteksSoal } from '@/lib/variasi/konteks';
 import { kerangkaSoal, skenarioSoal } from '@/lib/variasi/skenario';
 import { cek, selesai } from './cek';
 
+/** Uji ini memeriksa perakit mapping, jadi tetap memakai LBI. Paket baru dengan LIP diuji di verify-lip.ts. */
+const pengaturanAwal = (profil?: Pengaturan['profil']): Pengaturan => ({ ...awalBaru(profil), subtes: [...SUBTES_MAPPING] });
 const terisi = (b: Batch) => b.paket.reduce((a, pk) => a + Object.values(pk.subtes).flat().length, 0);
 const kurang = (b: Batch) => b.kekurangan.reduce((a, k) => a + k.kurang, 0);
 const sumberDi = (b: Batch, s: Subtes) => b.paket.flatMap((pk) => pk.subtes[s] ?? []).map((id) => b.soal[id].sumber);
@@ -24,7 +26,7 @@ const lama = { standar: undefined };
 for (const [nama, ubah] of [
   ['10 TO + 5 Latsol, tanpa standar', { ...lama }], ['6 TO, tanpa standar', { ...pengaturanAwal('6to'), ...lama }], ['bank cadangan, tanpa standar', { pakaiBank: 'cadangan', ...lama }], ['bank utama, tanpa standar', { pakaiBank: 'utama', ...lama }],
   ['ulang latsol, tanpa standar', { ulangLatsol: true, pakaiBank: 'utama', ...lama }], ['dengan soal revisi, tanpa standar', { sertakanRevisi: true, pakaiBank: 'utama', ...lama }],
-  ['tanpa variasi, tanpa standar', { sumber: Object.fromEntries(SUBTES.map((s) => [s, { variasi: false, ai: true }])), pakaiBank: 'utama', ...lama }],
+  ['tanpa variasi, tanpa standar', { sumber: Object.fromEntries(SUBTES_MAPPING.map((s) => [s, { variasi: false, ai: true }])), pakaiBank: 'utama', ...lama }],
   ['seed lain, tanpa standar', { seed: 'SEED-LAIN', ...lama }], ['dua subtes, tanpa standar', { subtes: ['PK', 'LBI'], pakaiBank: 'cadangan', ...lama }],
 ] as const) {
   const p = { ...pengaturanAwal(), ...ubah } as Pengaturan;
@@ -166,7 +168,7 @@ for (const b of empat) {
   const kurangLain = b.kekurangan.filter((k) => k.paketId.startsWith('Latsol') && !['PPU', 'PBM'].includes(k.subtes));
   cek(!kurangTO.length && !kurangLain.length, `10 TO + 5 latsol seed ${b.seed}: TO penuh, latsol penuh selain PPU dan PBM (${[...kurangTO, ...kurangLain].map((k) => `${k.paketId} ${k.barisId}`).join(', ') || 'tidak ada'})`);
   // Setiap latsol memuat tepat jatah tiap kelompok kolom Distribusi Latsol (kelompok yang kurang dihitung dari kekurangannya).
-  const salah = b.paket.filter((pk) => pk.jenis === 'latsol').flatMap((pk) => SUBTES.flatMap((s) => kelompokLatsol(s).filter((g) => {
+  const salah = b.paket.filter((pk) => pk.jenis === 'latsol').flatMap((pk) => SUBTES_MAPPING.flatMap((s) => kelompokLatsol(s).filter((g) => {
     const isi = (pk.subtes[s] ?? []).filter((id) => g.ids.includes(b.soal[id].barisId)).length;
     const kurang = b.kekurangan.filter((k) => k.paketId === pk.id && g.ids.includes(k.barisId)).reduce((a, k) => a + k.kurang, 0);
     return isi + kurang !== g.jatah;
@@ -193,7 +195,7 @@ for (const b of empat) {
   const keTO = b.paket.filter((x) => x.jenis === 'to').flatMap((x) => [...(x.subtes.PU ?? []), ...(x.subtes.PK ?? [])]).filter((id) => b.soal[id].asal.untuk === 'latsol');
   cek(!keTO.length, `seed ${b.seed}: soal PU/PK khusus latsol tidak dipakai TO (${keTO.join(', ') || '0'})`);
   // Generate dari nol: semua latsol sesuai standar (35/35) pada seed bawaan.
-  const simpang = b.paket.filter((x) => x.jenis === 'latsol').flatMap((x) => SUBTES.filter((s) => simpangLatsol((x.subtes[s] ?? []).map((id) => b.soal[id]))).map((s) => `${x.id} ${s}`));
+  const simpang = b.paket.filter((x) => x.jenis === 'latsol').flatMap((x) => SUBTES_MAPPING.filter((s) => simpangLatsol((x.subtes[s] ?? []).map((id) => b.soal[id]))).map((s) => `${x.id} ${s}`));
   cek(!simpang.length, `seed ${b.seed}: semua latsol sesuai standar latsol (${simpang.join(', ') || '35/35'})`);
 }
 {

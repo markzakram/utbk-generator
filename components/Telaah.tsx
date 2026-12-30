@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BARIS } from '@/lib/mapping';
 import { DRAF_AI, berkasKeputusan, bacaKeputusan, simpanKeputusan, type Keputusan } from '@/lib/telaah';
-import { SUBTES, type Soal } from '@/lib/types';
+import { SUBTES_MAPPING, type Soal } from '@/lib/types';
 import KartuSoal from './KartuSoal';
 
 type Saring = 'antrean' | 'diputuskan' | 'ditolak-qc' | 'semua';
@@ -88,7 +88,7 @@ export default function Telaah() {
               {([['antrean', 'Antrean'], ['diputuskan', 'Sudah diputuskan'], ['ditolak-qc', 'Gagal QC'], ['semua', 'Semua']] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={saring === k} onClick={() => setSaring(k)}>{l}</button>)}
             </div>
             <select className="input" aria-label="Saring subtes" value={subtes} onChange={(e) => setSubtes(e.target.value)} style={{ marginBottom: 8 }}>
-              <option value="">Semua subtes</option>{SUBTES.map((s) => <option key={s}>{s}</option>)}
+              <option value="">Semua subtes</option>{SUBTES_MAPPING.map((s) => <option key={s}>{s}</option>)}
             </select>
             {adaPraTelaah && (
               <select className="input" aria-label="Saring saran pra-telaah" value={saran} onChange={(e) => setSaran(e.target.value)} style={{ marginBottom: 8 }}>

@@ -10,8 +10,8 @@ import * as D from 'docx';
 import { csvBatch } from '@/lib/ekspor/data';
 import { berkasSiadu, dokumenKunci, dokumenNaskah, dokumenSiadu, teksKunci } from '@/lib/ekspor/word';
 import { INDIKATOR, kisi } from '@/lib/lip/blueprint';
-import { PAKET_LIP } from '@/lib/lip/paket';
-import { batchLip, kata, kodeLip, periksaLip, susunLip } from '@/lib/lip/periksa';
+import { gabungLip, semuaLip } from '@/lib/lip/batch';
+import { kata, kodeLip, periksaLip } from '@/lib/lip/periksa';
 import type { PaketLip } from '@/lib/lip/tipe';
 import { BARIS } from '@/lib/mapping';
 import type { Bank, Batch, Blok } from '@/lib/types';
@@ -20,15 +20,11 @@ import { muatGambarFs } from './muat-gambar';
 const AKAR = path.resolve(__dirname, '..');
 const TINGKAT: Record<string, string> = { mudah: 'Mudah', sedang: 'Sedang', hots: 'HOTS' };
 const arg = (n: string) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : undefined; };
-const PETUNJUK = {
-  to: 'Kerjakan 30 soal berdasarkan tujuh bacaan. Pilih satu jawaban A–E, kecuali nomor 3 (tuliskan angka) dan nomor 11 (tentukan Benar atau Salah pada setiap pernyataan). Grafik, gambar, dan tabel merupakan bagian dari bacaan.',
-  latsol: 'Kerjakan 10 soal berdasarkan empat bacaan. Pilih satu jawaban A–E, kecuali soal isian (tuliskan angka) dan soal tabel (tentukan Benar atau Salah pada setiap pernyataan). Grafik, gambar, dan tabel merupakan bagian dari bacaan.',
-};
 
 async function main() {
   // Arsip pembanding: seluruh bacaan stok AI, bank ACC, dan paket LIP lain.
   const lama: { id: string; isi: Blok[] }[] = ['ai-disetujui', 'bank-acc'].flatMap((f) => Object.values((JSON.parse(fs.readFileSync(path.join(AKAR, 'data', f + '.json'), 'utf8')) as Bank).stimulus));
-  const lip = PAKET_LIP.map((x) => { const pk = susunLip(x); return { pk, b: batchLip(pk, 'claude-opus-5-6', '2026-12-29') }; });
+  const lip = semuaLip();
   const hanya = arg('hanya')?.replace('-', ' ');
   let gagal = 0;
   const hasil = lip.filter((x) => !hanya || x.b.paket[0].id === hanya).map((x) => {
@@ -43,19 +39,18 @@ async function main() {
   if (process.argv.includes('--cek')) return;
 
   // Semua paket dalam satu batch, agar kunci, CSV, dan verify:ekspor memeriksa semuanya sekaligus.
-  const b: Batch = { ...hasil[0].b, id: `lip-${hasil.length}-paket`, paket: hasil.flatMap((x) => x.b.paket), soal: Object.assign({}, ...hasil.map((x) => x.b.soal)), stimulus: Object.assign({}, ...hasil.map((x) => x.b.stimulus)) };
-  b.pengaturan = { ...b.pengaturan, to: b.paket.filter((x) => x.jenis === 'to').length, latsol: b.paket.filter((x) => x.jenis === 'latsol').length };
+  const b = gabungLip(hasil.map((x) => x.b));
   const keluar = path.join(AKAR, 'output', b.id);
   const tulis = async (nama: string, doc: D.Document) => { const f = path.join(keluar, nama); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, await D.Packer.toBuffer(doc)); };
   for (const x of hasil) {
     const pk = x.b.paket[0], n = pk.id.replace(' ', '-');
     for (const cara of ['equation', 'latex'] as const) await tulis(berkasSiadu(pk, 'LIP', cara), await dokumenSiadu(D, muatGambarFs, x.b, pk, 'LIP', true, cara));
-    await tulis(`naskah/${n}-LIP-soal.docx`, await dokumenNaskah(D, muatGambarFs, x.b, [pk], 'soal', [PETUNJUK[pk.jenis]], true));
-    await tulis(`naskah/${n}-LIP-pembahasan.docx`, await dokumenNaskah(D, muatGambarFs, x.b, [pk], 'pembahasan', [], true));
+    await tulis(`naskah/${n}-LIP-soal.docx`, await dokumenNaskah(D, muatGambarFs, x.b, [pk], 'soal'));
+    await tulis(`naskah/${n}-LIP-pembahasan.docx`, await dokumenNaskah(D, muatGambarFs, x.b, [pk], 'pembahasan'));
     await tulis(`laporan-qc/${n}-LIP-laporan-qc.docx`, laporan(x.pk, x.b, x.temuan));
   }
-  await tulis('naskah-soal.docx', await dokumenNaskah(D, muatGambarFs, b, b.paket, 'soal', [], true));
-  await tulis('naskah-pembahasan.docx', await dokumenNaskah(D, muatGambarFs, b, b.paket, 'pembahasan', [], true));
+  await tulis('naskah-soal.docx', await dokumenNaskah(D, muatGambarFs, b, b.paket, 'soal'));
+  await tulis('naskah-pembahasan.docx', await dokumenNaskah(D, muatGambarFs, b, b.paket, 'pembahasan'));
   await tulis('kunci.docx', await dokumenKunci(D, b, b.paket));
   fs.writeFileSync(path.join(keluar, 'soal.csv'), csvBatch(b));
   fs.writeFileSync(path.join(keluar, 'batch.json'), JSON.stringify(b));
@@ -63,7 +58,7 @@ async function main() {
 }
 
 /** Laporan QC per paket (bagian 6 blueprint). */
-function laporan(pk: PaketLip, b: ReturnType<typeof batchLip>, temuan: ReturnType<typeof periksaLip>): D.Document {
+function laporan(pk: PaketLip, b: Batch, temuan: ReturnType<typeof periksaLip>): D.Document {
   const P = (t: string, tebal = false) => new D.Paragraph({ spacing: { after: 100 }, children: [new D.TextRun({ text: t, bold: tebal })] });
   const H = (t: string) => new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, spacing: { before: 240, after: 100 }, children: [new D.TextRun(t)] });
   const T = (baris: string[][], lebar: number[]) => new D.Table({

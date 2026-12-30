@@ -15,7 +15,7 @@ import { ringkasStandar } from '@/lib/standar';
 import { berkasSiadu, dokumenKunci, dokumenNaskah, dokumenSiadu } from '@/lib/ekspor/word';
 import { muatGambarFs } from './muat-gambar';
 import { lanjutkan, pengaturanAwal, rakit } from '@/lib/rakit';
-import { SUBTES, type Batch, type Pengaturan, type ProfilId, type Subtes } from '@/lib/types';
+import { type Batch, type Pengaturan, type ProfilId, type Subtes } from '@/lib/types';
 
 const AKAR = path.resolve(__dirname, '..');
 const arg = (nama: string) => { const i = process.argv.indexOf('--' + nama); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -27,7 +27,7 @@ p.seed = arg('seed') ?? p.seed;
 if (arg('to')) p.to = Number(arg('to'));
 if (arg('latsol')) p.latsol = Number(arg('latsol'));
 if (arg('subtes')) p.subtes = arg('subtes')!.split(',').map((s) => s.trim().toUpperCase()) as Subtes[];
-for (const s of SUBTES) p.sumber[s] = { variasi: !ada('tanpa-variasi'), ai: !ada('tanpa-ai') };
+for (const s of Object.keys(p.sumber) as Subtes[]) p.sumber[s] = { variasi: !ada('tanpa-variasi'), ai: !ada('tanpa-ai') };
 p.sertakanRevisi = ada('revisi');
 p.ulangLatsol = ada('ulang-latsol');
 if (arg('bank')) {

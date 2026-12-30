@@ -1,8 +1,9 @@
 import { BANK_ACC } from './bank';
-import { BARIS, SUBTES_BACAAN, barisSubtes } from './mapping';
+import { BARIS, SUBTES_BACAAN, SUBTES_INFO, barisSubtes } from './mapping';
 import { masalahLatex } from './ekspor/latex-docx';
 import { polos, potong } from './richtext';
-import { SUBTES, type Batch, type Bentuk, type Blok, type Ragam, type Soal, type Stimulus, type Subtes, type Tingkat } from './types';
+import { kisi } from './lip/blueprint';
+import { type Batch, type Bentuk, type Blok, type Ragam, type Soal, type Stimulus, type Subtes, type Tingkat } from './types';
 import { NAMA_PRIA, NAMA_WANITA, kunciMenonjol } from './variasi/famili';
 
 /**
@@ -264,21 +265,21 @@ export type RingkasStandar = { subtes: Subtes; to: number; toPenuh: number; pola
 /** Kesesuaian batch terhadap standar per subtes, dihitung dari TO. */
 export function ringkasStandar(b: Batch): RingkasStandar[] {
   const tos = b.paket.filter((pk) => pk.jenis === 'to');
-  return SUBTES.filter((s) => b.pengaturan.subtes.includes(s)).map((s) => {
+  return b.pengaturan.subtes.map((s) => {
     const std = STANDAR[s];
     const per = tos.map((pk) => {
       const xs = (pk.subtes[s] ?? []).map((id) => b.soal[id]);
       const kelompok = new Map<string, number>();
       for (const q of xs) if (q.stimulusId) kelompok.set(q.stimulusId, (kelompok.get(q.stimulusId) ?? 0) + 1);
-      const penuh = xs.length === kuotaUrut(s).length;
-      const pola = std.pola ? penuh && xs.every((q) => q.stimulusId) && kelompok.size === std.pola.bacaan && [...kelompok.values()].every((n) => n === std.pola!.soal) : true;
+      const penuh = xs.length === SUBTES_INFO[s].soalTO;
+      const pola = std.pola ? penuh && xs.every((q) => q.stimulusId) && kelompok.size === std.pola.bacaan && [...kelompok.values()].every((n) => n === std.pola!.soal) : s !== 'LIP' || (penuh && [...kelompok.values()].join() === kisi('to', pk.nomor).pola.map((x) => x.length).join());
       const hots = xs.filter((q) => q.tingkat === 'hots').length;
       const bentuk = xs.filter((q) => q.bentuk === 'bs').length === std.bs && xs.filter((q) => q.bentuk === 'isian').length === std.isian;
       return { penuh, pola, hots, bentuk };
     });
     const hots = per.map((x) => x.hots);
     return {
-      subtes: s, to: tos.length, toPenuh: per.filter((x) => x.penuh).length, polaSesuai: std.pola ? per.filter((x) => x.pola).length : null,
+      subtes: s, to: tos.length, toPenuh: per.filter((x) => x.penuh).length, polaSesuai: std.pola || s === 'LIP' ? per.filter((x) => x.pola).length : null,
       hotsMin: hots.length ? Math.min(...hots) : 0, hotsMax: hots.length ? Math.max(...hots) : 0, hotsTarget: std.hots,
       hotsSesuai: hots.filter((n) => n === std.hots).length, bentukSesuai: per.filter((x) => x.bentuk).length,
     };

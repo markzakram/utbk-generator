@@ -1,11 +1,11 @@
 import { MAPPING, SUBTES_BACAAN, SUBTES_INFO, barisSubtes, jatahBabKonsisten, kebutuhan, kelompokLatsol, sebaranLatsol, totalLatsolKelompok } from '@/lib/mapping';
-import { SUBTES, type Subtes } from '@/lib/types';
+import { SUBTES_MAPPING, type Subtes } from '@/lib/types';
 import { cek, selesai } from './cek';
 
 const SOAL_TO: Partial<Record<Subtes, number>> = { PU: 30, PPU: 20, PBM: 20, PK: 20, LBI: 30, LBE: 20, PM: 20 };
 const DURASI: Partial<Record<Subtes, number>> = { PU: 30, PPU: 15, PBM: 25, PK: 20, LBI: 42.5, LBE: 20, PM: 42.5 };
 
-for (const s of SUBTES) {
+for (const s of SUBTES_MAPPING) {
   const info = SUBTES_INFO[s];
   cek(info, `subtes ${s} ada`);
   cek(info.soalTO === SOAL_TO[s], `${s} soal per TO = ${SOAL_TO[s]} (terbaca ${info.soalTO})`);
@@ -61,8 +61,8 @@ for (const s of SUBTES) {
 const KELOMPOK_PU = [['PU-003', 'PU-004'], ['PU-005'], ['PU-006'], ['PU-007', 'PU-008'], ['PU-009', 'PU-010', 'PU-011'], ['PU-012'], ['PU-013', 'PU-014', 'PU-015'], ['PU-016', 'PU-017', 'PU-018'], ['PU-019', 'PU-020', 'PU-021', 'PU-022'], ['PU-023']];
 cek(JSON.stringify(kelompokLatsol('PU').map((g) => g.ids)) === JSON.stringify(KELOMPOK_PU) && kelompokLatsol('PU').every((g) => g.jatah === 1), 'kelompok latsol PU sesuai daftar tim');
 cek(JSON.stringify(kelompokLatsol('PPU').find((g) => g.kepala === 'PPU-037')) === JSON.stringify({ kepala: 'PPU-037', ids: ['PPU-037', 'PPU-038', 'PPU-039', 'PPU-040'], jatah: 2 }), 'kelompok PPU Ide Pokok sampai Antarkalimat, jatah 2');
-cek(SUBTES.reduce((a, s) => a + SUBTES_INFO[s].soalTO, 0) === 160, 'satu TO = 160 soal');
-cek(SUBTES.reduce((a, s) => a + SUBTES_INFO[s].durasiTO, 0) === 195, 'satu TO = 195 menit');
+cek(SUBTES_MAPPING.reduce((a, s) => a + SUBTES_INFO[s].soalTO, 0) === 160, 'satu TO = 160 soal');
+cek(SUBTES_MAPPING.reduce((a, s) => a + SUBTES_INFO[s].durasiTO, 0) === 195, 'satu TO = 195 menit');
 const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 cek(total(kebutuhan('10to5latsol')) === 1950, `profil 10 TO + 5 Latsol = 1.950 soal (${total(kebutuhan('10to5latsol'))})`);
 cek(total(kebutuhan('6to')) === 960, `profil 6 TO = 960 soal (${total(kebutuhan('6to'))})`);

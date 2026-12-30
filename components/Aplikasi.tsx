@@ -28,7 +28,11 @@ export default function Aplikasi() {
 
   useEffect(() => {
     const tersimpan = bacaPengaturan();
-    if (tersimpan) setP({ ...pengaturanAwal(tersimpan.profil), ...tersimpan });
+    if (tersimpan) {
+      const awal = pengaturanAwal(tersimpan.profil);
+      // Pengaturan yang tersimpan sebelum LIP ada masih memilih LBI.
+      setP({ ...awal, ...tersimpan, subtes: [...new Set(tersimpan.subtes.map((s) => (s === 'LBI' ? 'LIP' : s)))], sumber: { ...awal.sumber, ...tersimpan.sumber } });
+    }
     batchTerakhir().then((b) => b && setBatch(b));
   }, []);
   useEffect(() => { simpanPengaturan(p); }, [p]);
@@ -74,7 +78,7 @@ export default function Aplikasi() {
           </div>
         )}
         {tampil === 'dasbor' && <Dasbor p={p} batch={batch} buka={setTampil} />}
-        {tampil === 'buat' && <BuatPaket p={p} setP={setP} jadi={(b) => { pakaiBatch(b, `${b.paket.length} paket dibuat.`); setTampil('hasil'); }} />}
+        {tampil === 'buat' && <BuatPaket p={p} setP={setP} jadi={(b, info) => { pakaiBatch(b, info ?? `${b.paket.length} paket dibuat.`); setTampil('hasil'); }} />}
         {tampil === 'hasil' && <HasilPaket batch={batch} ubah={pakaiBatch} buka={setTampil} />}
         {tampil === 'telaah' && <Telaah />}
         {tampil === 'pustaka' && <Pustaka />}

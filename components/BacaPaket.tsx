@@ -25,7 +25,8 @@ export function kelompokkan(batch: Batch, ids: string[]): Kelompok[] {
 }
 
 export type AksiBaca = {
-  ganti: (ids: string[]) => void;
+  /** Kosong bila paket tidak punya stok pengganti (LIP). */
+  ganti?: (ids: string[]) => void;
   sunting: (s: Soal) => void;
   salin: (ids: string[]) => void;
 };
@@ -54,7 +55,7 @@ function Navigasi({ pindah, nomor, jumlah }: { pindah: (arah: 1 | -1) => void; n
 function AksiSoal({ soal, aksi, tambahan }: { soal: Soal; aksi: AksiBaca; tambahan?: React.ReactNode }) {
   return (
     <div className="baca-kaki no-print">
-      <button type="button" className="btn btn-primary btn-sm" onClick={() => aksi.ganti([soal.id])}>Ganti nomor ini</button>
+      {aksi.ganti && <button type="button" className="btn btn-primary btn-sm" onClick={() => aksi.ganti!([soal.id])}>Ganti nomor ini</button>}
       <button type="button" className="btn btn-sm" onClick={() => aksi.sunting(soal)}>Sunting</button>
       <button type="button" className="btn btn-sm" onClick={() => aksi.salin([soal.id])}>Salin ke Word</button>
       {tambahan}
@@ -119,7 +120,7 @@ export function TampilanBelah(p: PropsBaca) {
           </div>
           <AksiSoal soal={s} aksi={p.aksi} tambahan={<>
             <button type="button" className="btn btn-sm" aria-pressed={modePilih} onClick={() => { setModePilih(!modePilih); p.setPilih(new Set()); }}>{modePilih ? 'Batal pilih' : 'Pilih beberapa nomor'}</button>
-            {modePilih && <button type="button" className="btn btn-sm" disabled={!p.pilih.size} onClick={() => p.aksi.ganti(ids.filter((id) => p.pilih.has(id)))}>Ganti terpilih ({p.pilih.size})</button>}
+            {modePilih && p.aksi.ganti && <button type="button" className="btn btn-sm" disabled={!p.pilih.size} onClick={() => p.aksi.ganti!(ids.filter((id) => p.pilih.has(id)))}>Ganti terpilih ({p.pilih.size})</button>}
             {modePilih && <button type="button" className="btn btn-sm" disabled={!p.pilih.size} onClick={() => p.aksi.salin(ids.filter((id) => p.pilih.has(id)))}>Salin terpilih</button>}
           </>} />
         </section>
@@ -169,7 +170,7 @@ export function TampilanTigaKolom(p: PropsBaca) {
         <div className="baca-kaki">
           <span className="small">{p.pilih.size} dipilih</span>
           {p.pilih.size > 0 && <button type="button" className="btn btn-sm" onClick={() => p.setPilih(new Set())}>Kosongkan</button>}
-          <button type="button" className="btn btn-sm" disabled={!p.pilih.size} onClick={() => p.aksi.ganti(ids.filter((id) => p.pilih.has(id)))}>Ganti terpilih</button>
+          {p.aksi.ganti && <button type="button" className="btn btn-sm" disabled={!p.pilih.size} onClick={() => p.aksi.ganti!(ids.filter((id) => p.pilih.has(id)))}>Ganti terpilih</button>}
           <button type="button" className="btn btn-sm" disabled={!p.pilih.size} onClick={() => p.aksi.salin(ids.filter((id) => p.pilih.has(id)))}>Salin terpilih</button>
         </div>
       </section>
@@ -229,7 +230,7 @@ export function TampilanNaskah({ batch, ids, ukuran, cocok, aksi, mode }: { batc
                       <span className="nomor">{ids.indexOf(id) + 1}.</span>
                       <LabelSoal soal={s} ringkas />
                       <span className="aksi-kecil no-print">
-                        <button type="button" onClick={() => aksi.ganti([id])}>Ganti</button>
+                        {aksi.ganti && <button type="button" onClick={() => aksi.ganti!([id])}>Ganti</button>}
                         <button type="button" onClick={() => aksi.sunting(s)}>Sunting</button>
                         <button type="button" onClick={() => aksi.salin([id])}>Salin</button>
                       </span>

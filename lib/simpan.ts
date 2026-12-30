@@ -31,10 +31,13 @@ export async function hapusBatch(id: string) {
 export async function daftarBatch(): Promise<Batch[]> {
   try { return ((await tx('readonly', (s) => s.getAll())) as Batch[]).sort((a, b) => b.dibuat.localeCompare(a.dibuat)); } catch { return []; }
 }
+export async function bacaBatch(id: string): Promise<Batch | null> {
+  try { return ((await tx('readonly', (s) => s.get(id))) as Batch) ?? null; } catch { return null; }
+}
 export async function batchTerakhir(): Promise<Batch | null> {
   try {
     const id = localStorage.getItem(KUNCI_TERAKHIR);
-    return id ? ((await tx('readonly', (s) => s.get(id))) as Batch) ?? null : null;
+    return id ? await bacaBatch(id) : null;
   } catch { return null; }
 }
 export function bacaPengaturan(): Pengaturan | null {

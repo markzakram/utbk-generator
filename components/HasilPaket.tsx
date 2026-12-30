@@ -15,7 +15,7 @@ import { TampilanBelah, TampilanNaskah, TampilanTigaKolom, type ModeNaskah } fro
 
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0) + '%';
 /** Subtes literasi memakai belah layar (bacaan bersama); subtes lain memakai tiga kolom. */
-const LITERASI: Subtes[] = ['PPU', 'PBM', 'LBI', 'LBE'];
+const LITERASI: Subtes[] = ['PPU', 'PBM', 'LBI', 'LBE', 'LIP'];
 const UKURAN = ['14px', '15.5px', '17px'];
 
 type Pref = { peserta: boolean; pembahasan: boolean; ukuran: number; mode: 'soal' | 'naskah'; naskah: ModeNaskah };
@@ -68,9 +68,13 @@ export default function HasilPaket({ batch, ubah, buka }: { batch: Batch | null;
 
   const audit = useMemo(() => (batch ? auditBatch(batch) : null), [batch]);
   const subtesBatch = batch?.pengaturan.subtes ?? [];
-  const pilihan = batch ? sel ?? { paket: batch.paket[0].id, subtes: subtesBatch[0] } : null;
+  // Pilihan lama bisa tidak ada di batch yang baru dibuka (mis. dari 7 subtes ke LIP saja), jadi dikembalikan ke yang pertama.
+  const pilihan = batch ? {
+    paket: batch.paket.find((x) => x.id === sel?.paket)?.id ?? batch.paket[0].id,
+    subtes: sel && subtesBatch.includes(sel.subtes) ? sel.subtes : subtesBatch[0],
+  } : null;
   const pk = batch && pilihan ? batch.paket.find((x) => x.id === pilihan.paket)! : null;
-  const ids = useMemo(() => (pk && pilihan ? pk.subtes[pilihan.subtes] ?? [] : []), [pk, pilihan]);
+  const ids = useMemo(() => (pk && pilihan ? pk.subtes[pilihan.subtes] ?? [] : []), [pk, pilihan?.subtes]);
   const idAktif = aktif && ids.includes(aktif) ? aktif : ids[0];
 
   const cocok = useMemo(() => {
@@ -136,7 +140,7 @@ export default function HasilPaket({ batch, ubah, buka }: { batch: Batch | null;
       setKabar(`${target.length} soal disalin${jenis === 'teks' ? ' sebagai teks biasa (browser menolak format Word)' : '; tempel di Word atau Google Docs'}.`);
     } catch { setKabar('Browser menolak akses clipboard. Gunakan halaman Ekspor.'); }
   };
-  const aksi = { ganti, sunting: setSunting, salin };
+  const aksi = { ganti: pilihan.subtes === 'LIP' ? undefined : ganti, sunting: setSunting, salin };
 
   return (
     <>
@@ -177,7 +181,7 @@ export default function HasilPaket({ batch, ubah, buka }: { batch: Batch | null;
                 );
               })}
             </div>
-            <span className="small">{ids.length} soal · {pk.jenis === 'to' ? SUBTES_INFO[pilihan.subtes].durasiTO : SUBTES_INFO[pilihan.subtes].durasiLatsol} menit</span>
+            <span className="small">{ids.length} soal · {(pk.jenis === 'to' ? SUBTES_INFO[pilihan.subtes].durasiTO : SUBTES_INFO[pilihan.subtes].durasiLatsol).toLocaleString('id-ID')} menit</span>
           </div>
           {kurangSel.length > 0 && <div className="note warn">Kurang {kurangSel.reduce((a, k) => a + k.kurang, 0)} soal: {kurangSel.map((k) => `${BARIS[k.barisId].subbab} (${k.kurang})`).join(', ')}</div>}
 
