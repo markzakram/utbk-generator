@@ -12,7 +12,13 @@ const teksBlok = (xs: Blok[]) => xs.map((b) => (b.t === 'p' ? polos(b.teks) : b.
 const p = (teks: string): Blok => ({ t: 'p', teks });
 
 function pembahasan(b: ButirLip, bentuk: Soal['bentuk']): Blok[] {
-  const xs = [p('**Konsep:** ' + b.konsep), p('**Bukti dalam Bacaan:** ' + b.bukti), p('**Langkah Penyelesaian:**'), ...b.langkah.map((l, i) => p(`${i + 1}. ${l}`))];
+  const u = b.uraian, nomor = (ys: string[]) => ys.map((l, i) => p(`${i + 1}. ${l}`));
+  // "Jawaban Benar", bukan "Jawaban:", karena importir SiAdu membaca baris "Jawaban:" sebagai kunci.
+  const jawaban = bentuk === 'pg' ? `${b.kunci}. ${b.opsi![HURUF.indexOf(b.kunci as string)]}` : bentuk === 'bs' ? (b.kunci as string[]).map((k, i) => `(${i + 1}) ${k}`).join(', ') : b.kunci;
+  const xs = u
+    ? [p('**Jawaban Benar:** ' + jawaban), p('**Kata Kunci:** ' + u.kata.map((k) => `“${k}”`).join(', ')), p('**Diketahui:**'), ...u.diketahui.map((x) => p('- ' + x)),
+      p('**Ditanyakan:** ' + u.ditanyakan), p('**Langkah Penyelesaian:**'), ...nomor(u.langkah), p('**Penjelasan:** ' + u.penjelasan)]
+    : [p('**Konsep:** ' + b.konsep), p('**Bukti dalam Bacaan:** ' + b.bukti), p('**Langkah Penyelesaian:**'), ...nomor(b.langkah)];
   if (b.alasan?.length) {
     if (bentuk === 'pg') {
       xs.push(p('**Pembahasan Opsi Lain:**'));
@@ -105,6 +111,24 @@ export function kemiripan(isi: Blok[], arsip: { id: string; isi: Blok[] }[]): { 
   return maks;
 }
 
+const rapat = (t: string) => polos(t).toLowerCase().replace(/[“”‘’"*]/g, '').replace(/\s*\/\s*|\s+/g, ' ');
+/** Batas keterbacaan pembahasan (permintaan 30 Desember 2026: mudah dimengerti dan tidak bertele-tele). */
+export const BATAS_URAIAN = { kalimat: 20, total: 260 };
+/** Masalah pembahasan format baru satu soal: kata kunci tidak ada di sumber, tidak dipakai di langkah, atau terlalu panjang. */
+export function masalahUraian(b: ButirLip, isi: Blok[], pembahasan: Blok[]): string[] {
+  const u = b.uraian; if (!u) return [];
+  const m: string[] = [], sumber = rapat([...isi.map((x) => (x.t === 'gambar' ? x.alt ?? '' : teksBlok([x]))), ...b.stem, ...(b.pernyataan ?? [])].join(' ')), langkah = rapat(u.langkah.join(' '));
+  for (const k of u.kata) if (!sumber.includes(rapat(k))) m.push(`kata kunci tidak ada di bacaan atau soal: ${k}`);
+  if (!u.kata.some((k) => langkah.includes(rapat(k)))) m.push('kata kunci tidak dipakai di langkah');
+  if (!u.diketahui.length || !u.ditanyakan || u.langkah.length < 2 || !u.penjelasan) m.push('bagian belum lengkap');
+  const kataDi = (t: string) => t.split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
+  const kalimat = [...u.diketahui, u.ditanyakan, ...u.langkah, u.penjelasan, ...(b.alasan ?? []), b.caraCepat].flatMap((t) => t.replace(/\$[^$]*\$/g, 'x').split(/(?<=[.?!][”"]?)\s+/));
+  for (const k of kalimat) if (kataDi(k) > BATAS_URAIAN.kalimat) m.push(`kalimat ${kataDi(k)} kata: ${k}`);
+  if ([...u.langkah, u.penjelasan, ...(b.alasan ?? []), b.caraCepat].some((t) => /\b(opsi|pilihan|jawaban) [A-E]\b/i.test(t))) m.push('menyebut huruf opsi');
+  const total = kataDi(teksBlok(pembahasan)); if (total > BATAS_URAIAN.total) m.push(`${total} kata`);
+  return m;
+}
+
 /** Pemeriksaan otomatis bagian 9 blueprint untuk satu paket. */
 export function periksaLip(pk: PaketLip, b: Batch, arsip: { id: string; isi: Blok[] }[]): Temuan[] {
   const ids = b.paket[0].subtes.LIP, xs = ids.map((id) => b.soal[id]), butir = pk.bacaan.flatMap((x) => x.butir), pg = xs.filter((s) => s.bentuk === 'pg');
@@ -130,6 +154,8 @@ export function periksaLip(pk: PaketLip, b: Batch, arsip: { id: string; isi: Blo
   });
   daftar('Panjang opsi kunci', 'bukan satu-satunya terpanjang atau terpendek mencolok', panjang);
   daftar('Alasan opsi lain', '4 alasan per PG, 3 per tabel', butir.flatMap((x, i) => ((x.alasan?.length ?? 0) !== ({ pg: 4, bs: 3, isian: x.alasan?.length ?? 0 }[xs[i].bentuk]) ? [`nomor ${i + 1}`] : [])));
+  daftar('Pembahasan', `lengkap, kata kunci dikutip dari sumber, kalimat paling panjang ${BATAS_URAIAN.kalimat} kata, total paling banyak ${BATAS_URAIAN.total} kata`,
+    butir.flatMap((x, i) => (x.uraian ? masalahUraian(x, pk.bacaan.find((y) => y.butir.includes(x))!.isi, xs[i].pembahasan) : ['belum memakai format baru']).map((g) => `nomor ${i + 1}: ${g}`)));
   daftar('Isian', 'angka saja', xs.filter((s) => s.bentuk === 'isian' && !/^\d+(,\d+)?$/.test(String(s.kunci))).map((s) => String(s.kunci)));
   const gambar = pk.bacaan.filter((x) => x.isi.some((y) => y.t === 'gambar')), pakai = pk.bacaan.filter((x) => x.visual && x.butir.some((y) => y.visual));
   cek('Visual', `sedikitnya ${K.visual}, masing-masing dipakai menjawab`, `${gambar.length} visual, ${pakai.length} dipakai`, gambar.length >= K.visual && pakai.length === gambar.length);

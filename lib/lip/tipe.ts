@@ -1,6 +1,25 @@
 import type { Blok } from '../types';
 import type { Bidang } from './blueprint';
 
+/**
+ * Pembahasan format 30 Desember 2026: Jawaban Benar, Kata Kunci, Diketahui, Ditanyakan, Langkah Penyelesaian, Penjelasan,
+ * Pembahasan Opsi Lain, Cara Cepat. Ditulis di lib/lip/pembahasan/, satu isian per nomor. Jangan menyebut huruf opsi karena
+ * letak kunci dibagi saat paket disusun.
+ */
+export type UraianLip = {
+  /** kutipan persis dari bacaan, tabel, gambar, atau soal; sedikitnya satu dipakai di langkah */
+  kata: string[];
+  diketahui: string[];
+  ditanyakan: string;
+  langkah: string[];
+  penjelasan: string;
+  /** pengganti alasan pada butirnya, menurut urutan tulis (0–3); yang tidak disebut memakai alasan butir */
+  alasan?: Record<number, string> | string[];
+  /** pengganti cara cepat pada butirnya */
+  cepat?: string;
+};
+export const urai = (kata: string[], diketahui: string[], ditanyakan: string, langkah: string[], penjelasan: string, lain: Pick<UraianLip, 'alasan' | 'cepat'> = {}): UraianLip => ({ kata, diketahui, ditanyakan, langkah, penjelasan, ...lain });
+
 /** Satu soal LIP; ID indikator, tingkat, dan bentuk ditentukan oleh nomornya (lib/lip/blueprint.ts). */
 export type ButirLip = {
   stem: string[];
@@ -20,6 +39,7 @@ export type ButirLip = {
   visual?: string;
   /** opsi ditulis dengan kunci di urutan pertama; hurufnya dibagi rata saat paket disusun (lib/lip/periksa.ts) */
   acak?: boolean;
+  uraian?: UraianLip;
 };
 export type BacaanLip = { bidang: Bidang; topik: string; isi: Blok[]; visual?: string; rekaan: string; butir: ButirLip[] };
 export type PaketLip = { jenis?: 'to' | 'latsol'; nomor: number; versi: number; bacaan: BacaanLip[] };
