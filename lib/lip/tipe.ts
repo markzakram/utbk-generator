@@ -2,7 +2,7 @@ import type { Blok } from '../types';
 import type { Bidang } from './blueprint';
 
 /**
- * Pembahasan format 30 Desember 2026: Jawaban Benar, Kata Kunci, Diketahui, Ditanyakan, Langkah Penyelesaian, Penjelasan,
+ * Pembahasan format 30 Desember 2026: Jawaban, Kata Kunci, Diketahui, Ditanyakan, Langkah Penyelesaian, Penjelasan,
  * Pembahasan Opsi Lain, Cara Cepat. Ditulis di lib/lip/pembahasan/, satu isian per nomor. Jangan menyebut huruf opsi karena
  * letak kunci dibagi saat paket disusun.
  */

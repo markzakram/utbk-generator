@@ -196,7 +196,9 @@ export async function dokumenSiadu(D: typeof Docx, muat: MuatGambar, b: Batch, p
     if (denganPembahasan) {
       anak.push(await para(o, 'Pembahasan:', true));
       // Importir membaca baris "Jawaban:" sebagai kunci; baris serupa di dalam pembahasan diganti kata pengantarnya.
-      anak.push(...await blok(o, s.pembahasan.map((x) => (x.t === 'p' && /^\W*jawaban\s*:/i.test(x.teks) ? { ...x, teks: x.teks.replace(/jawaban(\s*:)/i, 'Kesimpulan jawaban$1') } : x))));
+      // Pembahasan LIP dibuka label "Jawaban"; di sini tanpa titik dua dan isinya di baris berikutnya.
+      const uraian = s.pembahasan.flatMap((x, k) => (subtes === 'LIP' && k === 0 && x.t === 'p' && x.teks.startsWith('**Jawaban:** ') ? [{ ...x, teks: '**Jawaban**' }, { ...x, teks: x.teks.slice(13) }] : [x]));
+      anak.push(...await blok(o, uraian.map((x) => (x.t === 'p' && /^\W*jawaban\s*:/i.test(x.teks) ? { ...x, teks: x.teks.replace(/jawaban(\s*:)/i, 'Kesimpulan jawaban$1') } : x))));
     }
   }
   return new D.Document({

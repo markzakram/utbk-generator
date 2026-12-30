@@ -13,10 +13,10 @@ const p = (teks: string): Blok => ({ t: 'p', teks });
 
 function pembahasan(b: ButirLip, bentuk: Soal['bentuk']): Blok[] {
   const u = b.uraian, nomor = (ys: string[]) => ys.map((l, i) => p(`${i + 1}. ${l}`));
-  // "Jawaban Benar", bukan "Jawaban:", karena importir SiAdu membaca baris "Jawaban:" sebagai kunci.
+  // Di berkas SiAdu label ini ditulis "Jawaban" tanpa titik dua (lib/ekspor/word.ts), karena importir membaca baris "Jawaban:" sebagai kunci.
   const jawaban = bentuk === 'pg' ? `${b.kunci}. ${b.opsi![HURUF.indexOf(b.kunci as string)]}` : bentuk === 'bs' ? (b.kunci as string[]).map((k, i) => `(${i + 1}) ${k}`).join(', ') : b.kunci;
   const xs = u
-    ? [p('**Jawaban Benar:** ' + jawaban), p('**Kata Kunci:** ' + u.kata.map((k) => `“${k}”`).join(', ')), p('**Diketahui:**'), ...u.diketahui.map((x) => p('- ' + x)),
+    ? [p('**Jawaban:** ' + jawaban), p('**Kata Kunci:** ' + u.kata.map((k) => `“${k}”`).join(', ')), p('**Diketahui:**'), ...u.diketahui.map((x) => p('- ' + x)),
       p('**Ditanyakan:** ' + u.ditanyakan), p('**Langkah Penyelesaian:**'), ...nomor(u.langkah), p('**Penjelasan:** ' + u.penjelasan)]
     : [p('**Konsep:** ' + b.konsep), p('**Bukti dalam Bacaan:** ' + b.bukti), p('**Langkah Penyelesaian:**'), ...nomor(b.langkah)];
   if (b.alasan?.length) {
