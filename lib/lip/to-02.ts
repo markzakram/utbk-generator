@@ -79,14 +79,14 @@ export const TO_02: PaketLip = {
       ],
     },
     {
-      bidang: 'Kimia', topik: 'Konfigurasi isoelektron', rekaan: 'Jari-jari ion dibulatkan',
+      bidang: 'Kimia', topik: 'Konfigurasi isoelektron', rekaan: 'Fakta: jari-jari ion efektif, bilangan koordinasi 6 (Shannon, 1976)',
       isi: [
         ...par('**Sepuluh Elektron, Empat Ukuran**',
           'Atom terdiri atas inti yang bermuatan positif dan elektron yang bermuatan negatif. Muatan inti ditentukan oleh jumlah protonnya. Pada atom netral, jumlah elektron sama dengan jumlah proton. Atom yang melepas atau menerima elektron berubah menjadi ion. Tanda plus pada lambang ion berarti atom itu kehilangan elektron, sedangkan tanda minus berarti atom itu menerima elektron.',
           'Beberapa ion dari unsur berbeda dapat memiliki jumlah elektron yang sama. Ion-ion seperti itu disebut isoelektron. Pada kelompok isoelektron, elektronnya sama banyak, tetapi kekuatan tarikan intinya berbeda. Makin banyak proton, makin kuat inti menarik elektron-elektron itu sehingga jari-jari ionnya makin kecil.',
           'Tabel berikut memuat empat ion yang dipakai seorang guru untuk memperlihatkan pola tersebut kepada murid-muridnya di kelas.'),
         tab(['Ion', 'Jumlah proton', 'Jumlah elektron', 'Jari-jari (pikometer)'], ['O²⁻', '8', '10', '140'], ['F⁻', '9', '10', '133'], ['Na⁺', '11', '10', '102'], ['Mg²⁺', '12', '10', '72']),
-        ...par('*Jari-jari dibulatkan. Satu pikometer sama dengan satu per satu triliun meter.*'),
+        ...par('*Satu pikometer sama dengan satu per satu triliun meter.*', '*Rujukan jari-jari ion: R. D. Shannon (1976), “Revised Effective Ionic Radii and Systematic Studies of Interatomic Distances in Halides and Chalcogenides”, Acta Crystallographica A32, 751–767.*'),
       ],
       butir: [
         pg('Menurut bacaan, apa ciri kelompok ion yang disebut isoelektron?', 'Jumlah elektronnya sama, tetapi jumlah protonnya berbeda', [

@@ -114,15 +114,15 @@ export const TO_09: PaketLip = {
       ],
     },
     {
-      bidang: 'Sejarah', topik: 'Perdagangan rempah', rekaan: 'Tabel gudang simulasi. Fakta: pelayaran hongi, pemusnahan pohon cengkih, dan penguasaan VOC atas Kepulauan Ambon pada 1656 (Universiteit Leiden, berita 2023 tentang penelitian Tristan Mostert; Mostert, “Spice War”; Ensiklopedia STEKOM, “Pelayaran Hongi”)',
+      bidang: 'Sejarah', topik: 'Perdagangan rempah', rekaan: 'Tabel gudang simulasi. Fakta: pelayaran hongi, pemusnahan pohon cengkih, dan penguasaan VOC atas Kepulauan Ambon pada 1656 (Universiteit Leiden, 17-3-2023, penelitian Tristan Mostert: monopoli dan 1656; ANTARA, 8-5-2021: hongi dan alasan harga; Mongabay Indonesia, 17-9-2022: penanaman dibatasi di Ambon dan Lease)',
       isi: [
         ...par('**Pohon yang Ditebang agar Harga Bertahan**',
           'Pada abad ke-17, cengkih dari Kepulauan Maluku diperebutkan banyak pedagang dari berbagai negeri. VOC ingin menjadi satu-satunya pembeli. Keadaan ketika satu pihak menguasai seluruh perdagangan suatu barang disebut **monopoli**. Monopoli menghapus **persaingan**, yaitu keadaan ketika penjual dapat memilih di antara beberapa pembeli.',
-          'Monopoli sukar dijaga selama cengkih tumbuh di banyak pulau. Karena itu, armada perahu dikirim untuk memusnahkan pohon cengkih di luar daerah yang ditentukan. Perjalanan itu dikenal sebagai pelayaran hongi. Dengan mengurangi jumlah cengkih, VOC berusaha mempertahankan harganya di Eropa. Pada 1656, sesudah peperangan yang panjang, VOC menguasai Kepulauan Ambon.',
+          'Monopoli sukar dijaga selama cengkih tumbuh di banyak pulau. Karena itu, armada perahu dikirim untuk memusnahkan pohon cengkih di luar daerah yang ditentukan. Perjalanan itu dikenal sebagai pelayaran hongi. Dengan mengurangi jumlah cengkih, VOC berusaha mempertahankan harganya. Pada 1656, sesudah peperangan yang panjang, VOC menguasai Kepulauan Ambon.',
           'Untuk memahami kaitan jumlah dan harga, siswa mempelajari contoh catatan gudang berikut.'),
         tab(['Keadaan', 'Cengkih yang tersedia (ton)', 'Harga jual per kg', 'Bagian yang diterima petani per kg'], ['Banyak pembeli', '500', '40 keping', '16 keping'], ['Satu pembeli', '300', '70 keping', '7 keping']),
-        ...par('Sebagian besar surat dari masa itu ditulis oleh pegawai VOC. Suara penduduk yang kehilangan kebunnya jarang tercatat.',
-          '*Rujukan sejarah: Universiteit Leiden (17 Maret 2023), berita penelitian Tristan Mostert tentang monopoli cengkih VOC; Ensiklopedia STEKOM, “Pelayaran Hongi”.*'),
+        ...par('Siswa juga membaca beberapa surat dari masa itu. Sebagian besar surat itu ditulis oleh pegawai VOC. Suara penduduk yang kehilangan kebunnya jarang tercatat.',
+          '*Rujukan sejarah: Universiteit Leiden (17 Maret 2023), berita penelitian Tristan Mostert tentang monopoli cengkih VOC; ANTARA (8 Mei 2021), “Trail Hongitochten in North Maluku”; Mongabay Indonesia (17 September 2022), “Cengkih, Rempah Asli Indonesia yang Pernah Diperebutkan Bangsa Eropa”.*'),
       ],
       butir: [
         pg('Bagaimana hubungan antara “monopoli” dan “persaingan” dalam bacaan?', 'Monopoli membuat persaingan antarpembeli hilang.', [
@@ -132,11 +132,11 @@ export const TO_09: PaketLip = {
           ['Monopoli dan persaingan sama-sama memberi petani banyak pilihan.', 'Pilihan hanya ada dalam persaingan.']],
         { konsep: 'Hubungan kata dalam konteks: menentukan hubungan dua istilah yang berlawanan.', bukti: 'Kalimat “Monopoli menghapus persaingan”.', langkah: ['Monopoli berarti satu pihak menguasai perdagangan.', 'Persaingan memerlukan beberapa pembeli.', 'Jika monopoli terjadi, persaingan antarpembeli hilang.'], cepat: 'Perhatikan kata kerja “menghapus”.' }),
         pg('Apa gagasan utama bacaan tersebut?', 'VOC membatasi cengkih dan pembelinya untuk menjaga keuntungan, dan penduduk menanggung akibatnya.', [
-          ['VOC menanam lebih banyak cengkih di semua pulau agar harganya di Eropa menjadi murah bagi para pembeli.', 'VOC justru mengurangi jumlah cengkih untuk mempertahankan harga.'],
+          ['VOC menanam lebih banyak cengkih di semua pulau agar harganya di pasar menjadi murah bagi para pembeli.', 'VOC justru mengurangi jumlah cengkih untuk mempertahankan harga.'],
           ['VOC menguasai Kepulauan Ambon pada 1656 sesudah peperangan yang panjang.', 'Pernyataan ini hanya satu peristiwa.'],
           ['Semua perdagangan rempah di dunia selalu berakhir dengan peperangan.', 'Cakupannya terlalu luas.'],
           ['Surat pegawai VOC merupakan sumber yang lengkap tentang kehidupan penduduk.', 'Bacaan menyatakan suara penduduk jarang tercatat.']],
-        { konsep: 'Gagasan utama: merangkum tujuan, cara, dan akibat kebijakan.', bukti: 'Kalimat tentang satu-satunya pembeli, pemusnahan pohon, harga di Eropa, dan penduduk yang kehilangan kebun.', langkah: ['Tujuannya menjadi satu-satunya pembeli dan mempertahankan harga.', 'Caranya memusnahkan pohon di luar daerah yang ditentukan.', 'Akibatnya, penduduk kehilangan kebun dan pilihan pembeli.'], cepat: 'Pilih opsi yang memuat cara, tujuan, dan akibat.' }),
+        { konsep: 'Gagasan utama: merangkum tujuan, cara, dan akibat kebijakan.', bukti: 'Kalimat tentang satu-satunya pembeli, pemusnahan pohon, harga cengkih, dan penduduk yang kehilangan kebun.', langkah: ['Tujuannya menjadi satu-satunya pembeli dan mempertahankan harga.', 'Caranya memusnahkan pohon di luar daerah yang ditentukan.', 'Akibatnya, penduduk kehilangan kebun dan pilihan pembeli.'], cepat: 'Pilih opsi yang memuat cara, tujuan, dan akibat.' }),
         pg('Kalimat laporan mana yang sesuai dengan data pada tabel?', 'Dengan satu pembeli, petani menerima 10 persen dari harga jual cengkih.', [
           ['Dengan banyak pembeli, petani menerima 16 persen dari harga jual cengkih.', 'Bagiannya $\\frac{16}{40} \\times 100\\% = 40\\%$. Angka 16 adalah keping.'],
           ['Dengan satu pembeli, harga jual cengkih naik 30 persen.', 'Harganya naik 30 keping, yaitu $\\frac{30}{40} \\times 100\\% = 75\\%$.'],
